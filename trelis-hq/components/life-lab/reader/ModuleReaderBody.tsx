@@ -2,7 +2,7 @@ import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
-import { slugify } from "@/lib/atlas/content";
+import { slugify } from "@/lib/life-lab/content";
 
 interface ModuleReaderBodyProps {
   content: string;
@@ -14,7 +14,7 @@ export function ModuleReaderBody({ content, moduleTitle }: ModuleReaderBodyProps
   let firstH1Suppressed = false;
 
   return (
-    <div className="atlas-reader max-w-none">
+    <div className="life-lab-reader max-w-none">
       <ReactMarkdown 
         remarkPlugins={[remarkGfm]}
         components={{

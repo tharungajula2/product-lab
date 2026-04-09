@@ -1,10 +1,10 @@
 import React from "react";
-import { AtlasModule } from "@/lib/atlas/types";
+import { LifeLabModule } from "@/lib/life-lab/types";
 import { CheckCircle2, ChevronRight, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ModuleItemProps {
-  module: AtlasModule;
+  module: LifeLabModule;
 }
 
 export function ModuleItem({ module }: ModuleItemProps) {

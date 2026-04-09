@@ -1,9 +1,9 @@
 import React from "react";
 import { Metadata } from "next";
-import { getModuleBySlug, getUniverseMetadata, getAdjacentModules, extractHeadings } from "@/lib/atlas/content";
-import { ModuleReaderBody } from "@/components/atlas/reader/ModuleReaderBody";
-import { TableOfContents } from "@/components/atlas/reader/TableOfContents";
-import { ReadingProgress } from "@/components/atlas/reader/ReadingProgress";
+import { getModuleBySlug, getUniverseMetadata, getAdjacentModules, extractHeadings } from "@/lib/life-lab/content";
+import { ModuleReaderBody } from "@/components/life-lab/reader/ModuleReaderBody";
+import { TableOfContents } from "@/components/life-lab/reader/TableOfContents";
+import { ReadingProgress } from "@/components/life-lab/reader/ReadingProgress";
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -22,7 +22,7 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const { getAllPublicModules } = await import("@/lib/atlas/content");
+  const { getAllPublicModules } = await import("@/lib/life-lab/content");
   const modules = await getAllPublicModules();
   return modules.map((m) => ({
     universeId: m.universe,
@@ -34,25 +34,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { universeId, moduleSlug } = await params;
   const module = await getModuleBySlug(universeId, moduleSlug);
   
-  if (!module) return { title: "Module Not Found | Atlas" };
+  if (!module) return { title: "Module Not Found | Life Lab" };
   
-  const title = `${module.title} | Atlas Masterclass`;
+  const title = `${module.title} | Life Lab`;
   const description = module.summary.substring(0, 160);
   
   return {
     title,
     description,
     alternates: {
-      canonical: `https://tharungajula.com/atlas/${universeId}/${moduleSlug}`,
+      canonical: `https://tharungajula.com/life-lab/${universeId}/${moduleSlug}`,
     },
     openGraph: {
       title,
       description,
       type: "article",
-      url: `https://tharungajula.com/atlas/${universeId}/${moduleSlug}`,
+      url: `https://tharungajula.com/life-lab/${universeId}/${moduleSlug}`,
       images: [
         {
-          url: "https://tharungajula.com/atlas/og-image.png", // Generic Atlas OG placeholder
+          url: "https://tharungajula.com/curiosity/og-image.png", // Generic Curiosity OG placeholder
           width: 1200,
           height: 630,
         },
@@ -78,7 +78,7 @@ export default async function ModuleReaderPage({ params }: PageProps) {
       {/* NAVIGATION RAIL (Top) */}
       <nav className="flex items-center justify-between py-8 border-b border-white/5 mb-16">
         <Link 
-          href={`/atlas/${universeId}`} 
+          href={`/life-lab/${universeId}`} 
           className="flex items-center gap-2 group text-slate-500 hover:text-white transition-colors"
         >
           <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -98,7 +98,7 @@ export default async function ModuleReaderPage({ params }: PageProps) {
       <header className="max-w-3xl mx-auto space-y-8 mb-24 text-center md:text-left">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded-full">
             <span className="font-mono text-[9px] md:text-[10px] text-slate-500 uppercase tracking-widest font-bold">
-              Deep Knowledge // Global Health Archive
+              Life Lab // Knowledge Core
             </span>
           </div>
           
@@ -143,7 +143,7 @@ export default async function ModuleReaderPage({ params }: PageProps) {
          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
             {prev ? (
               <Link 
-                href={`/atlas/${universeId}/${prev.slug}`}
+                href={`/life-lab/${universeId}/${prev.slug}`}
                 className="group p-10 bg-slate-900/40 border border-white/5 rounded-3xl hover:border-cyan-400/20 transition-all text-left flex flex-col justify-between"
               >
                 <span className="font-mono text-[9px] text-slate-500 uppercase tracking-widest mb-6 block group-hover:text-cyan-400 transition-colors">Previous Module</span>
@@ -156,7 +156,7 @@ export default async function ModuleReaderPage({ params }: PageProps) {
 
             {next ? (
               <Link 
-                href={`/atlas/${universeId}/${next.slug}`}
+                href={`/life-lab/${universeId}/${next.slug}`}
                 className="group p-10 bg-slate-900/40 border border-white/5 rounded-3xl hover:border-cyan-400/20 transition-all text-right flex flex-col justify-between"
               >
                 <span className="font-mono text-[9px] text-slate-500 uppercase tracking-widest mb-6 block group-hover:text-cyan-400 transition-colors">Continue Reading</span>
@@ -170,18 +170,18 @@ export default async function ModuleReaderPage({ params }: PageProps) {
                  <Star className="w-8 h-8 text-cyan-400 mb-4 animate-pulse" />
                  <h4 className="text-xl font-black text-white mb-2 uppercase tracking-tight">Universe Foundation Complete</h4>
                  <p className="font-body text-sm text-slate-400 mb-8 max-w-xs">You have completed the initial foundations of human health. More advanced modules are currently being synthesized.</p>
-                 <Link href="/atlas" className="inline-flex items-center gap-2 px-6 py-2 bg-white text-black font-mono text-[10px] uppercase font-black rounded-lg hover:bg-cyan-400 transition-colors">
+                 <Link href="/life-lab" className="inline-flex items-center gap-2 px-6 py-2 bg-white text-black font-mono text-[10px] uppercase font-black rounded-lg hover:bg-cyan-400 transition-colors">
                     <Library className="w-3 h-3" />
-                    Return to Library
+                    Return to Life Lab
                  </Link>
               </div>
             )}
          </div>
          
          <div className="mt-24 text-center">
-            <Link href="/atlas" className="group inline-flex items-center gap-3 text-[10px] font-mono text-slate-600 hover:text-white uppercase tracking-[0.4em] transition-colors">
+            <Link href="/life-lab" className="group inline-flex items-center gap-3 text-[10px] font-mono text-slate-600 hover:text-white uppercase tracking-[0.4em] transition-colors">
               <span className="w-10 h-px bg-white/5 group-hover:bg-cyan-400/50 transition-colors" />
-              Exit to Library
+              Exit to Life Lab
               <span className="w-10 h-px bg-white/5 group-hover:bg-cyan-400/50 transition-colors" />
             </Link>
          </div>

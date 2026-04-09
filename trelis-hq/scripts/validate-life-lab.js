@@ -2,11 +2,11 @@ const fs = require('fs');
 const path = require('path');
 const matter = require('gray-matter');
 
-const CONTENT_DIR = path.join(process.cwd(), 'content/atlas');
+const CONTENT_DIR = path.join(process.cwd(), 'content/life-lab');
 const UNIVERSES_DIR = path.join(CONTENT_DIR, 'universes');
 const MODULES_DIR = path.join(CONTENT_DIR, 'modules');
 
-console.log('🚀 Starting Atlas OS Content Validation (CJS)...\n');
+console.log('🚀 Starting Life Lab Content Validation (CJS)...\n');
 
 let errorCount = 0;
 let warningCount = 0;
@@ -53,7 +53,7 @@ async function validate() {
         continue;
       }
 
-      const moduleFiles = fs.readdirSync(universeModulesDir).filter(f => f.endsWith('.md'));
+      const moduleFiles = fs.readdirSync(universeModulesDir).filter(f => f.endsWith('.md') && f !== 'README.md');
       const seenModuleNumbers = new Set();
       const seenSlugs = new Set();
 
@@ -96,7 +96,7 @@ async function validate() {
 
     console.log('\n--- Validation Result ---');
     if (errorCount === 0 && warningCount === 0) {
-      console.log('✅ All Atlas content ([1/1] universes) are valid and healthy!');
+      console.log('✅ All Life Lab content is valid and healthy!');
     } else {
       console.log(`${errorCount} Errors, ${warningCount} Warnings found.`);
       if (errorCount > 0) {

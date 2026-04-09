@@ -1,18 +1,18 @@
 import React from "react";
 import Link from "next/link";
 
-export default function AtlasLayout({
+export default function LifeLabLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
     <div className="min-h-screen flex flex-col font-body bg-transparent selection:bg-cyan-500/30 selection:text-white">
-      {/* ATLAS NAVIGATION HEAD */}
+      {/* LIFE LAB NAVIGATION HEAD */}
       <header className="fixed top-0 left-0 w-full h-16 md:h-20 bg-slate-950/40 backdrop-blur-3xl border-b border-white/5 px-6 md:px-12 flex items-center justify-between z-50 transition-all duration-300">
-          <Link href="/atlas" className="flex items-center gap-3 group">
+          <Link href="/life-lab" className="flex items-center gap-3 group">
               <span className="font-mono text-[10px] md:text-[11px] font-black text-cyan-400 tracking-[0.4em] uppercase opacity-60 group-hover:opacity-100 transition-opacity">
-                  ATLAS OS
+                  LIFE LAB
               </span>
               <div className="h-px w-8 bg-white/10 group-hover:bg-cyan-400/30 transition-colors" />
               <span className="font-mono text-[9px] md:text-[10px] text-slate-500 uppercase tracking-widest hidden sm:block">
@@ -35,7 +35,7 @@ export default function AtlasLayout({
           </div>
       </main>
 
-      {/* AMBIENT SOFT GLOW (Subtle for Atlas) */}
+      {/* AMBIENT SOFT GLOW (Subtle for Life Lab) */}
       <div className="fixed top-0 right-0 w-[40%] h-[40%] bg-cyan-600/5 blur-[120px] pointer-events-none -z-5" />
     </div>
   );

@@ -2,12 +2,12 @@
 
 import React from "react";
 import { ChevronRight, Database, Layers, Binary } from "lucide-react";
-import { AtlasUniverse } from "@/lib/atlas/types";
+import { LifeLabUniverse } from "@/lib/life-lab/types";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
 interface UniverseCardProps {
-  universe: AtlasUniverse;
+  universe: LifeLabUniverse;
 }
 
 export function UniverseCard({ universe }: UniverseCardProps) {
@@ -18,7 +18,7 @@ export function UniverseCard({ universe }: UniverseCardProps) {
 
   return (
     <Link 
-      href={`/atlas/${universe.id}`}
+      href={`/life-lab/${universe.id}`}
       className={cn(
         "group relative block transition-all duration-500",
         isLocked && "cursor-not-allowed opacity-80",
@@ -74,12 +74,22 @@ export function UniverseCard({ universe }: UniverseCardProps) {
                <div className="flex items-center gap-2 text-slate-500 font-mono">
                   <Layers className={cn("w-3.5 h-3.5", isLive ? "text-cyan-500/50" : "text-slate-600")} />
                   <span className="text-[10px] uppercase font-black tracking-widest">
-                    {isLive ? (universe.moduleCount > 0 ? `${universe.moduleCount} Clinical Modules` : "Growing Archive") : "Modules Pending"}
+                    {universe.id === "wellness" && "ACTIVE BUILDOUT"}
+                    {universe.id === "cognition" && "FOUNDATION BUILDOUT"}
+                    {universe.id === "reasoning" && "PRACTICE ARCHIVE"}
+                    {universe.id === "human-ecosystem" && "FOUNDATIONAL ENTRIES"}
+                    {universe.id === "sandbox" && "NO FIXED CANON"}
                   </span>
                </div>
                <div className="flex items-center gap-2 text-slate-500 font-mono">
                   <Binary className={cn("w-3.5 h-3.5", isLive ? "text-cyan-500/50" : "text-slate-600")} />
-                  <span className="text-[10px] uppercase font-black tracking-widest">{universe.contentType}</span>
+                  <span className="text-[10px] uppercase font-black tracking-widest">
+                    {universe.id === "wellness" && "FLAGSHIP CORE"}
+                    {universe.id === "cognition" && "MENTAL BACKBONE"}
+                    {universe.id === "reasoning" && "RIGOR TRAINING"}
+                    {universe.id === "human-ecosystem" && "HUMAN SYSTEMS"}
+                    {universe.id === "sandbox" && "OPEN BUFFER"}
+                  </span>
                </div>
             </div>
           </div>
@@ -87,13 +97,18 @@ export function UniverseCard({ universe }: UniverseCardProps) {
           {/* RIGHT: ACTION & STATS */}
           <div className="flex flex-col items-end gap-3 shrink-0">
              <div className={cn(
-               "px-3 py-1 rounded-md border",
+               "px-3 py-1 rounded-md border text-center min-w-[120px]",
                isLive && "bg-cyan-500/10 border-cyan-400/20 text-cyan-400",
                isLocked && "bg-amber-500/10 border-amber-400/20 text-amber-400",
                isPlanned && "bg-white/5 border-white/10 text-slate-600"
              )}>
                 <span className="font-mono text-[9px] uppercase font-black tracking-widest">
-                  {isParallel ? "Parallel Wing" : isLive ? "Active Core" : isLocked ? "Locked State" : "Future Wing"}
+                  {universe.id === "wellness" && "Active Core"}
+                  {universe.id === "cognition" && "Backbone Buildout"}
+                  {universe.id === "reasoning" && "Practice Wing"}
+                  {universe.id === "human-ecosystem" && "Architecture Wing"}
+                  {universe.id === "sandbox" && "Mystery Box"}
+                  {!["wellness", "cognition", "reasoning", "human-ecosystem", "sandbox"].includes(universe.id) && (isParallel ? "Parallel Wing" : "System Core")}
                 </span>
              </div>
              
@@ -102,7 +117,7 @@ export function UniverseCard({ universe }: UniverseCardProps) {
                isLive ? "text-slate-500 group-hover:text-white" : "text-slate-700"
              )}>
                 <span className="font-mono text-[10px] uppercase font-black tracking-widest">
-                  {isLive ? "Explore Universe" : isLocked ? "Preview Architecture" : "Planned Concept"}
+                  {universe.id === "sandbox" ? "Open Box" : isLive ? "Explore Universe" : isLocked ? "Preview Architecture" : "Planned Concept"}
                 </span>
                 <ChevronRight className={cn(
                   "w-4 h-4 transition-transform",

@@ -1,7 +1,7 @@
 import React from "react";
 import { Metadata } from "next";
-import { getUniverseMetadata, getUniverseModules, getUniverseStats } from "@/lib/atlas/content";
-import { ModuleItem } from "@/components/atlas/ModuleItem";
+import { getUniverseMetadata, getUniverseModules, getUniverseStats } from "@/lib/life-lab/content";
+import { ModuleItem } from "@/components/life-lab/ModuleItem";
 import { ChevronLeft, FlaskConical, Target, Clock, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +12,7 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const { getAllUniverseIds } = await import("@/lib/atlas/content");
+  const { getAllUniverseIds } = await import("@/lib/life-lab/content");
   const ids = await getAllUniverseIds();
   return ids.map((universeId) => ({ universeId }));
 }
@@ -21,9 +21,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { universeId } = await params;
   const universe = await getUniverseMetadata(universeId);
   
-  if (!universe) return { title: "Universe Not Found | Atlas" };
+  if (!universe) return { title: "Universe Not Found | Life Lab" };
   
-  const title = `${universe.title} | Atlas Universe`;
+  const title = `${universe.title} | Life Lab`;
   const description = universe.description.substring(0, 160);
   
   return {
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       type: "article",
-      url: `https://tharungajula.com/atlas/${universeId}`,
+      url: `https://tharungajula.com/life-lab/${universeId}`,
     }
   };
 }
@@ -54,7 +54,7 @@ export default async function UniverseOverviewPage({ params }: PageProps) {
     <div className="space-y-16 animate-in fade-in slide-in-from-bottom-2 duration-1000 pb-32">
       
       {/* RETURN LINK */}
-      <Link href="/atlas" className="inline-flex items-center gap-2 group text-slate-500 hover:text-cyan-400 transition-colors">
+      <Link href="/life-lab" className="inline-flex items-center gap-2 group text-slate-500 hover:text-cyan-400 transition-colors">
         <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
         <span className="font-mono text-[10px] md:text-[11px] uppercase tracking-widest font-black text-slate-600 group-hover:text-cyan-400">Return to Library</span>
       </Link>
@@ -67,7 +67,7 @@ export default async function UniverseOverviewPage({ params }: PageProps) {
                 "px-2.5 py-0.5 rounded-md font-mono text-[9px] uppercase font-black tracking-widest leading-none border",
                 isLive && "bg-cyan-500/10 border-cyan-400/20 text-cyan-400",
                 isLocked && "bg-amber-500/10 border-amber-400/20 text-amber-400",
-                isPlanned && "bg-slate-500/10 border-slate-400/20 text-slate-400"
+                isPlanned && "bg-slate-500/10 border-slate-400/20 text-slate-500"
               )}>
                 Universe {String(universe.order).padStart(2, '0')} // {universe.status}
               </span>
@@ -108,7 +108,7 @@ export default async function UniverseOverviewPage({ params }: PageProps) {
                     {isLive 
                       ? universe.moduleCount > 0 
                         ? "This curriculum is currently live and evolving. Each module represents a synthesis of clinical literature and systemic reasoning."
-                        : "This universe is currently open and growing. We are currently synthesizing the first foundational modules for this archive."
+                        : "This universe is currently open and growing. I am currently synthesizing the first foundational modules for this archive."
                       : universe.futureIntent}
                  </p>
 
@@ -145,15 +145,28 @@ export default async function UniverseOverviewPage({ params }: PageProps) {
                     <div>
                        <p className="text-[9px] font-mono text-slate-600 uppercase tracking-widest font-bold mb-0.5">Modules</p>
                        <p className="text-xs font-mono text-white font-black uppercase text-[11px] font-black">
-                         {isLive ? (universe.moduleCount > 0 ? `${stats.availableCount} Available` : "Growing Archive") : "Scheduled"} / {universe.moduleCount || "XX"} Total
+                         {isLive ? (
+                            universe.id === "wellness" ? "Active Buildout" :
+                            universe.id === "cognition" ? "Foundation Buildout" :
+                            universe.id === "reasoning" ? "Practice Buildout" :
+                            universe.id === "human-ecosystem" ? "Foundational Entries" :
+                            universe.id === "sandbox" ? "Open Buffer" : 
+                            "Growing Archive"
+                          ) : "Scheduled"} / {universe.moduleCount || "XX"} Total
                        </p>
                     </div>
                  </div>
                  <div className="flex items-center gap-4">
                     <Clock className="w-5 h-5 text-cyan-400 opacity-60" />
                     <div>
-                       <p className="text-[9px] font-mono text-slate-600 uppercase tracking-widest font-bold mb-0.5">Universe Class</p>
-                       <p className="text-xs font-mono text-white font-black uppercase text-[11px] font-black">{universe.universeClass.replace('_', ' ')}</p>
+                       <p className="text-[9px] font-mono text-slate-600 uppercase tracking-widest font-bold mb-0.5">Universe Status</p>
+                       <p className="text-xs font-mono text-white font-black uppercase text-[11px] font-black">
+                          {universe.id === "wellness" && "flagship core"}
+                          {universe.id === "cognition" && "parallel backbone"}
+                          {universe.id === "reasoning" && "practice wing"}
+                          {universe.id === "human-ecosystem" && "architecture wing"}
+                          {universe.id === "sandbox" && "mystery box"}
+                       </p>
                     </div>
                  </div>
               </div>
@@ -166,9 +179,9 @@ export default async function UniverseOverviewPage({ params }: PageProps) {
                    )}>
                       <p className="font-mono text-[9px] uppercase tracking-widest text-slate-500 font-black">Current Status</p>
                       <p className={cn(
-                        "font-heading text-lg font-black uppercase tracking-tighter",
-                        isLocked ? "text-amber-500" : "text-slate-400"
-                      )}>
+                         "font-heading text-lg font-black uppercase tracking-tighter",
+                         isLocked ? "text-amber-500" : "text-slate-400"
+                       )}>
                         {isLocked ? "Access Locked" : "Planned Core"}
                       </p>
                    </div>
@@ -192,21 +205,32 @@ export default async function UniverseOverviewPage({ params }: PageProps) {
            <div className="grid grid-cols-1 gap-6">
               {modules.length > 0 ? (
                 modules.map((module) => (
-                  <Link key={module.id} href={`/atlas/${universeId}/${module.slug}`}>
+                  <Link key={module.id} href={`/life-lab/${universeId}/${module.slug}`}>
                     <ModuleItem module={module} />
                   </Link>
                 ))
               ) : (
                 <div className="bg-slate-900/20 border border-white/5 rounded-3xl p-20 text-center space-y-8">
-                   <div className="max-w-md mx-auto space-y-4">
-                      <h4 className="text-white font-heading text-2xl font-black italic tracking-tight">Expanding Knowledge Archive</h4>
-                      <p className="text-slate-500 font-body text-sm leading-relaxed">
-                         The {universe.title} universe is now an active parallel archive. 
-                         Initial entries and structural frameworks are currently in synthesis.
+                   <div className="max-w-xl mx-auto space-y-4">
+                      <h4 className="text-white font-heading text-2xl font-black italic tracking-tight">
+                        {universe.id === "wellness" && "Active Buildout"}
+                        {universe.id === "cognition" && "Backbone Buildout"}
+                        {universe.id === "reasoning" && "Practice Buildout"}
+                        {universe.id === "human-ecosystem" && "Architecture Buildout"}
+                        {universe.id === "sandbox" && "Buffer Box"}
+                      </h4>
+                      <p className="text-slate-500 font-body text-base leading-relaxed">
+                        {universe.id === "wellness" && "The Wellness universe is the first major buildout of Life Lab. Core modules are being assembled into a long-term archive for everyday health understanding."}
+                        {universe.id === "cognition" && "Cognition is being built as the inner operating manual of Life Lab: how to learn, judge, explain, and update more clearly."}
+                        {universe.id === "reasoning" && "Reasoning turns clear thinking into repeated reps. The goal here is not textbook coverage, but sharper judgment through structured practice."}
+                        {universe.id === "human-ecosystem" && "Human Ecosystem is being shaped as the social-systems layer of Life Lab, with a focus on usable judgment."}
+                        {universe.id === "sandbox" && "Sandbox is not a prepared archive. It is the magic-box layer of Life Lab: a place for off-script curiosity, low-pressure experiments, and creative recovery."}
                       </p>
                    </div>
                    <div className="inline-block px-6 py-2 bg-cyan-400/5 border border-cyan-400/10 rounded-full">
-                      <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-cyan-400/60 font-black">Synthesis in Progress</span>
+                      <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-cyan-400/60 font-black">
+                        {universe.id === "sandbox" ? "Open Mystery Box" : "Synthesis in Progress"}
+                      </span>
                    </div>
                 </div>
               )}
@@ -216,7 +240,7 @@ export default async function UniverseOverviewPage({ params }: PageProps) {
               <div className="max-w-md mx-auto space-y-4">
                  <h4 className="text-white font-heading text-2xl font-black italic tracking-tight">Access restricted for this sector.</h4>
                  <p className="text-slate-500 font-body text-sm leading-relaxed">
-                    The {universe.title} universe is part of the long-term Atlas roadmap. 
+                    The {universe.title} universe is part of the long-term Life Lab roadmap. 
                     Full clinical ingestion and sequence validation are currently underway.
                  </p>
               </div>
