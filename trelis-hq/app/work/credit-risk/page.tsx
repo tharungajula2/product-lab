@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function CreditRiskPage() {
-  redirect("/notebook/masterclasses/credit-risk");
+  redirect("/notebook/apps/portfolio-masterclasses/credit-risk");
 }
