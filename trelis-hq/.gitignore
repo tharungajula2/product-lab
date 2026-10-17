@@ -48,10 +48,9 @@ next-env.d.ts
 # context (private context docs & handoffs)
 /context
 
-# agent & instruction files
-AGENTS.md
-CLAUDE.md
+# agent & instruction files (CLAUDE.md and AGENTS.md are committed on purpose: they are the build blueprint)
 AGENT_BRIEF_*.md
+.claude/settings.local.json
 
 # private documents (moved outside the repo, these are belt-and-braces)
 /portfolio_core
