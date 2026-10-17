@@ -1,22 +1,16 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { getSortedDocumentsData } from '@/lib/notes/markdown';
-import { HomeViewContainer } from '@/components/notes/HomeViewContainer';
+import { Library } from '@/components/notes/Library';
+
+const description = 'Cheatsheets, learned the hard way. AI first, then finance, health and life, each taught from zero.';
 
 export const metadata: Metadata = {
   title: 'Notes',
-  description: 'Learning out loud. AI first, plus finance, health and now and then, life. One subject at a time, explained badly until it isn\'t.',
-  alternates: {
-    canonical: '/notes',
-  },
-  openGraph: {
-    type: 'website',
-    url: '/notes',
-    title: 'Notes — Tharun Gajula',
-    description: 'Learning out loud. AI first, plus finance, health and now and then, life. One subject at a time, explained badly until it isn\'t.',
-  },
+  description,
+  alternates: { canonical: '/notes' },
+  openGraph: { type: 'website', url: '/notes', title: 'Notes · Tharun Gajula', description },
 };
 
 export default function NotesPage() {
-  const documents = getSortedDocumentsData();
-  return <HomeViewContainer documents={documents} />;
+  return <Library docs={getSortedDocumentsData()} />;
 }

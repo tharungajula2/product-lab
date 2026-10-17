@@ -413,7 +413,7 @@ export function DiagramFrame({ svgContent, svgProps, className = '' }: DiagramFr
       {/* Expanded View Full Screen Modal */}
       {isExpanded && (
         <div
-          className="fixed inset-0 z-[9999] bg-background/95 backdrop-blur-sm flex flex-col justify-between select-none h-[100dvh] w-screen"
+          className="diagram-paper fixed inset-0 z-[9999] bg-background/95 backdrop-blur-sm flex flex-col justify-between select-none h-[100dvh] w-screen"
           style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
           role="dialog"
           aria-modal="true"

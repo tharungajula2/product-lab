@@ -50,35 +50,40 @@ const ResponsivePre = (props: React.ComponentPropsWithoutRef<'pre'> & { 'data-la
   );
 };
 
-function parseViewBoxWidth(viewBox?: string | number): number | null {
-  if (!viewBox) return null;
-  const parts = String(viewBox).trim().split(/[\s,]+/);
-  if (parts.length >= 4) {
-    const w = parseFloat(parts[2]);
-    if (!isNaN(w) && w > 0) return w;
-  }
-  return null;
+// Inline SVG sizing (renderer rule 1) happens in the pipeline (rehypeInlineSvgSize), which
+// sets each author SVG's own max-width. SVGs are passed through untouched here, so KaTeX's
+// internal SVGs (roots, long arrows) keep KaTeX's own sizing.
+
+// h2/h3 keep their github-slugger id (cities deep-link to them) and gain a copy-link anchor.
+// The reader handles the click (copies the URL); without JS it is a plain #link.
+function anchoredHeading(Tag: 'h2' | 'h3') {
+  return function AnchoredHeading({ id, children, ...rest }: React.ComponentPropsWithoutRef<'h2'>) {
+    if (!id) return <Tag {...rest}>{children}</Tag>;
+    return (
+      <Tag id={id} {...rest}>
+        {children}
+        <a href={`#${id}`} className="heading-anchor" aria-label="Copy link to this section">
+          #
+        </a>
+      </Tag>
+    );
+  };
 }
 
-const ResponsiveSvg = (props: React.ComponentPropsWithoutRef<'svg'>) => {
-  if (props['data-diagram-inner' as keyof typeof props] || props['data-mermaid' as keyof typeof props]) {
-    return <svg {...props} />;
-  }
-
-  const { viewBox, ...restProps } = props;
-  const vbWidth = parseViewBoxWidth(viewBox);
-  const maxWidthPx = vbWidth ? Math.round(vbWidth * 1.5) : 560;
-
-  const svgStyle: React.CSSProperties = {
-    width: '100%',
-    maxWidth: `${maxWidthPx}px`,
-    height: 'auto',
-    display: 'block',
-    margin: '1.5rem auto',
-  };
-
-  return <svg viewBox={viewBox} style={svgStyle} {...restProps} />;
-};
+/**
+ * Renderer rule 4 (docs/NOTES.md): the frontmatter description shows in the header only.
+ * If a note's first paragraph repeats it, that paragraph is left out of the body.
+ */
+export function stripLeadingDescription(content: string, description: string): string {
+  const norm = (t: string) => t.replace(/[*_`>#]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const target = norm(description);
+  if (!target) return content;
+  const body = content.replace(/^\s+/, '');
+  const end = body.search(/\n\s*\n/);
+  const first = end === -1 ? body : body.slice(0, end);
+  if (norm(first) !== target) return content;
+  return end === -1 ? '' : body.slice(end);
+}
 
 /**
  * Extract ## headings from markdown content for the Table of Contents.
@@ -159,7 +164,8 @@ export async function renderMarkdown(content: string) {
       components: {
         table: ResponsiveTable,
         pre: ResponsivePre,
-        svg: ResponsiveSvg,
+        h2: anchoredHeading('h2'),
+        h3: anchoredHeading('h3'),
         callout: (props: { type?: string; children?: React.ReactNode }) => (
           <Callout type={props.type as CalloutType}>{props.children}</Callout>
         ),

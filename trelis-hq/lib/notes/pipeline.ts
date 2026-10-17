@@ -145,6 +145,32 @@ function remarkDirectiveTransform() {
   };
 }
 
+interface MdNode {
+  type: string;
+  depth?: number;
+  children?: MdNode[];
+  position?: { start: { line: number }; end: { line: number } };
+}
+
+// Renderer rule 3 (docs/NOTES.md): a paragraph followed by `---` is a paragraph and a rule,
+// never a setext heading. ATX headings sit on one line, so a depth-2 heading that spans
+// two or more source lines can only be a setext one.
+function remarkNoSetextHeadings() {
+  return (tree: unknown) => {
+    visit(tree as never, 'heading', (node: MdNode, index: number | undefined, parent: MdNode | undefined) => {
+      const pos = node.position;
+      if (node.depth !== 2 || !pos || pos.end.line <= pos.start.line || !parent?.children || index === undefined) return;
+      parent.children.splice(
+        index,
+        1,
+        { type: 'paragraph', children: node.children || [] },
+        { type: 'thematicBreak' },
+      );
+      return index + 2;
+    });
+  };
+}
+
 function rehypeInlineSvgSize() {
   return (tree: unknown) => {
     visit(tree as never, 'element', (node: { tagName?: string; properties?: Record<string, unknown> }) => {
@@ -179,6 +205,7 @@ export function createNotesProcessor() {
     .use(remarkGfm)
     .use(remarkMath)
     .use(remarkDirective)
+    .use(remarkNoSetextHeadings)
     .use(remarkDirectiveTransform)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
@@ -186,7 +213,8 @@ export function createNotesProcessor() {
     .use(rehypeSlug)
     .use(rehypeKatex)
     .use(rehypePrettyCode, {
-      theme: 'github-light',
+      // Dual themes: tokens carry --shiki-light / --shiki-dark, globals.css picks one per theme.
+      theme: { light: 'github-light', dark: 'github-dark' },
       keepBackground: false,
     });
 }

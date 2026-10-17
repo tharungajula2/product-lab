@@ -1,7 +1,10 @@
 import { notFound } from 'next/navigation';
 import { getDocumentData, getSortedDocumentsData } from '@/lib/notes/markdown';
-import { extractHeadings, renderMarkdown } from '@/lib/notes/render';
-import ClientReader from './ClientReader';
+import { extractHeadings, renderMarkdown, stripLeadingDescription } from '@/lib/notes/render';
+import { subjectNeighbours } from '@/lib/notes/library';
+import { SUBJECT_MAP } from '@/lib/notes/subjects';
+import { ReaderChrome } from '@/components/notes/reader/ReaderChrome';
+import { ReaderHeader, ReaderPager } from '@/components/notes/reader/ReaderParts';
 import { Metadata } from 'next';
 
 export async function generateStaticParams() {
@@ -11,7 +14,7 @@ export async function generateStaticParams() {
   }));
 }
 
-const DEFAULT_DESCRIPTION = "Learning out loud. Finance, health and AI — and now and then, life. One subject at a time, explained badly until it isn't.";
+const DEFAULT_DESCRIPTION = 'Cheatsheets, learned the hard way. AI first, then finance, health and life, each taught from zero.';
 
 function truncateDescription(desc: string, maxLen = 155): string {
   if (!desc || !desc.trim()) {
@@ -95,24 +98,22 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   }
 
   const headings = extractHeadings(doc.content);
+  const { prev, next } = subjectNeighbours(getSortedDocumentsData(), doc.slug);
+  const { content, ...meta } = doc;
 
-  if (doc.fileFormat === 'html') {
-    const cleanContent = processHtmlNoteContent(doc.content);
-    return (
-      <ClientReader doc={doc} headings={headings}>
-        <div
-          className="notes-html-note w-full min-w-0 max-w-none"
-          dangerouslySetInnerHTML={{ __html: cleanContent }}
-        />
-      </ClientReader>
+  const body =
+    doc.fileFormat === 'html' ? (
+      <div className="notes-html-note w-full min-w-0 max-w-none" dangerouslySetInnerHTML={{ __html: processHtmlNoteContent(content) }} />
+    ) : (
+      await renderMarkdown(stripLeadingDescription(content, doc.description))
     );
-  }
 
-  const reactContent = await renderMarkdown(doc.content);
-
+  // Only the slug and headings reach the client; the note itself is server-rendered.
   return (
-    <ClientReader doc={doc} headings={headings}>
-      {reactContent}
-    </ClientReader>
+    <ReaderChrome slug={doc.slug} headings={headings}>
+      <ReaderHeader doc={meta} />
+      <article className={doc.fileFormat === 'html' ? 'reader-html pt-10' : 'prose pt-10'}>{body}</article>
+      <ReaderPager prev={prev} next={next} subject={SUBJECT_MAP[doc.subject].name} />
+    </ReaderChrome>
   );
 }
