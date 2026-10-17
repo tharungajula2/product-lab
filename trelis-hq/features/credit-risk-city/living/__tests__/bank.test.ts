@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { contentPack } from '../../content';
+import { rules as kept } from '../../content/rules';
+import { districts } from '../../../cities/credit-risk/content/districts';
 import { builtShare, createCityBank, liveLine, readings, setStorm, tickCityBank, BOOK_SIZE, type CityBank } from '../bank';
 
-const rules = contentPack.rules;
+const rules = kept;
 const run = (bank: CityBank, months: number) => {
   let b = bank;
   for (let i = 0; i < months; i++) b = tickCityBank(b, rules);
@@ -108,7 +109,7 @@ describe('the living city bank', () => {
     const r = readings(run(createCityBank(3, rules), 18));
     for (const x of [r.gca, r.delinquentShare, r.avgPd, r.cet1Ratio, r.stage3Ratio, r.costOfRisk, r.collateralCover, ...r.stageShare]) expect(Number.isFinite(x)).toBe(true);
     expect(r.stageShare[0] + r.stageShare[1] + r.stageShare[2]).toBeCloseTo(1, 6);
-    for (const d of contentPack.districts) expect(liveLine(d.id, r).length).toBeGreaterThan(20);
+    for (const d of districts) expect(liveLine(d.id, r).length).toBeGreaterThan(20);
   });
   it('built share rises with mastery', () => {
     expect(builtShare(['new', 'new'])).toBe(0);

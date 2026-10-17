@@ -6,6 +6,7 @@ import { SUBJECT_MAP } from '@/lib/notes/subjects';
 import { ReaderChrome } from '@/components/notes/reader/ReaderChrome';
 import { ReaderHeader, ReaderPager } from '@/components/notes/reader/ReaderParts';
 import { Metadata } from 'next';
+import 'katex/dist/katex.min.css';
 
 export async function generateStaticParams() {
   const documents = getSortedDocumentsData();

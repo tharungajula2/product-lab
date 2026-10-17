@@ -1,0 +1,89 @@
+// The shared content model for every city (docs/CITIES.md §3). Data only, no React.
+
+export interface NoteLink {
+  slug: string;
+  headingId: string;
+  label: string;
+}
+
+/** A district's lesson in cheatsheet form: a surface read and an optional deeper layer (markdown). */
+export interface Lesson {
+  idea: string;
+  minutes: number;
+  surface: string;
+  deeper: string;
+  verified: boolean;
+}
+
+/** What the client needs about a district. Lesson markdown never ships to the browser: the page renders it on the server. */
+export interface DistrictMeta {
+  id: string;
+  order: number;
+  name: string;
+  landmark: string;
+  purpose: string;
+  noteLinks: NoteLink[];
+}
+
+export interface District extends DistrictMeta {
+  lesson: Lesson;
+}
+
+/** A district's lesson summary, sent to the client alongside the rendered markdown. */
+export interface LessonSummary {
+  idea: string;
+  minutes: number;
+  verified: boolean;
+}
+
+export type Kpis = Record<string, number>;
+
+/** A fixed camera shot: target on the ground plane, zoom relative to "fit the city", optional extra azimuth and elevation (radians). */
+export interface Shot {
+  x: number;
+  z: number;
+  zoom: number;
+  az?: number;
+  el?: number;
+}
+
+export interface TourStop {
+  /** Stops tied to a district fly to it and offer its lesson; the opening and closing shots use `camera`. */
+  districtId?: string;
+  camera?: Shot;
+  title: string;
+  caption: (kpis: Kpis) => string;
+}
+
+export interface KpiDef {
+  key: string;
+  label: string;
+  format: (v: number) => string;
+  /** True when a rising value is good news (sets the trend arrow colour). */
+  upIsGood: boolean;
+}
+
+/** Everything the shared engine needs to run a city on the client. */
+export interface CityMeta {
+  id: string;
+  name: string;
+  tagline: string;
+  story: string;
+  /** City accent: a CSS colour (usually a theme token, so it follows light/dark) and a hex for the 3D world. */
+  accent: { css: string; hex: string };
+  districts: DistrictMeta[];
+  tour: TourStop[];
+  kpis: KpiDef[];
+}
+
+/** Ground-plane layout shared by the 3D world and the 2D map, in world units (x right, z towards the viewer). */
+export interface CityLayout {
+  bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
+  districts: Record<string, { x: number; z: number; r: number }>;
+  /** Water as one closed polygon, or none. */
+  water: [number, number][];
+  /** Main road as an ordered polyline through the districts. */
+  road: [number, number][];
+  /** Centre of the city, where every road meets. */
+  centre: [number, number];
+}

@@ -29,7 +29,7 @@ export function Cities() {
           return (
             <li key={city.slug} data-reveal>
               <Link
-                href={entry?.href ?? `/lab/${city.slug}`}
+                href={entry?.status === 'live' ? entry.href : '/lab'}
                 className="group flex h-full flex-col overflow-hidden rounded-3xl border border-hairline bg-surface-raised shadow-soft transition-transform duration-200 hover:-translate-y-1"
               >
                 <div className={cn('aspect-[4/3] overflow-hidden border-b border-hairline transition-colors', ACCENT[city.slug])}>

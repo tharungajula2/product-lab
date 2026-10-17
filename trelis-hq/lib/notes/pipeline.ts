@@ -155,7 +155,7 @@ interface MdNode {
 // Renderer rule 3 (docs/NOTES.md): a paragraph followed by `---` is a paragraph and a rule,
 // never a setext heading. ATX headings sit on one line, so a depth-2 heading that spans
 // two or more source lines can only be a setext one.
-function remarkNoSetextHeadings() {
+export function remarkNoSetextHeadings() {
   return (tree: unknown) => {
     visit(tree as never, 'heading', (node: MdNode, index: number | undefined, parent: MdNode | undefined) => {
       const pos = node.position;
