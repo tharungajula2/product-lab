@@ -13,13 +13,11 @@ export const metadata: Metadata = {
     url: 'https://tharungajula.vercel.app/',
     title: 'Tharun Gajula',
     description: 'Learning out loud. AI, finance, health and life — one subject at a time, explained badly until it isn\'t.',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Tharun Gajula' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Tharun Gajula',
     description: 'Learning out loud. AI, finance, health and life — one subject at a time, explained badly until it isn\'t.',
-    images: ['/og-image.png'],
   },
 };
 

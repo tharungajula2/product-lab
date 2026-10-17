@@ -353,7 +353,7 @@ export function DiagramFrame({ svgContent, svgProps, className = '' }: DiagramFr
   return (
     <>
       {/* Outer Bordered Frame */}
-      <div ref={frameRef} className={`my-6 rounded-lg border border-border/60 bg-background p-4 ${className}`}>
+      <div ref={frameRef} className={`diagram-paper my-6 rounded-lg border border-border/60 bg-background p-4 ${className}`}>
         {/* Scrollable Container (Left-aligned when wide, Centered when narrow) */}
         <div
           ref={scrollContainerRef}

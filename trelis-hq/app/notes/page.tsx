@@ -13,7 +13,6 @@ export const metadata: Metadata = {
     url: '/notes',
     title: 'Notes — Tharun Gajula',
     description: 'Learning out loud. AI first, plus finance, health and now and then, life. One subject at a time, explained badly until it isn\'t.',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Tharun Gajula — Notes' }],
   },
 };
 

@@ -1,4 +1,4 @@
-﻿import { notFound } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { getDocumentData, getSortedDocumentsData } from '@/lib/notes/markdown';
 import { extractHeadings, renderMarkdown } from '@/lib/notes/render';
 import ClientReader from './ClientReader';
@@ -48,14 +48,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: `/notes/${resolvedParams.slug}`,
       title: doc.title,
       description,
-      images: [
-        {
-          url: '/og-image.png',
-          width: 1200,
-          height: 630,
-          alt: 'Tharun Gajula — Notes',
-        },
-      ],
       ...(publishedTime && { publishedTime }),
       ...(modifiedTime && { modifiedTime }),
     },
@@ -63,7 +55,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       card: 'summary_large_image',
       title: doc.title,
       description,
-      images: ['/og-image.png'],
     },
   };
 }

@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Mark } from '@/components/notes/Mark';
+import { LogoMark } from '@/components/site/Logo';
 
 interface StickyHeaderProps {
   headerRef: React.RefObject<HTMLDivElement | null>;
@@ -38,7 +38,7 @@ export function StickyHeader({ headerRef }: StickyHeaderProps) {
   return (
     <div className="fixed top-0 left-0 right-0 z-50 bg-background border-b border-border px-4 py-2.5 flex items-center justify-between shadow-xs">
       <div className="flex items-center gap-2 min-w-0">
-        <Mark className="h-5 w-auto text-foreground shrink-0" />
+        <LogoMark className="size-6 text-foreground" />
         <span className="text-sm font-sans font-medium text-foreground tracking-wide truncate">
           Tharun Gajula
         </span>
