@@ -66,14 +66,17 @@ function KpiStrip() {
   const defs = useCity((s) => s.meta.kpis);
   const kpis = useCity((s) => s.kpis);
   const history = useCity((s) => s.history);
+  // Trend over the last three periods when the sim has periods (bank months), else the last ~second.
+  const back = useCity((s) => (s.runtime.sim.period ? 3 : 8));
   if (!defs.length) return null;
   return (
     <ul className="pointer-events-auto city-glass hidden gap-1 rounded-2xl p-1.5 lg:flex" aria-label="Live numbers">
       {defs.map((d) => {
         const h = history[d.key] ?? [];
-        const prev = h.length > 8 ? h[h.length - 9] : h[0];
+        const prev = h.length > back ? h[h.length - 1 - back] : h[0];
         const now = kpis[d.key] ?? 0;
-        const delta = prev === undefined ? 0 : now - prev;
+        const raw = prev === undefined ? 0 : now - prev;
+        const delta = Math.abs(raw) <= Math.abs(now) * 0.002 ? 0 : raw;
         const good = delta === 0 ? null : (delta > 0) === d.upIsGood;
         const Arrow = delta > 0 ? ArrowUp : ArrowDown;
         return (
@@ -95,6 +98,8 @@ function TimeDock() {
   const speed = useCity((s) => s.speed);
   const setSpeed = useCity((s) => s.setSpeed);
   const clock = useCity((s) => s.clock);
+  const periodLabel = useCity((s) => s.periodLabel);
+  const kpis = useCity((s) => s.kpis);
   const events = useCity((s) => s.runtime.sim.events);
   const trigger = useCity((s) => s.trigger);
   const day = clock.hour >= 6 && clock.hour < 19;
@@ -118,16 +123,27 @@ function TimeDock() {
       </div>
       <div className="flex items-center gap-1.5 px-2 font-mono text-[12px] text-ink tabular" aria-live="off">
         {day ? <Sun className="size-3.5 text-city" aria-hidden /> : <Moon className="size-3.5 text-city" aria-hidden />}
-        <span>Day {clock.day}</span>
+        <span>{periodLabel ?? `Day ${clock.day}`}</span>
         <span className="text-ink-muted">{clockLabel(clock.hour)}</span>
       </div>
       {events.length ? (
         <div className="hidden gap-1 border-l border-hairline pl-1 md:flex">
-          {events.map((e) => (
-            <button key={e.id} type="button" title={e.description} onClick={() => trigger(e.id)} className="rounded-lg px-2 py-1 text-[12px] text-ink-muted hover:bg-surface-sunken hover:text-ink">
-              {e.label}
-            </button>
-          ))}
+          {events.map((e) => {
+            const left = e.activeKey ? (kpis[e.activeKey] ?? 0) : 0;
+            return (
+              <button
+                key={e.id}
+                type="button"
+                title={e.description}
+                aria-pressed={left > 0}
+                onClick={() => trigger(e.id)}
+                className={cn('rounded-lg px-2 py-1 text-[12px] hover:bg-surface-sunken hover:text-ink', left > 0 ? 'bg-city/15 text-city' : 'text-ink-muted')}
+              >
+                {e.label}
+                {left > 0 ? <span className="ml-1 font-mono text-[10px] tabular">{left} mo</span> : null}
+              </button>
+            );
+          })}
         </div>
       ) : null}
     </div>
@@ -174,6 +190,52 @@ function NoteLinks({ id }: { id: string }) {
   );
 }
 
+const TONE = { green: 'text-ok', amber: 'text-warn', red: 'text-bad' } as const;
+
+/** Details for a selected thing the city sim owns (a loan vehicle, say). Refreshes with every publish. */
+function InspectPanel({ id }: { id: string }) {
+  const api = useCityApi();
+  useCity((s) => s.kpis);
+  const { runtime } = api.getState();
+  const info = runtime.sim.inspect?.(runtime.state, id);
+  if (!info) return null;
+  return (
+    <section className="pointer-events-auto city-glass tg-sheet-up w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl p-4" aria-label={`${info.title} details`}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className={cn('font-mono text-[11px] tracking-wide uppercase', info.tone ? TONE[info.tone] : 'text-city')}>{info.kicker}</p>
+          <h2 className="font-display text-xl leading-tight font-medium text-ink">{info.title}</h2>
+        </div>
+        <GlassButton label="Close" onClick={() => api.getState().select(null, false)}><X className="size-4" /></GlassButton>
+      </div>
+      {info.rows.length ? (
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
+          {info.rows.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-ink-muted">{k}</dt>
+              <dd className="text-right font-mono text-[12px] text-ink tabular">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {info.note ? <p className="mt-3 border-t border-hairline pt-3 text-[13px] text-ink-muted">{info.note}</p> : null}
+    </section>
+  );
+}
+
+function LiveLine({ id }: { id: string }) {
+  const live = useCity((s) => s.meta.live);
+  const kpis = useCity((s) => s.kpis);
+  const text = live?.(id, kpis);
+  if (!text) return null;
+  return (
+    <p className="mt-3 rounded-xl bg-city/10 px-3 py-2 text-[13px] leading-snug text-ink">
+      <span className="mr-1.5 font-mono text-[10px] tracking-wide text-city uppercase">Right now</span>
+      {text}
+    </p>
+  );
+}
+
 function DetailPanel() {
   const selected = useCity((s) => s.selected);
   const mode = useCity((s) => s.mode);
@@ -183,7 +245,8 @@ function DetailPanel() {
   const total = useCity((s) => s.meta.districts.length);
   const lesson = useLesson(selected);
   const api = useCityApi();
-  if (!d || mode !== 'explore' || lessonOpen) return null;
+  if (mode !== 'explore' || lessonOpen || !selected) return null;
+  if (!d) return <InspectPanel id={selected} />;
   return (
     <section className="pointer-events-auto city-glass tg-sheet-up w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl p-4" aria-label={`${d.name} details`}>
       <div className="flex items-start justify-between gap-3">
@@ -195,6 +258,7 @@ function DetailPanel() {
         <GlassButton label="Close" onClick={() => api.getState().select(null, false)}><X className="size-4" /></GlassButton>
       </div>
       <p className="mt-3 text-[13px] text-ink-muted">{d.purpose}</p>
+      <LiveLine id={d.id} />
       {lesson ? <p className="mt-2 text-[14px] leading-snug font-medium text-ink">{lesson.summary.idea}</p> : null}
       <div className="mt-4 flex items-center gap-3">
         <button type="button" onClick={() => api.getState().openLesson(d.id)} className="inline-flex items-center gap-2 rounded-xl bg-city px-3.5 py-2 text-[13px] font-medium text-canvas hover:opacity-90">
@@ -292,15 +356,45 @@ function TourCard() {
   );
 }
 
+/** Cinematic: letterbox bars, a title card with the live numbers, and a slow drift between the city's hero shots. */
 function CinemaTitle() {
   const mode = useCity((s) => s.mode);
   const meta = useCity((s) => s.meta);
-  if (mode !== 'cinematic') return null;
+  const kpis = useCity((s) => s.kpis);
+  const periodLabel = useCity((s) => s.periodLabel);
+  const reduced = useCity((s) => s.reducedMotion);
+  const api = useCityApi();
+  const on = mode === 'cinematic';
+  useEffect(() => {
+    const shots = meta.cinema;
+    if (!on || reduced || !shots?.length) return;
+    let i = 0;
+    const id = window.setInterval(() => {
+      api.getState().cam({ kind: 'shot', shot: shots[i % shots.length], dur: 6 });
+      i += 1;
+    }, 11000);
+    return () => window.clearInterval(id);
+  }, [on, reduced, meta.cinema, api]);
   return (
-    <div className="pointer-events-none absolute bottom-6 left-6 tg-fade-in">
-      <p className="font-display text-3xl font-medium text-ink drop-shadow-sm sm:text-4xl">{meta.name}</p>
-      <p className="mt-1 text-[13px] text-ink-muted">{meta.tagline} · press C or Esc to return</p>
-    </div>
+    <>
+      <div className="city-letterbox pointer-events-none absolute inset-0 z-[6]" data-on={on} aria-hidden />
+      {on ? (
+        <div className="pointer-events-none absolute left-6 z-[7] tg-fade-in" style={{ bottom: 'calc(8vh + 1rem)' }}>
+          <p className="font-mono text-[11px] tracking-[0.18em] text-city uppercase">{periodLabel ?? 'The Lab'}</p>
+          <p className="font-display text-3xl font-medium text-ink drop-shadow-sm sm:text-4xl">{meta.name}</p>
+          {meta.kpis.length ? (
+            <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12px] text-ink tabular">
+              {meta.kpis.map((d) => (
+                <span key={d.key}>
+                  <span className="text-ink-muted">{d.label}</span> {d.format(kpis[d.key] ?? 0)}
+                </span>
+              ))}
+            </p>
+          ) : null}
+          <p className="mt-1 text-[13px] text-ink-muted">Press C or Esc to return</p>
+        </div>
+      ) : null}
+    </>
   );
 }
 

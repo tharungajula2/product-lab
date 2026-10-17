@@ -3,29 +3,13 @@
 import type { ReactNode } from 'react';
 import { Blob, Block, Box, Cone, Cyl, Dome, Gable, GLOW, GEO, mat } from '../../engine/three/prims';
 import type { DistrictId } from '../content/types';
+import { P } from './palette';
+import { FortressWalls, GoldPile, StormClouds, Beacon } from './Living';
 
 // One procedural landmark per district, built in local coordinates around (0, 0).
 // Warm pastel stone, brass and gold; windows use the shared night-glow material.
 
-export const P = {
-  stone: '#EFE6D3',
-  stoneShade: '#DCCFB4',
-  stoneDark: '#C9B998',
-  cream: '#F6EEDF',
-  wall: '#F1E3CB',
-  brass: '#C8922E',
-  gold: '#E3B04B',
-  terracotta: '#CF8A5F',
-  slate: '#8A93A0',
-  timber: '#B08458',
-  ink: '#4A4034',
-  glass: '#BFD6DE',
-  steel: '#B9BEC2',
-  white: '#FBF8F1',
-  red: '#C4553F',
-  navy: '#3D4F73',
-  sage: '#9DBB7A',
-};
+export { P };
 
 const win = GLOW.window;
 
@@ -154,6 +138,8 @@ function Watchtower() {
       <Cone p={[0, 0]} rad={1.7} h={1.8} base={13.35} c={P.terracotta} />
       {/* Telescope trained on the streets */}
       <mesh geometry={GEO.cyl} material={mat(P.brass, { rough: 0.4, metal: 0.5 })} position={[1.6, 12.4, 1.2]} rotation={[0.9, 0, -0.5]} scale={[0.22, 2.4, 0.22]} castShadow />
+      {/* Beacon: green, amber or red with the share of loans slipping */}
+      <Beacon y={15.7} />
     </>
   );
 }
@@ -251,28 +237,19 @@ function Vault() {
           <mesh geometry={GEO.cyl} material={mat(P.ink)} position={[x, 1.5, 2.12]} rotation={[Math.PI / 2, 0, 0]} scale={[0.25, 0.08, 0.25]} />
         </group>
       ))}
-      {/* Gold bars in front: Session 4 makes the pile track provisions */}
-      {[[-1, 3.1, 0], [0, 3.1, 0], [1, 3.1, 0], [-0.5, 3.1, 1], [0.5, 3.1, 1]].map(([x, z, lvl], i) => (
-        <Box key={i} p={[x, 0.22 + lvl * 0.38, z]} s={[0.9, 0.36, 0.5]} m={mat(P.gold, { rough: 0.3, metal: 0.7 })} />
-      ))}
+      {/* Gold bars in front: the pile tracks the ECL the bank holds */}
+      <GoldPile />
     </>
   );
 }
 
 function Fortress() {
-  const w = 11, t = 0.8, h = 3.2;
+  const w = 11, t = 0.8;
   return (
     <>
       <Blob p={[0, 0]} w={14} d={14} o={0.35} />
-      <group name="fortress-walls">
-        <Box p={[0, h / 2, -w / 2]} s={[w, h, t]} c={P.stoneShade} bevel={0.1} />
-        <Box p={[0, h / 2, w / 2]} s={[w, h, t]} c={P.stoneShade} bevel={0.1} />
-        <Box p={[-w / 2, h / 2, 0]} s={[t, h, w]} c={P.stoneShade} bevel={0.1} />
-        <Box p={[w / 2, h / 2, 0]} s={[t, h, w]} c={P.stoneShade} bevel={0.1} />
-        {[-4, -2, 0, 2, 4].map((x) => (
-          <Box key={x} p={[x, h + 0.25, w / 2]} s={[0.8, 0.5, t]} c={P.stoneShade} />
-        ))}
-      </group>
+      {/* The walls rise and fall with the CET1 ratio */}
+      <FortressWalls w={w} t={t} />
       <Box p={[0, 1.1, w / 2 + 0.05]} s={[1.8, 2.2, 0.9]} c={P.timber} />
       {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => (
         <group key={`${sx}${sz}`}>
@@ -300,10 +277,8 @@ function Storm() {
       {[0, 2.1, 4.2].map((a) => (
         <mesh key={a} geometry={GEO.sphere} material={mat(P.brass)} position={[-2.4 + Math.cos(a) * 0.7, 8.1, -1.6 + Math.sin(a) * 0.7]} scale={0.2} />
       ))}
-      {/* Clouds gathering over the station */}
-      {[[-1, 11, -1, 1.6], [0.6, 11.4, 0, 1.3], [-2.4, 10.8, 0.4, 1.1], [1.6, 10.9, -1.2, 1]].map(([x, y, z, s], i) => (
-        <mesh key={i} geometry={GEO.sphere} material={mat('#E6E9EE', { opacity: 0.92 })} position={[x, y, z]} scale={s} />
-      ))}
+      {/* Clouds over the station: they darken and gather in a recession */}
+      <StormClouds />
     </>
   );
 }

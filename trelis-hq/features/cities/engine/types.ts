@@ -74,6 +74,10 @@ export interface CityMeta {
   districts: DistrictMeta[];
   tour: TourStop[];
   kpis: KpiDef[];
+  /** Optional: what a district's instrument shows right now, in words (detail panel). */
+  live?: (districtId: string, kpis: Kpis) => string;
+  /** Optional camera shots the cinematic mode drifts between (it orbits the whole city without them). */
+  cinema?: Shot[];
 }
 
 /** Ground-plane layout shared by the 3D world and the 2D map, in world units (x right, z towards the viewer). */

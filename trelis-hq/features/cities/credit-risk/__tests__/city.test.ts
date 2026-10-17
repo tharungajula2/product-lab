@@ -6,7 +6,7 @@ import { BUILDS } from '@/content/site/lab';
 import { lessons } from '../content/lessons';
 import { districts } from '../content/districts';
 import type { DistrictId } from '../content/types';
-import { CREDIT_RISK_META, NOTE_LINKS } from '../meta';
+import { CREDIT_RISK_META, NOTE_LINKS, liveLine } from '../meta';
 import { BOUNDS, DISTRICT_POS, LOOP_ORDER, RIVER_CENTRE, RIVER_HALF, buildFiller } from '../layout';
 import { distToPolyline } from '../../engine/kit/path';
 import { creditRiskSim } from '../sim';
@@ -100,12 +100,22 @@ describe('Credit Risk City layout', () => {
   });
 });
 
-describe('Credit Risk City ambient sim', () => {
-  it('is deterministic and pure', () => {
-    const s0 = creditRiskSim.init(1);
-    const s1 = creditRiskSim.step(s0);
-    expect(s1).not.toBe(s0);
-    expect(creditRiskSim.minutes(s1)).toBe(creditRiskSim.minutes(s0) + 1);
-    expect(creditRiskSim.init(1)).toEqual(s0);
+describe('Credit Risk City live words', () => {
+  it('every tour caption and district line quotes the living bank once it runs', () => {
+    let st = creditRiskSim.init(5);
+    for (let i = 0; i < 600; i++) st = creditRiskSim.step(st);
+    const k = creditRiskSim.kpis(st);
+    for (const d of districts) {
+      const line = liveLine(d.id, k);
+      expect(line.length, d.id).toBeGreaterThan(40);
+      expect(line, d.id).not.toMatch(/NaN|undefined|Infinity/);
+      expect(liveLine(d.id, {})).toBe('');
+    }
+    for (const stop of CREDIT_RISK_META.tour) {
+      expect(stop.caption(k).length).toBeGreaterThan(stop.caption({}).length);
+      expect(stop.caption(k)).not.toMatch(/NaN|undefined|Infinity/);
+    }
+    expect(CREDIT_RISK_META.tour[10].caption(k)).toMatch(/₹[\d,.]+ (crore|lakh) of ECL/);
+    for (const def of CREDIT_RISK_META.kpis) expect(Number.isFinite(k[def.key]), def.key).toBe(true);
   });
 });

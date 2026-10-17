@@ -6,6 +6,18 @@ export interface SimEventDef {
   id: string;
   label: string;
   description: string;
+  /** Optional KPI key holding the months this event has left (shown on its button while active). */
+  activeKey?: string;
+}
+
+/** What the detail panel shows for a selected thing that is not a district (a vehicle, a person, a model…). */
+export interface Inspection {
+  kicker: string;
+  title: string;
+  /** Optional status tone for the kicker. */
+  tone?: 'green' | 'amber' | 'red';
+  rows: [string, string][];
+  note?: string;
 }
 
 export interface CitySim<S> {
@@ -20,4 +32,10 @@ export interface CitySim<S> {
   /** Events a visitor can trigger. */
   events: SimEventDef[];
   apply(state: S, eventId: string): S;
+  /** Optional reporting period (e.g. the bank's month). When given, KPI history keeps one point per period. */
+  period?(state: S): number;
+  /** Optional label for the time dock, e.g. "Year 2 · Month 3". */
+  periodLabel?(state: S): string;
+  /** Optional details for a selected id the city owns (anything that is not a district). */
+  inspect?(state: S, id: string): Inspection | null;
 }

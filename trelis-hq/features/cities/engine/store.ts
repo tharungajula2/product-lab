@@ -33,6 +33,8 @@ export interface CityStore {
   runtime: Runtime;
   // Published sim snapshot
   clock: { day: number; hour: number };
+  /** The sim's own period label (e.g. the bank's month), when it has one. */
+  periodLabel: string | null;
   kpis: Kpis;
   history: Record<string, number[]>;
   speed: Speed;
@@ -80,8 +82,11 @@ export function createCityStore(meta: CityMeta, layout: CityLayout, sim: CitySim
     const runtime: Runtime = { sim, state: sim.init(seed), carry: 0, labels: new Map() };
     const snapshot = () => {
       const st = runtime.state;
-      return { clock: clockFromMinutes(sim.minutes(st)), kpis: sim.kpis(st) };
+      return { clock: clockFromMinutes(sim.minutes(st)), kpis: sim.kpis(st), periodLabel: sim.periodLabel ? sim.periodLabel(st) : null };
     };
+    // KPI history: one point per sim period when the sim has periods (the last point tracks the live value), else one per publish.
+    let lastPeriod: number | null = null;
+    let speedBeforeCinema: Speed | null = null;
     const flyToDistrict = (id: string) => {
       const p = layout.districts[id];
       if (p) get().cam({ kind: 'focus', x: p.x, z: p.z });
@@ -114,7 +119,18 @@ export function createCityStore(meta: CityMeta, layout: CityLayout, sim: CitySim
 
       setSpeed: (speed) => set({ speed }),
       setView: (view) => set({ view, mode: 'explore', tourIndex: -1 }),
-      setMode: (mode) => set({ mode, tourIndex: mode === 'tour' ? Math.max(0, get().tourIndex) : -1, listOpen: false, lesson: null }),
+      setMode: (mode) => {
+        // Cinematic runs the sim at 10× at least, so the city visibly lives; leaving it restores the visitor's speed.
+        const { speed, reducedMotion, mode: from } = get();
+        if (mode === 'cinematic' && from !== 'cinematic') {
+          speedBeforeCinema = speed;
+          if (!reducedMotion && speed > 0 && speed < 10) set({ speed: 10 });
+        } else if (from === 'cinematic' && mode !== 'cinematic' && speedBeforeCinema !== null) {
+          if (get().speed === 10) set({ speed: speedBeforeCinema });
+          speedBeforeCinema = null;
+        }
+        set({ mode, tourIndex: mode === 'tour' ? Math.max(0, get().tourIndex) : -1, listOpen: false, lesson: null });
+      },
       setReady: (ready) => set({ ready }),
       hover: (hovered) => {
         if (get().hovered !== hovered) set({ hovered });
@@ -161,9 +177,13 @@ export function createCityStore(meta: CityMeta, layout: CityLayout, sim: CitySim
       },
       publish: () => {
         const snap = snapshot();
+        const period = sim.period ? sim.period(runtime.state) : null;
+        const extend = period === null || period !== lastPeriod;
+        lastPeriod = period;
         const history = { ...get().history };
         for (const [k, v] of Object.entries(snap.kpis)) {
-          const h = history[k] ? [...history[k], v] : [v];
+          const prev = history[k] ?? [];
+          const h = extend || !prev.length ? [...prev, v] : [...prev.slice(0, -1), v];
           history[k] = h.length > HISTORY ? h.slice(h.length - HISTORY) : h;
         }
         set({ ...snap, history });

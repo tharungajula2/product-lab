@@ -30,7 +30,8 @@ function carGeometry() {
 
 const GEOS: Record<'car' | 'person', () => THREE.BufferGeometry> = { car: carGeometry, person: personGeometry };
 const cache = new Map<string, THREE.BufferGeometry>();
-const geo = (k: 'car' | 'person') => {
+/** Shared mover geometry (one per kind), also used by cities for their own instanced vehicles. */
+export const moverGeometry = (k: 'car' | 'person') => {
   let g = cache.get(k);
   if (!g) {
     g = GEOS[k]();
@@ -108,5 +109,5 @@ export function Movers({ path, count, kind, colors, speed, lanes, seed, y = 0 }:
     mesh.userData.placed = true;
   });
 
-  return <instancedMesh ref={ref} args={[geo(kind), material, count]} castShadow={kind === 'car'} receiveShadow raycast={noRaycast} frustumCulled={false} />;
+  return <instancedMesh ref={ref} args={[moverGeometry(kind), material, count]} castShadow={kind === 'car'} receiveShadow raycast={noRaycast} frustumCulled={false} />;
 }

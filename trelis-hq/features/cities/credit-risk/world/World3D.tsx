@@ -11,6 +11,7 @@ import { DISTRICT_COLOUR } from '../meta';
 import type { DistrictId } from '../content/types';
 import { BOUNDS, DISTRICT_POS, PLAZA, PLAZA_R, RIVER, RIVER_CENTRE, RIVER_HALF, ROAD, ROAD_HALF, SPOKES, buildFiller } from '../layout';
 import { ENGINE_PIT, LANDMARKS, P } from './Landmarks';
+import { LoanTraffic, StormFront } from './Living';
 
 // Credit Risk City in 3D. Loaded lazily (client only) from the route, so three.js never
 // reaches the server, the home page, the notes or phones on the 2D map.
@@ -29,7 +30,6 @@ const C = {
   leaves: ['#9DBB7A', '#86A866', '#B5C98A'],
   walls: ['#F4ECDC', '#F1E1C8', '#EADBC4', '#F6EFE3', '#E8D3B9', '#F2E6D6'],
   roofs: ['#CF8A5F', '#B86F4E', '#8C97A6', '#C9A26A', '#D49A6A', '#9AA3AE'],
-  cars: ['#C4553F', '#3D4F73', '#F6EEDF', '#E3B04B', '#7FA36B', '#5D86B0'],
   people: ['#C4553F', '#3D4F73', '#E3B04B', '#7FA36B', '#F6EEDF', '#8A6FB3', '#D98C6A'],
 };
 
@@ -226,7 +226,7 @@ export default function CreditRiskWorld() {
     [],
   );
   return (
-    <CityCanvas anchors={ANCHORS} label="Credit Risk City in 3D: eighteen districts on a river, joined by the Loan Loop">
+    <CityCanvas anchors={ANCHORS} label="Credit Risk City in 3D: eighteen districts on a river, joined by the Loan Loop, with a living bank's loans driving it">
       <Ground />
       <River />
       <Roads />
@@ -234,7 +234,8 @@ export default function CreditRiskWorld() {
       <Landmarks />
       <Filler />
       <Bridge />
-      <Movers path={roadPath} count={28} kind="car" colors={C.cars} speed={5} lanes={[-1.15, 1.15]} seed={11} y={0.06} />
+      <LoanTraffic />
+      <StormFront />
       <Movers path={roadPath} count={80} kind="person" colors={C.people} speed={1.1} lanes={[-3.4, 3.4]} seed={23} y={0.06} />
       <Movers path={plazaPath} count={22} kind="person" colors={C.people} speed={0.8} lanes={[-1.4, 0, 1.4]} seed={31} y={0.07} />
     </CityCanvas>
