@@ -238,7 +238,7 @@ export default function ClientReader({ doc, headings, children }: ClientReaderPr
             </div>
           </header>
 
-          {/* Rendered Body: Markdown notes structurally receive .prose typography styles; HTML notes render inside unstyled wrapper container holding .loud-recall-html-note */}
+          {/* Rendered Body: Markdown notes structurally receive .prose typography styles; HTML notes render inside unstyled wrapper container holding .notes-html-note */}
           <article className={clsx("w-full min-w-0 max-w-none", doc.fileFormat !== 'html' && "prose")}>
             {children}
           </article>
