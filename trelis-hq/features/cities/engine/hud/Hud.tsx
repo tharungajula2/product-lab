@@ -103,7 +103,9 @@ function TimeDock() {
   const events = useCity((s) => s.runtime.sim.events);
   const trigger = useCity((s) => s.trigger);
   const night = useCity((s) => s.meta.night);
-  const day = !night && clock.hour >= 6 && clock.hour < 19;
+  const fixedHour = useCity((s) => s.meta.hour);
+  const fixedSky = night || fixedHour !== undefined;
+  const day = !night && (fixedHour !== undefined || (clock.hour >= 6 && clock.hour < 19));
   return (
     <div className="pointer-events-auto city-glass flex items-center gap-1 rounded-2xl p-1.5">
       <GlassButton label={speed === 0 ? 'Play' : 'Pause'} onClick={() => setSpeed(speed === 0 ? 1 : 0)}>
@@ -125,7 +127,7 @@ function TimeDock() {
       <div className="flex items-center gap-1.5 px-2 font-mono text-[12px] text-ink tabular" aria-live="off">
         {day ? <Sun className="size-3.5 text-city" aria-hidden /> : <Moon className="size-3.5 text-city" aria-hidden />}
         <span>{periodLabel ?? `Day ${clock.day}`}</span>
-        {night ? null : <span className="text-ink-muted">{clockLabel(clock.hour)}</span>}
+        {fixedSky ? null : <span className="text-ink-muted">{clockLabel(clock.hour)}</span>}
       </div>
       {events.length ? (
         <div className="hidden gap-1 border-l border-hairline pl-1 md:flex">

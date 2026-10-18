@@ -182,7 +182,8 @@ function DayNight() {
   useFrame(({ gl }) => {
     const { runtime } = api.getState();
     if (!sun.current || !hemi.current) return;
-    const hour = api.getState().meta.night ? 23 : (runtime.sim.minutes(runtime.state) % 1440) / 60;
+    const { meta } = api.getState();
+    const hour = meta.hour ?? (meta.night ? 23 : (runtime.sim.minutes(runtime.state) % 1440) / 60);
     const day = daylight(hour);
     const d = (hour - 6) / 13;
     const up = d > 0 && d < 1;
