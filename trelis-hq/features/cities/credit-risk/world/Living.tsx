@@ -251,6 +251,7 @@ export function LoanTraffic() {
         castShadow
         frustumCulled={false}
         onClick={(e) => {
+          if (e.delta > 6) return; // a drag (pan) that ends on it is not a tap
           const id = pick(e);
           if (id < 0) return;
           e.stopPropagation();

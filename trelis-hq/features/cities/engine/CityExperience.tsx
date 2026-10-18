@@ -127,8 +127,10 @@ function Experience({ World }: { World: ComponentType }) {
   useSimLoop(api);
 
   useEffect(() => {
-    const ok = hasWebGL() && window.innerWidth >= 768;
-    api.setState({ can3d: ok, view: ok ? '3d' : '2d' });
+    // Every screen gets the real 3D city; the 2D map is only for no WebGL or a world that errors.
+    const ok = hasWebGL();
+    const lite = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+    api.setState({ can3d: ok, lite, view: ok ? '3d' : '2d' });
   }, [api]);
 
   useEffect(() => {

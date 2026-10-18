@@ -29,7 +29,7 @@ In the running example the model’s output feeds a chain of decisions.
 | Use | How |
 |---|---|
 | Policy by grade | Approve grades 1–5 automatically, refer 6–7, price 8 higher or decline |
-| Provisions | PD × LGD × EAD feeds IFRS 9: USD 278.5 million on the 2014 book, 15.2% of exposure |
+| Provisions | $$\\text{PD} \\times \\text{LGD} \\times \\text{EAD}$$ feeds IFRS 9: USD 278.5 million on the 2014 book, 15.2% of exposure |
 | Capital | The same PD and LGD go into the Basel IRB formula |
 
 ## 4 — Documentation

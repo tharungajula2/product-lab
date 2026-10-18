@@ -354,7 +354,9 @@ export function DiagramFrame({ svgContent, svgProps, className = '' }: DiagramFr
     <>
       {/* Outer Bordered Frame */}
       <div ref={frameRef} className={`diagram-paper my-6 rounded-lg border border-border/60 bg-background p-4 ${className}`}>
-        {/* Scrollable Container (Left-aligned when wide, Centered when narrow) */}
+        {/* Scrollable Container (Left-aligned when wide, Centered when narrow). The inline view never
+            captures touch or wheel: vertical swipes scroll the page, sideways ones scroll the diagram.
+            Pan and zoom live only in the expanded view. */}
         <div
           ref={scrollContainerRef}
           className="w-full max-w-full overflow-x-auto overflow-y-hidden rounded-sm scrollbar-thin"
@@ -458,9 +460,9 @@ export function DiagramFrame({ svgContent, svgProps, className = '' }: DiagramFr
                 onClick={handleCloseModal}
                 title="Close overlay (Esc)"
                 aria-label="Close full screen view"
-                className="p-1.5 rounded-md hover:bg-foreground/5 border border-border/80 text-foreground text-sm font-bold px-2.5 ml-2 transition-colors"
+                className="ml-2 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
               >
-                &times;
+                <span aria-hidden className="text-base leading-none">&times;</span> Close
               </button>
             </div>
           </div>

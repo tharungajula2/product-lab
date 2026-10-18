@@ -3,7 +3,7 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { useCityApi } from '../../engine/store';
+import { useCity, useCityApi } from '../../engine/store';
 import { Box, Cyl, GEO, mat, noRaycast } from '../../engine/three/prims';
 import { pathTable, sampleAt } from '../../engine/kit/path';
 import { RIVER, STOPS } from '../layout';
@@ -155,6 +155,7 @@ export function Trains() {
         frustumCulled={false}
         castShadow
         onClick={(e) => {
+          if (e.delta > 6) return; // a drag (pan) that ends on it is not a tap
           const id = pick(e);
           if (id < 0) return;
           e.stopPropagation();
@@ -181,6 +182,7 @@ const DOTS = 110;
 
 export function RiverFlow() {
   const time = useLivingStep();
+  const dots = useCity((s) => (s.lite ? DOTS / 2 : DOTS));
   const ref = useRef<THREE.InstancedMesh>(null);
   const t = useRef(0);
   const lat = useMemo(() => Array.from({ length: DOTS }, (_, i) => Math.sin(i * 12.9898) * 0.75), []);
@@ -192,8 +194,8 @@ export function RiverFlow() {
     const { step } = time(dt);
     t.current += step * 4;
     const L = RIVER_PATH.length;
-    for (let i = 0; i < DOTS; i++) {
-      const s = (i * (L / DOTS) + t.current) % L;
+    for (let i = 0; i < dots; i++) {
+      const s = (i * (L / dots) + t.current) % L;
       sampleAt(RIVER_PATH, s, tmp.smp);
       const half = RIVER.half[Math.min(RIVER.half.length - 1, Math.round((s / L) * (RIVER.half.length - 1)))];
       const off = lat[i] * half;
@@ -203,7 +205,7 @@ export function RiverFlow() {
     }
     mesh.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={ref} args={[GEO.box, material, DOTS]} raycast={noRaycast} frustumCulled={false} />;
+  return <instancedMesh key={dots} ref={ref} args={[GEO.box, material, dots]} raycast={noRaycast} frustumCulled={false} />;
 }
 
 // ── The model: a tree that grows with its AUC ─────────────────────────────────────────────────
@@ -230,6 +232,7 @@ export function ModelTree({ p }: { p: [number, number, number] }) {
     <group
       position={p}
       onClick={(e: ThreeEvent<MouseEvent>) => {
+        if (e.delta > 6) return; // a drag (pan) that ends on it is not a tap
         e.stopPropagation();
         api.getState().select('model', false);
       }}

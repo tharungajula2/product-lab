@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, ChevronLeft, ChevronRight, Clapperboard, Flame, Keyboard, List,
-  Maximize, Minus, Moon, Pause, Play, Plus, RotateCcw, RotateCw, Route, Scan, Sun, X,
+  ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, ChevronLeft, ChevronRight, Clapperboard, Ellipsis, Flame, Keyboard, List,
+  Maximize, Minus, Moon, Pause, Play, Plus, RotateCcw, RotateCw, Route, Scan, Sun, X, Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SPEEDS } from '../sim/loop';
@@ -94,7 +94,25 @@ function KpiStrip() {
   );
 }
 
+/** Phones: the live numbers as one compact row that scrolls sideways. */
+function KpiRow() {
+  const defs = useCity((s) => s.meta.kpis);
+  const kpis = useCity((s) => s.kpis);
+  if (!defs.length) return null;
+  return (
+    <ul className="no-scrollbar pointer-events-auto city-glass mt-2 flex touch-pan-x gap-0.5 self-stretch overflow-x-auto rounded-xl p-1 lg:hidden" aria-label="Live numbers">
+      {defs.map((d) => (
+        <li key={d.key} className="flex shrink-0 items-baseline gap-1.5 rounded-lg px-2 py-1">
+          <span className="text-[10px] whitespace-nowrap text-ink-muted">{d.label}</span>
+          <span className="font-mono text-[12px] whitespace-nowrap text-ink tabular">{d.format(kpis[d.key] ?? 0)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function TimeDock() {
+  const [eventsOpen, setEventsOpen] = useState(false);
   const speed = useCity((s) => s.speed);
   const setSpeed = useCity((s) => s.setSpeed);
   const clock = useCity((s) => s.clock);
@@ -107,11 +125,23 @@ function TimeDock() {
   const fixedSky = night || fixedHour !== undefined;
   const day = !night && (fixedHour !== undefined || (clock.hour >= 6 && clock.hour < 19));
   return (
-    <div className="pointer-events-auto city-glass flex items-center gap-1 rounded-2xl p-1.5">
+    <div className="pointer-events-auto city-glass relative flex items-center gap-1 rounded-2xl p-1 md:p-1.5">
       <GlassButton label={speed === 0 ? 'Play' : 'Pause'} onClick={() => setSpeed(speed === 0 ? 1 : 0)}>
         {speed === 0 ? <Play className="size-4" /> : <Pause className="size-4" />}
       </GlassButton>
-      <div className="flex rounded-xl bg-surface-sunken p-0.5" role="group" aria-label="Speed">
+      {/* Phones: one button cycles the speed. */}
+      <button
+        type="button"
+        onClick={() => {
+          const list = SPEEDS.filter((x) => x > 0);
+          setSpeed(list[(list.indexOf(speed) + 1) % list.length] ?? 1);
+        }}
+        aria-label={`Speed ${speed > 0 ? speed : 1}×, tap to change`}
+        className="inline-flex h-9 min-w-9 items-center justify-center rounded-xl bg-surface-sunken px-2 font-mono text-[11px] text-ink tabular md:hidden"
+      >
+        {speed > 0 ? `${speed}×` : '1×'}
+      </button>
+      <div className="hidden rounded-xl bg-surface-sunken p-0.5 md:flex" role="group" aria-label="Speed">
         {SPEEDS.filter((s) => s > 0).map((s) => (
           <button
             key={s}
@@ -124,13 +154,25 @@ function TimeDock() {
           </button>
         ))}
       </div>
-      <div className="flex items-center gap-1.5 px-2 font-mono text-[12px] text-ink tabular" aria-live="off">
-        {day ? <Sun className="size-3.5 text-city" aria-hidden /> : <Moon className="size-3.5 text-city" aria-hidden />}
-        <span>{periodLabel ?? `Day ${clock.day}`}</span>
-        {fixedSky ? null : <span className="text-ink-muted">{clockLabel(clock.hour)}</span>}
+      <div className="flex items-center gap-1.5 px-1.5 font-mono text-[11px] text-ink tabular md:px-2 md:text-[12px]" aria-live="off">
+        {day ? <Sun className="hidden size-3.5 text-city sm:block" aria-hidden /> : <Moon className="hidden size-3.5 text-city sm:block" aria-hidden />}
+        <span className="whitespace-nowrap">{periodLabel ?? `Day ${clock.day}`}</span>
+        {fixedSky ? null : <span className="hidden text-ink-muted sm:inline">{clockLabel(clock.hour)}</span>}
       </div>
       {events.length ? (
-        <div className="hidden gap-1 border-l border-hairline pl-1 md:flex">
+        <GlassButton label="Events" active={eventsOpen} onClick={() => setEventsOpen(!eventsOpen)} className="md:hidden">
+          <Zap className="size-4" />
+        </GlassButton>
+      ) : null}
+      {events.length ? (
+        <div
+          className={cn(
+            'gap-1 md:flex md:border-l md:border-hairline md:pl-1',
+            eventsOpen
+              ? 'city-glass absolute bottom-full left-0 mb-2 flex w-max max-w-[calc(100vw-1.5rem)] flex-col rounded-2xl p-1.5 md:static md:mb-0 md:w-auto md:flex-row md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none'
+              : 'hidden',
+          )}
+        >
           {events.map((e) => {
             const left = e.activeKey ? (kpis[e.activeKey] ?? 0) : 0;
             return (
@@ -139,8 +181,11 @@ function TimeDock() {
                 type="button"
                 title={e.description}
                 aria-pressed={left > 0}
-                onClick={() => trigger(e.id)}
-                className={cn('rounded-lg px-2 py-1 text-[12px] hover:bg-surface-sunken hover:text-ink', left > 0 ? 'bg-city/15 text-city' : 'text-ink-muted')}
+                onClick={() => {
+                  trigger(e.id);
+                  setEventsOpen(false);
+                }}
+                className={cn('rounded-lg px-3 py-2 text-left text-[13px] hover:bg-surface-sunken hover:text-ink md:px-2 md:py-1 md:text-[12px]', left > 0 ? 'bg-city/15 text-city' : 'text-ink-muted')}
               >
                 {e.label}
                 {left > 0 ? <span className="ml-1 font-mono text-[10px] tabular">{left} {e.unit ?? 'mo'}</span> : null}
@@ -154,25 +199,29 @@ function TimeDock() {
 }
 
 function CameraRail() {
+  // Phones keep the essentials; the rest sit behind "More controls".
+  const [more, setMore] = useState(false);
+  const extra = more ? '' : 'hidden md:inline-flex';
   const cam = useCity((s) => s.cam);
   const mode = useCity((s) => s.mode);
   const listOpen = useCity((s) => s.listOpen);
   const api = useCityApi();
   const s = api.getState;
   return (
-    <div className="pointer-events-auto city-glass flex flex-col items-center gap-0.5 rounded-2xl p-1.5">
-      <GlassButton label="Zoom in" onClick={() => cam({ kind: 'zoomIn' })}><Plus className="size-4" /></GlassButton>
-      <GlassButton label="Zoom out" onClick={() => cam({ kind: 'zoomOut' })}><Minus className="size-4" /></GlassButton>
-      <GlassButton label="Rotate left" onClick={() => cam({ kind: 'rotateLeft' })}><RotateCcw className="size-4" /></GlassButton>
-      <GlassButton label="Rotate right" onClick={() => cam({ kind: 'rotateRight' })}><RotateCw className="size-4" /></GlassButton>
+    <div className="pointer-events-auto city-glass flex flex-col items-center gap-0.5 rounded-2xl p-1 md:p-1.5">
+      <GlassButton label="Zoom in" onClick={() => cam({ kind: 'zoomIn' })} className={extra}><Plus className="size-4" /></GlassButton>
+      <GlassButton label="Zoom out" onClick={() => cam({ kind: 'zoomOut' })} className={extra}><Minus className="size-4" /></GlassButton>
+      <GlassButton label="Rotate left" onClick={() => cam({ kind: 'rotateLeft' })} className={extra}><RotateCcw className="size-4" /></GlassButton>
+      <GlassButton label="Rotate right" onClick={() => cam({ kind: 'rotateRight' })} className={extra}><RotateCw className="size-4" /></GlassButton>
       <GlassButton label="Reset view" onClick={() => cam({ kind: 'reset' })}><Scan className="size-4" /></GlassButton>
-      <GlassButton label="Full screen (F)" onClick={toggleFullscreen}><Maximize className="size-4" /></GlassButton>
+      <GlassButton label="Full screen (F)" onClick={toggleFullscreen} className={extra}><Maximize className="size-4" /></GlassButton>
       <span className="my-1 h-px w-6 bg-hairline" aria-hidden />
       <GlassButton label="Districts" active={listOpen} onClick={() => s().setListOpen(!listOpen)}><List className="size-4" /></GlassButton>
       <GlassButton label="Guided tour (T)" active={mode === 'tour'} onClick={() => (mode === 'tour' ? s().endTour() : s().startTour(0))}><Route className="size-4" /></GlassButton>
-      <GlassButton label="Cinematic (C)" active={mode === 'cinematic'} onClick={() => s().setMode(mode === 'cinematic' ? 'explore' : 'cinematic')}><Clapperboard className="size-4" /></GlassButton>
+      <GlassButton label="Cinematic (C)" active={mode === 'cinematic'} onClick={() => s().setMode(mode === 'cinematic' ? 'explore' : 'cinematic')} className={extra}><Clapperboard className="size-4" /></GlassButton>
       <GlassButton label="Read mode" onClick={() => s().setView('read')}><BookOpen className="size-4" /></GlassButton>
-      <GlassButton label="Shortcuts (?)" onClick={() => s().setHelpOpen(true)}><Keyboard className="size-4" /></GlassButton>
+      <GlassButton label="Shortcuts and gestures (?)" onClick={() => s().setHelpOpen(true)} className={extra}><Keyboard className="size-4" /></GlassButton>
+      <GlassButton label={more ? 'Fewer controls' : 'More controls'} active={more} onClick={() => setMore(!more)} className="md:hidden"><Ellipsis className="size-4" /></GlassButton>
     </div>
   );
 }
@@ -251,7 +300,7 @@ function DetailPanel() {
   if (mode !== 'explore' || lessonOpen || !selected) return null;
   if (!d) return <InspectPanel id={selected} />;
   return (
-    <section className="pointer-events-auto city-glass tg-sheet-up w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl p-4" aria-label={`${d.name} details`}>
+    <section className="pointer-events-auto city-glass tg-sheet-up w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl p-3.5 md:p-4" aria-label={`${d.name} details`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] tracking-wide text-city uppercase">District {d.order} of {total}</p>
@@ -260,7 +309,7 @@ function DetailPanel() {
         </div>
         <GlassButton label="Close" onClick={() => api.getState().select(null, false)}><X className="size-4" /></GlassButton>
       </div>
-      <p className="mt-3 text-[13px] text-ink-muted">{d.purpose}</p>
+      <p className="mt-3 hidden text-[13px] text-ink-muted md:block">{d.purpose}</p>
       <LiveLine id={d.id} />
       {lesson ? <p className="mt-2 text-[14px] leading-snug font-medium text-ink">{lesson.summary.idea}</p> : null}
       <div className="mt-4 flex items-center gap-3">
@@ -270,7 +319,7 @@ function DetailPanel() {
         {lesson ? <span className="text-[12px] text-ink-muted">{lesson.summary.minutes} min</span> : null}
         {read ? <span className="inline-flex items-center gap-1 text-[12px] text-ok"><Check className="size-3.5" /> Read</span> : null}
       </div>
-      <div className="mt-4 border-t border-hairline pt-3">
+      <div className="mt-4 hidden border-t border-hairline pt-3 md:block">
         <p className="mb-1 text-[11px] font-medium tracking-wide text-ink-faint uppercase">In the notes</p>
         <NoteLinks id={d.id} />
       </div>
@@ -334,14 +383,14 @@ function TourCard() {
       <div className="h-1 bg-surface-sunken" aria-hidden>
         <div className="h-full bg-city transition-[width] duration-500" style={{ width: `${((index + 1) / tour.length) * 100}%` }} />
       </div>
-      <div className="p-4">
+      <div className="p-3 md:p-4">
         <div className="flex items-center justify-between gap-3">
           <p className="font-mono text-[11px] tracking-wide text-city uppercase">Stop {index + 1} of {tour.length}</p>
           <GlassButton label="Leave the tour (Esc)" onClick={() => api.getState().endTour()}><X className="size-4" /></GlassButton>
         </div>
-        <h2 className="font-display text-xl leading-tight font-medium text-ink">{stop.title}</h2>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">{stop.caption(kpis)}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <h2 className="font-display text-lg leading-tight font-medium text-ink md:text-xl">{stop.title}</h2>
+        <p className="mt-1 max-h-[30dvh] touch-pan-y overflow-y-auto text-[13px] leading-snug text-ink-muted md:mt-1.5 md:max-h-none md:text-[14px] md:leading-relaxed">{stop.caption(kpis)}</p>
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 md:mt-3">
           <button type="button" disabled={index === 0} onClick={() => api.getState().goStop(index - 1)} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[13px] text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:opacity-40">
             <ChevronLeft className="size-4" /> Back
           </button>
@@ -350,7 +399,7 @@ function TourCard() {
           </button>
           {stop.districtId ? (
             <button type="button" onClick={() => api.getState().openLesson(stop.districtId!)} className="ml-auto inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] text-ink hover:bg-surface-sunken">
-              <BookOpen className="size-4" /> Read the lesson
+              <BookOpen className="size-4" /> <span className="sm:hidden">Lesson</span><span className="hidden sm:inline">Read the lesson</span>
             </button>
           ) : null}
         </div>
@@ -412,13 +461,14 @@ function HelpDialog() {
     ['F', 'Full screen'],
     ['Esc', 'Close or leave a mode'],
     ['?', 'This list'],
-    ['Drag', 'Pan the city'],
-    ['Right-drag', 'Rotate'],
+    ['Drag / one finger', 'Pan the city'],
+    ['Right-drag / twist', 'Rotate (twist two fingers on a phone)'],
     ['Scroll / pinch', 'Zoom'],
+    ['Tap', 'Pick a district'],
   ];
   return (
     <div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-ink/20 p-4 tg-fade-in" onClick={() => api.getState().setHelpOpen(false)}>
-      <div role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" className="city-glass w-full max-w-sm rounded-2xl p-5" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="Shortcuts and gestures" className="city-glass w-full max-w-sm rounded-2xl p-5" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-lg font-medium text-ink">Shortcuts</h2>
           <GlassButton label="Close" onClick={() => api.getState().setHelpOpen(false)}><X className="size-4" /></GlassButton>
@@ -499,23 +549,24 @@ export function Hud() {
   useShortcuts();
   return (
     <>
-      <div className="city-hud pointer-events-none absolute inset-0 z-10 flex flex-col p-3 sm:p-4">
+      <div className="city-hud pointer-events-none absolute inset-0 z-10 flex flex-col">
         <div className="flex items-start justify-between gap-3">
           <TopBar />
           <KpiStrip />
         </div>
-        <div className="mt-3 flex min-h-0 flex-1 items-start justify-between gap-3">
+        <KpiRow />
+        <div className="mt-2 flex min-h-0 flex-1 items-start justify-between gap-3 md:mt-3">
           <div className="flex h-full min-h-0 flex-col gap-3"><DistrictList /></div>
           <CameraRail />
         </div>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="mt-2 flex flex-wrap-reverse items-end justify-between gap-2 md:mt-3 md:flex-wrap md:gap-3">
           <TimeDock />
           <div className="flex flex-col items-end gap-3">
             <Completion />
             <DetailPanel />
           </div>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-20 flex justify-center px-3 sm:bottom-4">
+        <div className="city-tour-slot pointer-events-none absolute inset-x-0 flex justify-center px-3">
           <TourCard />
         </div>
       </div>
@@ -545,6 +596,7 @@ export function Labels() {
           onClick={() => api.getState().select(d.id)}
           onMouseEnter={() => api.getState().hover(d.id)}
           onMouseLeave={() => api.getState().hover(null)}
+          data-nw={Math.round(32 + d.name.length * 6.7)}
           className="city-label pointer-events-auto flex items-center rounded-full city-glass py-0.5 pr-1 pl-0.5 text-[12px] text-ink"
           style={{ visibility: 'hidden' }}
         >

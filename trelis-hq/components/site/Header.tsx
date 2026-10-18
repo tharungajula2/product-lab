@@ -54,8 +54,43 @@ export function Header({ showWriting }: { showWriting: boolean }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
+  // Note pages on phones: the header slides away while reading down and comes back on the way up.
+  const autoHide = /^\/notes\/[^/]+/.test(pathname);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    if (!autoHide) return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    let lastY = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const dy = y - lastY;
+        if (Math.abs(dy) < 6) return;
+        lastY = y;
+        setHidden(mq.matches && dy > 0 && y > 120);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      setHidden(false);
+    };
+  }, [autoHide]);
+  const isHidden = autoHide && hidden && !menuOpen;
+  useEffect(() => {
+    document.documentElement.dataset.headerHidden = String(isHidden);
+  }, [isHidden]);
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-hairline bg-canvas/85 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70">
+    <header
+      className={cn(
+        'sticky top-0 z-50 w-full border-b border-hairline bg-canvas/85 backdrop-blur-md transition-transform duration-300 supports-[backdrop-filter]:bg-canvas/70 motion-reduce:transition-none',
+        isHidden && '-translate-y-full',
+      )}
+    >
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" aria-label="Tharun Gajula, home" className="rounded-md text-ink transition-opacity hover:opacity-80">
           <Logo className="text-[15px] sm:text-base" />

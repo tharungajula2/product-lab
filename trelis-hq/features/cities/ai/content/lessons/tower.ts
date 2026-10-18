@@ -38,7 +38,7 @@ Keep a record of every run: what was asked, which model, how many tokens, what t
   deeper: `
 ## A rupee estimate
 
-Tokens × price per token. A job that reads 50,000 tokens and writes 5,000 costs less than one that re-reads the same 50,000 on twenty follow-ups. Multiply the cost of one run by how often it runs a month before you promise anyone a number.
+$$\\text{tokens} \\times \\text{price per token}$$. A job that reads 50,000 tokens and writes 5,000 costs less than one that re-reads the same 50,000 on twenty follow-ups. Multiply the cost of one run by how often it runs a month before you promise anyone a number.
 
 > Prices, limits and plan names change often. As of Oct 2026, check the vendor's pricing page and your own usage dashboard rather than any figure written here.
 

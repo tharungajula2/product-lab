@@ -1,13 +1,24 @@
 'use client';
 
+import { useMemo, useSyncExternalStore } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { catmullRom } from '../kit/path';
 import { useCity, useCityApi } from '../store';
 import { useLessons } from '../lessons';
+import { placeLabels } from '../kit/labels';
 
-// The 2D city for phones and devices without WebGL: the same layout, districts and accent as the
-// 3D world, as an SVG map, plus the lesson list. Tapping a district opens its lesson.
+// The 2D city for devices without WebGL (or when the 3D world fails): the same layout, districts and
+// accent as the 3D world, as an SVG map, plus the lesson list. Tapping a district opens its lesson.
+// Labels are placed to avoid each other (kit/labels.ts); on phones they are larger so they stay readable.
+
+const NARROW = '(max-width: 639px)';
+const subscribeNarrow = (cb: () => void) => {
+  const mq = window.matchMedia(NARROW);
+  mq.addEventListener('change', cb);
+  return () => mq.removeEventListener('change', cb);
+};
+export const mapLabel = (name: string) => name.replace(/^The /, '');
 
 export function Map2D() {
   const layout = useCity((s) => s.layout);
@@ -20,6 +31,16 @@ export function Map2D() {
   const pad = 6;
   const vb = `${bounds.minX - pad} ${bounds.minZ - pad} ${bounds.maxX - bounds.minX + pad * 2} ${bounds.maxZ - bounds.minZ + pad * 2}`;
   const road = catmullRom(layout.road, 8, true);
+  const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
+  const size = narrow ? 4.4 : 3;
+  const labels = useMemo(() => {
+    const items = meta.districts.flatMap((x) => {
+      const p = layout.districts[x.id];
+      return p ? [{ id: x.id, x: p.x, z: p.z, r: p.r, text: mapLabel(x.name) }] : [];
+    });
+    const frame = { x0: bounds.minX - pad, y0: bounds.minZ - pad, x1: bounds.maxX + pad, y1: bounds.maxZ + pad };
+    return new Map(placeLabels(items, size, frame).map((l) => [l.id, l]));
+  }, [meta.districts, layout.districts, bounds, size]);
   const d = (pts: [number, number][], close: boolean) => `M${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L')}${close ? 'Z' : ''}`;
 
   return (
@@ -52,7 +73,22 @@ export function Map2D() {
                 <circle cx={p.x} cy={p.z} r={p.r} fill={done ? meta.accent.hex : '#FBF7EE'} fillOpacity={done ? 0.28 : 1} stroke={selected === x.id ? meta.accent.hex : '#CDBA93'} strokeWidth={0.8} />
                 <circle cx={p.x} cy={p.z} r={2.6} fill={done ? meta.accent.hex : '#5E5A52'} />
                 <text x={p.x} y={p.z + 0.95} textAnchor="middle" fontSize={2.8} fontFamily="ui-monospace, monospace" fill="#FFFFFF">{x.order}</text>
-                <text x={p.x} y={p.z + p.r + 3.6} textAnchor="middle" fontSize={3} fontFamily="system-ui, sans-serif" fill="#16140F">{x.name.replace(/^The /, '')}</text>
+                {labels.get(x.id) ? (
+                  <text
+                    x={labels.get(x.id)!.x}
+                    y={labels.get(x.id)!.y}
+                    textAnchor={labels.get(x.id)!.anchor}
+                    fontSize={size}
+                    fontFamily="system-ui, sans-serif"
+                    fill="#16140F"
+                    stroke="#EFE4CC"
+                    strokeWidth={size * 0.28}
+                    paintOrder="stroke"
+                    strokeLinejoin="round"
+                  >
+                    {mapLabel(x.name)}
+                  </text>
+                ) : null}
               </g>
             );
           })}

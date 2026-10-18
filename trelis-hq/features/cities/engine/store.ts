@@ -40,8 +40,10 @@ export interface CityStore {
   speed: Speed;
   // World and UI
   view: View;
-  /** Desktop width and WebGL available (and the 3D world has not failed). */
+  /** WebGL available and the 3D world has not failed. Phones get the 3D city too. */
   can3d: boolean;
+  /** Mobile performance profile (coarse pointer or a narrow screen): lower DPR, fewer ambient instances, cheaper shadows. */
+  lite: boolean;
   mode: Mode;
   ready: boolean;
   reducedMotion: boolean;
@@ -104,6 +106,7 @@ export function createCityStore(meta: CityMeta, layout: CityLayout, sim: CitySim
       speed: 1,
       view: 'loading',
       can3d: false,
+      lite: false,
       mode: 'explore',
       ready: false,
       reducedMotion: false,

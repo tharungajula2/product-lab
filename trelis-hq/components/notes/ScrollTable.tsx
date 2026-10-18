@@ -40,7 +40,7 @@ export function ScrollTable({ children }: ScrollTableProps) {
       <div
         ref={containerRef}
         className={clsx(
-          "table-container w-full max-w-full overflow-x-auto touch-pan-x transition-all",
+          "table-container w-full max-w-full overflow-x-auto transition-all",
           canScrollRight && "has-scroll-right"
         )}
       >

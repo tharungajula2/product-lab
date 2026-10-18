@@ -15,7 +15,15 @@ export const weatherLesson: Lesson = {
 
 ## 2 — PSI: has the population moved
 
-The population stability index compares how scores were spread in training with how they are spread now. For each score band, take (share now − share then) × ln(share now ÷ share then), and add the bands up.
+The population stability index compares how scores were spread in training with how they are spread now. For each score band, work out the term below, then add the bands up:
+
+$$
+\\text{PSI} = \\sum_{i=1}^{n} \\left(\\text{now}_i - \\text{then}_i\\right) \\times \\ln\\left(\\frac{\\text{now}_i}{\\text{then}_i}\\right)
+$$
+
+- $$\\text{now}_i$$ is the share of scores in band $$i$$ now
+- $$\\text{then}_i$$ is the share of scores in band $$i$$ in training
+- $$n$$ is the number of score bands
 
 | PSI | Reading |
 |---|---|
@@ -23,7 +31,7 @@ The population stability index compares how scores were spread in training with 
 | 0.1 – 0.25 | Watch it |
 | Above 0.25 | The population has shifted; review the model |
 
-Worked example (illustrative): a band held 25% in training and 30% now, so (0.30 − 0.25) × ln(1.2) = 0.009.
+Worked example (illustrative): a band held 25% in training and 30% now, so $$(0.30 - 0.25) \\times \\ln(1.2) = 0.009$$.
 
 ## 3 — The real result
 

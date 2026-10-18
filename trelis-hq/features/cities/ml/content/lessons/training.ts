@@ -25,7 +25,15 @@ Probability is stuck between 0 and 1. Log-odds can be any number, which makes th
 
 ## 3 — Add up the evidence
 
-z = intercept + weight₁ × WoE₁ + weight₂ × WoE₂ + … , then PD = 1 ÷ (1 + e^(−z))
+$$
+z = \\text{intercept} + \\text{weight}_1 \\times \\text{WoE}_1 + \\text{weight}_2 \\times \\text{WoE}_2 + \\cdots
+$$
+
+then
+
+$$
+\\text{PD} = \\frac{1}{1 + e^{-z}}
+$$
 
 - The intercept, −3.338, is the log-odds of an average borrower: it works back to 3.43%, the training default rate
 - The weights are learned by maximum likelihood: choose the ones that make the real outcomes most likely

@@ -9,11 +9,13 @@ import { pathTable, sampleAt } from '../../engine/kit/path';
 import { BELT } from '../layout';
 import { RULES } from '../sim/rules';
 import type { Foundry } from '../sim/foundry';
-import { N } from './palette';
-import { BENCH, BERTH, DRAFT_SPOTS, PORT_DOOR, QC_SPOTS, READY_SPOTS, REVIEW_SPOTS, type Spot } from './spots';
+import { N, neon } from './palette';
+import { BENCH, BERTH, DRAFT_SPOTS, PORT_DOOR, QC_SPOTS, RAIL_X, RAIL_Y, RAIL_Z, READY_SPOTS, REVIEW_SPOTS, type Spot } from './spots';
 
 // The living layer: everything here reads the foundry straight from the store's runtime every
 // frame (no React re-render per frame). Crates are tasks, robots are agents, boats are shipped work.
+// Robots and crates are drawn large enough to read from the default camera; rejected crates ride
+// the overhead return rail from the QC Lab back to the queue.
 
 const MAX_CRATES = 32;
 const foundry = (api: ReturnType<typeof useCityApi>) => api.getState().runtime.state as Foundry;
@@ -34,6 +36,9 @@ const smooth = (u: number) => u * u * (3 - 2 * u);
 
 /** Where each robot is right now, shared with the crates that ride on them. */
 const ROBOT_POS: [number, number, number][] = BENCH.map(([x, , z]) => [x, 0, z + 1]);
+const ROBOT_SCALE = 1.5;
+const ROBOT_Y = 0.18;
+const CRATE_SCALE = 1.35;
 const ROBOT_HUE = [N.cyan, N.violet, N.magenta, N.amber];
 const GAUGE = { ok: new THREE.Color(N.mint), warn: new THREE.Color(N.amber), over: new THREE.Color(N.red) };
 const PAUSED = new THREE.Color(N.white);
@@ -68,9 +73,9 @@ function Robot({ i }: { i: number }) {
       heading.current += Math.atan2(Math.sin(want - heading.current), Math.cos(want - heading.current)) * 0.2;
     }
     const bob = busy && u > 0.01 && u < 0.99 ? Math.abs(Math.sin(clock.current * 9 + i)) * 0.1 : 0;
-    g.position.set(x, bob, z);
+    g.position.set(x, ROBOT_Y + bob, z);
     g.rotation.y = heading.current;
-    ROBOT_POS[i] = [x, bob, z];
+    ROBOT_POS[i] = [x, ROBOT_Y + bob, z];
     const share = a.ctx / RULES.window;
     if (gauge.current) {
       gauge.current.scale.x = Math.max(0.05, Math.min(1.15, share)) * 1.5;
@@ -82,8 +87,10 @@ function Robot({ i }: { i: number }) {
   return (
     <group
       ref={group}
-      position={[home[0], 0, home[2]]}
+      position={[home[0], ROBOT_Y, home[2]]}
+      scale={ROBOT_SCALE}
       onClick={(e: ThreeEvent<MouseEvent>) => {
+        if (e.delta > 6) return; // a drag (pan) that ends on it is not a tap
         e.stopPropagation();
         api.getState().select(`agent:${i}`, false);
       }}
@@ -203,14 +210,23 @@ export function Crates() {
       else if (t.stage === 'ready') spot = READY_SPOTS[rank.ready++ % READY_SPOTS.length];
       else if (t.stage === 'work') {
         const rp = ROBOT_POS[t.agent] ?? BENCH[0];
-        spot = [rp[0], rp[1] + 2.9, rp[2]];
+        spot = [rp[0], rp[1] + 2.9 * ROBOT_SCALE + 0.4, rp[2]];
       } else if (t.stage === 'review') spot = REVIEW_SPOTS[rank.review++ % REVIEW_SPOTS.length];
       else spot = QC_SPOTS[rank.qc++ % QC_SPOTS.length];
       const k = reduced || step === 0 ? 1 : 1 - Math.exp(-(t.stage === 'work' ? 14 : 4) * Math.max(step, 0.016));
-      st.x[i] += (spot[0] - st.x[i]) * k;
-      st.y[i] += (spot[1] - st.y[i]) * k;
-      st.z[i] += (spot[2] - st.z[i]) * k;
-      const sc = selectedId === t.id ? 1.45 : 1;
+      // Only rejected work travels west: it climbs onto the return rail, rides it back, then drops into the queue.
+      const back = !reduced && step > 0 && spot[0] < st.x[i] - 2 && st.x[i] > RAIL_X[0] - 2;
+      if (back) {
+        const up = 1 - Math.exp(-7 * step);
+        st.y[i] += (RAIL_Y - 0.75 - st.y[i]) * up;
+        st.z[i] += (RAIL_Z - st.z[i]) * up;
+        if (st.y[i] > RAIL_Y - 1.4) st.x[i] = Math.max(spot[0] + 1.9, st.x[i] - step * 10);
+      } else {
+        st.x[i] += (spot[0] - st.x[i]) * k;
+        st.y[i] += (spot[1] - st.y[i]) * k;
+        st.z[i] += (spot[2] - st.z[i]) * k;
+      }
+      const sc = (selectedId === t.id ? 1.45 : 1) * CRATE_SCALE;
       tmp.m.compose(tmp.p.set(st.x[i], st.y[i], st.z[i]), tmp.q.identity(), tmp.sc.set(0.95 * sc, 0.8 * sc, 0.95 * sc));
       mesh.setMatrixAt(i, tmp.m);
     }
@@ -230,7 +246,7 @@ export function Crates() {
     if (mk) {
       const slot = selectedId >= 0 ? st.slotOf.get(selectedId) : undefined;
       mk.visible = slot !== undefined;
-      if (slot !== undefined) mk.position.set(st.x[slot], st.y[slot] + 1.3, st.z[slot]);
+      if (slot !== undefined) mk.position.set(st.x[slot], st.y[slot] + 1.6, st.z[slot]);
     }
   });
 
@@ -242,6 +258,7 @@ export function Crates() {
         args={[GEO.box, CRATE_MAT, MAX_CRATES]}
         frustumCulled={false}
         onClick={(e) => {
+          if (e.delta > 6) return; // a drag (pan) that ends on it is not a tap
           const id = pick(e);
           if (id < 0) return;
           e.stopPropagation();
@@ -304,7 +321,7 @@ export function Boats() {
       m.position.set(BERTH[0] + run * 20, BERTH[1] + Math.sin(b.t * 30 + i) * 0.04, BERTH[2] + (b.lane - 1) * run * 14);
       m.rotation.y = -Math.atan2((b.lane - 1) * 14, 20);
       const shrink = b.t > 0.75 ? 1 - (b.t - 0.75) / 0.25 : 1;
-      m.scale.setScalar(Math.max(0.05, shrink));
+      m.scale.setScalar(Math.max(0.05, shrink) * 1.6);
     });
   });
   return (
@@ -328,7 +345,24 @@ export function Boats() {
 
 const BELT_PATH = pathTable(BELT);
 
-export function BeltPulses() {
+/** The overhead return rail from the QC Lab back to the queue, lit amber: the rework loop made visible. */
+export function ReturnRail() {
+  const posts: number[] = [];
+  for (let x = RAIL_X[0]; x <= RAIL_X[1]; x += 7) posts.push(x);
+  const len = RAIL_X[1] - RAIL_X[0];
+  const mid = (RAIL_X[0] + RAIL_X[1]) / 2;
+  return (
+    <group>
+      <Box p={[mid, RAIL_Y, RAIL_Z]} s={[len, 0.3, 0.5]} c={N.metal} shadow={false} />
+      <mesh geometry={GEO.box} material={neon(N.amber, 1.5)} position={[mid, RAIL_Y - 0.17, RAIL_Z]} scale={[len, 0.05, 0.3]} raycast={noRaycast} />
+      {posts.map((x) => (
+        <Box key={x} p={[x, RAIL_Y / 2, RAIL_Z - 0.45]} s={[0.22, RAIL_Y, 0.22]} c={N.metal} shadow={false} />
+      ))}
+    </group>
+  );
+}
+
+export function BeltPulses({ y = 0.1 }: { y?: number }) {
   const time = useLivingStep();
   const ref = useRef<THREE.InstancedMesh>(null);
   const t = useRef(0);
@@ -343,7 +377,7 @@ export function BeltPulses() {
     for (let i = 0; i < count; i++) {
       sampleAt(BELT_PATH, (i * 4 + t.current) % BELT_PATH.length, tmp.smp);
       tmp.q.setFromAxisAngle(tmp.up, tmp.smp.heading);
-      tmp.m.compose(tmp.p.set(tmp.smp.x, 0.1, tmp.smp.z), tmp.q, tmp.sc);
+      tmp.m.compose(tmp.p.set(tmp.smp.x, y, tmp.smp.z), tmp.q, tmp.sc);
       mesh.setMatrixAt(i, tmp.m);
     }
     mesh.instanceMatrix.needsUpdate = true;

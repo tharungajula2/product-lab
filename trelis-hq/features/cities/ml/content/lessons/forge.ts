@@ -13,7 +13,7 @@ export const forgeLesson: Lesson = {
 | One-hot encoding | One yes/no column per category |
 | Ordinal encoding | Low = 1, medium = 2, high = 3 |
 | Binning | Age becomes age bands |
-| Ratios | EMI ÷ income |
+| Ratios | $$\\text{EMI} \\div \\text{income}$$ |
 | WoE encoding | Replace each band with its weight of evidence (credit scorecards) |
 
 Feature engineering is where domain knowledge pays off: a model given FOIR or utilisation directly learns faster than one that has to find them.
@@ -22,7 +22,9 @@ Feature engineering is where domain knowledge pays off: a model given FOIR or ut
 
 Each input is cut into bands, then each band gets one number that says how strongly it points to good or bad borrowers.
 
-WoE = ln( share of all good loans in the band ÷ share of all bad loans in the band )
+$$
+\\text{WoE} = \\ln\\left(\\frac{\\text{share of all good loans in the band}}{\\text{share of all bad loans in the band}}\\right)
+$$
 
 | WoE | Reads as |
 |---|---|
@@ -66,8 +68,8 @@ Two bands. Band 1 holds 80% of goods and 60% of bads; band 2 holds 20% and 40%. 
 
 | Band | Goods | Bads | WoE | Contribution |
 |---|---|---|---|---|
-| 1 | 80% | 60% | ln(0.80 ÷ 0.60) = +0.29 | 0.20 × 0.29 = 0.058 |
-| 2 | 20% | 40% | ln(0.20 ÷ 0.40) = −0.69 | −0.20 × −0.69 = 0.139 |
+| 1 | 80% | 60% | $$\\ln(0.80 \\div 0.60) = +0.29$$ | $$0.20 \\times 0.29 = 0.058$$ |
+| 2 | 20% | 40% | $$\\ln(0.20 \\div 0.40) = -0.69$$ | $$-0.20 \\times -0.69 = 0.139$$ |
 
 IV is the sum, 0.197: a medium input.
 

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { nextRandom, seedState } from '../sim/rng';
 import { sampleAt, type PathTable } from '../kit/path';
-import { useCityApi } from '../store';
+import { useCity, useCityApi } from '../store';
 import { noRaycast, rbox } from './prims';
 
 // Ambient life: instanced vehicles and people moving along paths. One draw call per kind.
@@ -53,8 +53,10 @@ export interface MoversProps {
   y?: number;
 }
 
-export function Movers({ path, count, kind, colors, speed, lanes, seed, y = 0 }: MoversProps) {
+export function Movers({ path, count: full, kind, colors, speed, lanes, seed, y = 0 }: MoversProps) {
   const api = useCityApi();
+  // Phones run about half the ambient crowd.
+  const count = useCity((s) => (s.lite ? Math.ceil(full / 2) : full));
   const ref = useRef<THREE.InstancedMesh>(null);
   const material = useMemo(() => new THREE.MeshLambertMaterial({ flatShading: true }), []);
   const movers = useMemo(() => {

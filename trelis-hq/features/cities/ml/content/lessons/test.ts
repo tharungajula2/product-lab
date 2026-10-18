@@ -18,7 +18,7 @@ Ranking asks: on days she said "high chance of rain", did it rain more than on d
 
 ## 2 — AUC and Gini
 
-Pick one loan that defaulted and one that did not, at random. AUC is the chance the model gave the defaulter the higher PD. A coin toss scores 0.5; a perfect model scores 1. Gini = 2 × AUC − 1.
+Pick one loan that defaulted and one that did not, at random. AUC is the chance the model gave the defaulter the higher PD. A coin toss scores 0.5; a perfect model scores 1. $$\\text{Gini} = 2 \\times \\text{AUC} - 1$$.
 
 | Model | Sample | AUC | Gini |
 |---|---|---|---|
@@ -42,7 +42,7 @@ Sort loans from riskiest to safest and walk down the list. At each point compare
 
 ## Calibration
 
-The Brier score is the average of (predicted PD − outcome)², where the outcome is 1 for default and 0 otherwise. Lower is better. Compare it with a model that predicts 3.43% for everyone, which scores 0.0331; Model B scores 0.0326 on test.
+The Brier score is the average of $$(\\text{predicted PD} - \\text{outcome})^2$$, where the outcome is 1 for default and 0 otherwise. Lower is better. Compare it with a model that predicts 3.43% for everyone, which scores 0.0331; Model B scores 0.0326 on test.
 
 The Hosmer–Lemeshow test sorts loans into ten groups by predicted PD and compares predicted with actual defaults. A p-value above 0.05 passes.
 

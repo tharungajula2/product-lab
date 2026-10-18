@@ -22,6 +22,8 @@ interface ControlsLike {
   update: () => void;
   autoRotate: boolean;
   autoRotateSpeed: number;
+  minZoom: number;
+  maxZoom: number;
   addEventListener: (t: 'start', f: () => void) => void;
   removeEventListener: (t: 'start', f: () => void) => void;
 }
@@ -67,7 +69,11 @@ function fitZoom(api: CityStoreApi, w: number, h: number, full: boolean) {
       }
   const padX = full ? 0 : w < 900 ? 24 : 120;
   const padY = full ? 0 : 170;
-  return Math.max(1.2, Math.min((w - padX) / (maxX - minX), (h - padY) / (maxY - minY)));
+  const byW = (w - padX) / (maxX - minX);
+  const byH = (h - padY) / (maxY - minY);
+  // Portrait phones: fitting the full width leaves the city a thin strip, so crop the sides instead (pan reaches them).
+  const zoom = !full && w < h ? Math.min(byH, byW * 1.7) : Math.min(byW, byH);
+  return Math.max(1.2, zoom);
 }
 
 function CameraRig() {
@@ -102,6 +108,43 @@ function CameraRig() {
     return () => controls.removeEventListener('start', cancel);
   }, [controls]);
 
+  // Two-finger twist turns the city (orbit controls only pinch and pan with two fingers).
+  const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    if (!controls) return;
+    const el = gl.domElement;
+    let last: number | null = null;
+    const angle = (e: TouchEvent) => Math.atan2(e.touches[1].clientY - e.touches[0].clientY, e.touches[1].clientX - e.touches[0].clientX);
+    const onStart = (e: TouchEvent) => {
+      last = e.touches.length === 2 ? angle(e) : null;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || last === null) return;
+      const a = angle(e);
+      const d = wrap(a - last);
+      last = a;
+      if (Math.abs(d) < 0.002) return;
+      const off = camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), d);
+      camera.position.copy(controls.target).add(off);
+      controls.update();
+      invalidate();
+    };
+    const onEnd = (e: TouchEvent) => {
+      last = e.touches.length === 2 ? angle(e) : null;
+    };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: true });
+    el.addEventListener('touchend', onEnd, { passive: true });
+    el.addEventListener('touchcancel', onEnd, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onEnd);
+    };
+  }, [controls, gl, camera, invalidate]);
+
   // Re-frame when the stage changes size, unless a show mode owns the camera.
   const first = useRef(true);
   useEffect(() => {
@@ -126,6 +169,17 @@ function CameraRig() {
     controls.autoRotateSpeed = 0.4;
     const fit = fitZoom(api, state.size.width, state.size.height, false);
     const home = new THREE.Vector3(centre[0], 0, centre[1]);
+    // Zoom and pan limits follow the fitted view, so the city can never be lost off screen.
+    controls.minZoom = fit * 0.5;
+    controls.maxZoom = fit * 8;
+    const t = controls.target;
+    const cx = THREE.MathUtils.clamp(t.x, bounds.minX, bounds.maxX);
+    const cz = THREE.MathUtils.clamp(t.z, bounds.minZ, bounds.maxZ);
+    if (cx !== t.x || cz !== t.z) {
+      camera.position.x += cx - t.x;
+      camera.position.z += cz - t.z;
+      t.set(cx, t.y, cz);
+    }
     for (const c of queue.current.splice(0)) {
       const base = fly.current?.to ?? readPose(camera, controls);
       const go = (to: Partial<Pose>, dur: number) => {
@@ -133,7 +187,7 @@ function CameraRig() {
       };
       if (c.kind === 'fit') applyPose({ target: home, zoom: fit, az: HOME_AZ, el: ISO_EL }, camera, controls);
       else if (c.kind === 'zoomIn') go({ zoom: Math.min(fit * 8, base.zoom * 1.35) }, 0.4);
-      else if (c.kind === 'zoomOut') go({ zoom: Math.max(fit * 0.6, base.zoom / 1.35) }, 0.4);
+      else if (c.kind === 'zoomOut') go({ zoom: Math.max(fit * 0.5, base.zoom / 1.35) }, 0.4);
       else if (c.kind === 'rotateLeft') go({ az: base.az + Math.PI / 4 }, 0.7);
       else if (c.kind === 'rotateRight') go({ az: base.az - Math.PI / 4 }, 0.7);
       else if (c.kind === 'reset') go({ target: home, zoom: fit, az: HOME_AZ, el: ISO_EL }, 1.1);
@@ -174,6 +228,7 @@ const INK = new THREE.Color('#2a2418');
 /** Sun, sky and night glow from the sim clock. Sky colour is painted by the stage behind a transparent canvas. */
 function DayNight() {
   const api = useCityApi();
+  const lite = useStore(api, (s) => s.lite);
   const sun = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const bg = useMemo(() => new THREE.Color(), []);
@@ -219,7 +274,7 @@ function DayNight() {
         castShadow
         position={[80, 120, 70]}
         intensity={2.4}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0006}
         shadow-normalBias={0.1}
         shadow-camera-left={-110}
@@ -233,23 +288,49 @@ function DayNight() {
   );
 }
 
-/** Positions the HTML labels over their districts every frame. */
+/**
+ * Positions the HTML labels over their districts every frame, as name pills (number + name).
+ * A name only opens where it clears every other label, so pills never overlap at any zoom;
+ * the hovered or selected district always shows its name.
+ */
 function LabelProjector({ anchors }: { anchors: Record<string, [number, number, number]> }) {
   const api = useCityApi();
   const v = useMemo(() => new THREE.Vector3(), []);
+  const scratch = useRef({ pts: new Map<string, { x: number; y: number; w: number; vis: boolean }>(), open: [] as [number, number, number, number][] });
   useFrame(({ camera, size }) => {
     const { runtime, hovered, selected, layout } = api.getState();
-    const zoomFit = (camera as THREE.OrthographicCamera).zoom / fitZoom(api, size.width, size.height, false);
-    const names = zoomFit > 1.7;
+    const { pts, open } = scratch.current;
+    pts.clear();
+    open.length = 0;
     for (const [id, el] of runtime.labels) {
       const a = anchors[id] ?? [layout.districts[id]?.x ?? 0, 8, layout.districts[id]?.z ?? 0];
       v.set(a[0], a[1], a[2]).project(camera);
       const x = (v.x * 0.5 + 0.5) * size.width;
       const y = (-v.y * 0.5 + 0.5) * size.height;
-      const out = x < -40 || x > size.width + 40 || y < -20 || y > size.height + 20;
+      const vis = !(x < -40 || x > size.width + 40 || y < -20 || y > size.height + 20);
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
-      el.style.visibility = out ? 'hidden' : 'visible';
-      el.dataset.open = String(names || hovered === id || selected === id);
+      el.style.visibility = vis ? 'visible' : 'hidden';
+      pts.set(id, { x, y, w: Number(el.dataset.nw ?? 120), vis });
+    }
+    const BUBBLE = 13;
+    const H = 24;
+    const hits = (b: [number, number, number, number], id: string) => {
+      for (const o of open) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return true;
+      for (const [oid, p] of pts) {
+        if (oid === id || !p.vis) continue;
+        if (b[0] < p.x + BUBBLE && b[2] > p.x - BUBBLE && b[1] < p.y && b[3] > p.y - H) return true;
+      }
+      return false;
+    };
+    const order = [...runtime.labels.keys()].sort((m, n) => Number(n === selected || n === hovered) - Number(m === selected || m === hovered));
+    for (const id of order) {
+      const el = runtime.labels.get(id)!;
+      const p = pts.get(id)!;
+      const forced = id === hovered || id === selected;
+      const box: [number, number, number, number] = [p.x - p.w / 2 - 2, p.y - H, p.x + p.w / 2 + 2, p.y];
+      const show = p.vis && (forced || !hits(box, id));
+      if (show) open.push(box);
+      el.dataset.open = String(show);
     }
   });
   return null;
@@ -320,10 +401,17 @@ function ReadySignal() {
   return null;
 }
 
-/** Keeps rendering while the sim runs or a show mode is on; otherwise renders on demand. */
-function useFrameloop(api: CityStoreApi): 'always' | 'demand' {
+/** Keeps rendering while the sim runs or a show mode is on; renders on demand when paused; stops when the tab is hidden. */
+function useFrameloop(api: CityStoreApi): 'always' | 'demand' | 'never' {
   const speed = useStore(api, (s) => s.speed);
   const mode = useStore(api, (s) => s.mode);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const on = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  if (hidden) return 'never';
   return speed > 0 || mode !== 'explore' ? 'always' : 'demand';
 }
 
@@ -332,11 +420,12 @@ export function CityCanvas({ children, anchors, label }: { children: ReactNode; 
   const frameloop = useFrameloop(api);
   const accent = api.getState().meta.accent.hex;
   const centre = api.getState().layout.centre;
-  const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1)));
+  const lite = useStore(api, (s) => s.lite);
+  const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? 1.5 : 2, window.devicePixelRatio || 1)));
   return (
     <Canvas
       orthographic
-      shadows
+      shadows={lite ? 'basic' : true}
       dpr={dpr}
       frameloop={frameloop}
       camera={{ position: [centre[0] + DIST * 0.58, DIST * 0.58, centre[1] + DIST * 0.58], zoom: 4, near: 1, far: 1200 }}
@@ -360,7 +449,7 @@ export function CityCanvas({ children, anchors, label }: { children: ReactNode; 
         minZoom={1}
         maxZoom={60}
         mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }}
-        touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }}
+        touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }}
       />
       <CameraRig />
       <ReadySignal />
@@ -384,6 +473,7 @@ export function DistrictHit({ id, children }: { id: string; children: ReactNode 
       }}
       onClick={(e) => {
         e.stopPropagation();
+        if (e.delta > 6) return; // a pan that ends on a district is not a tap
         api.getState().select(id);
       }}
     >

@@ -111,7 +111,7 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
 
   // Only the slug and headings reach the client; the note itself is server-rendered.
   return (
-    <ReaderChrome slug={doc.slug} headings={headings}>
+    <ReaderChrome slug={doc.slug} title={doc.title} headings={headings}>
       <ReaderHeader doc={meta} />
       <article className={doc.fileFormat === 'html' ? 'reader-html pt-10' : 'prose pt-10'}>{body}</article>
       <ReaderPager prev={prev} next={next} subject={SUBJECT_MAP[doc.subject].name} />

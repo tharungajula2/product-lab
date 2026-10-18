@@ -45,9 +45,23 @@ The two borrowers from the Training Grounds, now scored: the safe borrower total
   deeper: `
 ## How the points are built
 
-Score = Offset + Factor × ln(odds of good), where Factor = PDO ÷ ln 2 = 20 ÷ 0.693 = 28.85 and Offset = 600 − 28.85 × ln 50 = 487.12. The total is shared across the 10 inputs, so each band carries its own points.
+$$
+\\text{Score} = \\text{Offset} + \\text{Factor} \\times \\ln(\\text{odds of good})
+$$
 
-Worked example (real): grade A has a weight of evidence of +1.054 and the grade weight is −0.618, so points = 58.34 + 28.85 × 0.618 × 1.054 = 77. Grade E: 58.34 + 28.85 × 0.618 × (−0.622) = 47.
+where
+
+$$
+\\text{Factor} = \\frac{\\text{PDO}}{\\ln 2} = \\frac{20}{0.693} = 28.85
+$$
+
+$$
+\\text{Offset} = 600 - 28.85 \\times \\ln 50 = 487.12
+$$
+
+The total is shared across the 10 inputs, so each band carries its own points.
+
+Worked example (real): grade A has a weight of evidence of +1.054 and the grade weight is −0.618, so $$\\text{points} = 58.34 + 28.85 \\times 0.618 \\times 1.054 = 77$$. Grade E: $$58.34 + 28.85 \\times 0.618 \\times (-0.622) = 47$$.
 
 ## The rating scale
 

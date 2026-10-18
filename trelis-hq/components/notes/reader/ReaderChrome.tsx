@@ -14,7 +14,8 @@ interface Saved {
   id: string;
 }
 
-const HEADER_OFFSET = 80;
+// Desktop: the header. Phones: the header (when it slides back) plus the slim reader bar.
+const headerOffset = () => (window.matchMedia('(max-width: 1023px)').matches ? 112 : 80);
 const storageKey = (slug: string) => `tg-read:${slug}`;
 
 function readSaved(slug: string): Saved | null {
@@ -45,7 +46,7 @@ function scrollFraction() {
 function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET, behavior: 'smooth' });
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - headerOffset(), behavior: 'smooth' });
 }
 
 function TocList({ headings, activeId, onPick, large }: { headings: TocHeading[]; activeId: string; onPick: (id: string) => void; large?: boolean }) {
@@ -77,8 +78,9 @@ function TocList({ headings, activeId, onPick, large }: { headings: TocHeading[]
   );
 }
 
-export function ReaderChrome({ slug, headings, children }: { slug: string; headings: TocHeading[]; children: React.ReactNode }) {
+export function ReaderChrome({ slug, title, headings, children }: { slug: string; title: string; headings: TocHeading[]; children: React.ReactNode }) {
   const barRef = useRef<HTMLDivElement>(null);
+  const mobileBarRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [resume, setResume] = useState<Saved | null>(null);
@@ -97,7 +99,9 @@ export function ReaderChrome({ slug, headings, children }: { slug: string; headi
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (barRef.current) barRef.current.style.transform = `scaleX(${scrollFraction()})`;
+        const t = `scaleX(${scrollFraction()})`;
+        if (barRef.current) barRef.current.style.transform = t;
+        if (mobileBarRef.current) mobileBarRef.current.style.transform = t;
         const now = Date.now();
         if (now - lastSave > 800) {
           lastSave = now;
@@ -199,8 +203,36 @@ export function ReaderChrome({ slug, headings, children }: { slug: string; headi
 
   return (
     <>
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px]">
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[60] hidden h-[2px] lg:block">
         <div ref={barRef} className="h-full origin-left scale-x-0 bg-gold-mark" />
+      </div>
+
+      {/* Phones: one slim bar (title, progress line, contents). It rides under the header and moves up when the header hides. */}
+      <div className="reader-bar sticky z-40 border-b border-hairline bg-canvas/92 backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex h-11 w-full max-w-6xl items-center gap-2 px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="min-w-0 flex-1 truncate text-left font-display text-[15px] font-medium text-ink"
+            title="Back to the top"
+          >
+            {title}
+          </button>
+          {hasToc ? (
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              aria-haspopup="dialog"
+              aria-label={activeLabel ? `Contents, now reading ${activeLabel}` : 'Contents'}
+              className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink"
+            >
+              <ListTree aria-hidden className="size-5 text-gold" />
+            </button>
+          ) : null}
+        </div>
+        <div aria-hidden className="absolute inset-x-0 -bottom-px h-[2px]">
+          <div ref={mobileBarRef} className="h-full origin-left scale-x-0 bg-gold-mark" />
+        </div>
       </div>
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-16">
@@ -216,18 +248,6 @@ export function ReaderChrome({ slug, headings, children }: { slug: string; headi
         )}
         <div className="min-w-0">{children}</div>
       </div>
-
-      {hasToc ? (
-        <button
-          type="button"
-          onClick={() => setSheetOpen(true)}
-          aria-haspopup="dialog"
-          className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border border-hairline-strong bg-surface-raised/95 py-2.5 pr-4 pl-3.5 text-sm font-medium text-ink shadow-float backdrop-blur lg:hidden"
-        >
-          <ListTree aria-hidden className="size-4 shrink-0 text-gold" />
-          <span className="truncate">{activeLabel ?? 'Contents'}</span>
-        </button>
-      ) : null}
 
       {sheetOpen ? (
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Contents">
@@ -247,7 +267,7 @@ export function ReaderChrome({ slug, headings, children }: { slug: string; headi
       ) : null}
 
       {resume ? (
-        <div role="status" className="tg-fade-up fixed inset-x-4 bottom-20 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-hairline-strong bg-surface-raised p-3 pl-4 shadow-float lg:bottom-6">
+        <div role="status" className="tg-fade-up fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-hairline-strong bg-surface-raised p-3 pl-4 shadow-float lg:bottom-6">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-ink">Continue where you left off?</p>
             <p className="truncate text-[13px] text-ink-muted">{resumeLabel ?? `${Math.round(resume.y * 100)}% through`}</p>
