@@ -439,7 +439,7 @@ function CinemaTitle() {
     <>
       <div className="city-letterbox pointer-events-none absolute inset-0 z-[6]" data-on={on} aria-hidden />
       {on ? (
-        <div className="pointer-events-none absolute left-6 z-[7] tg-fade-in" style={{ bottom: 'calc(8vh + 1rem)' }}>
+        <div className="city-glass pointer-events-none absolute left-4 z-[7] max-w-[calc(100vw-2rem)] rounded-2xl px-4 py-3 tg-fade-in sm:left-6" style={{ bottom: 'calc(8vh + 1rem)' }}>
           <p className="font-mono text-[11px] tracking-[0.18em] text-city uppercase">{periodLabel ?? 'The Lab'}</p>
           <p className="font-display text-3xl font-medium text-ink drop-shadow-sm sm:text-4xl">{meta.name}</p>
           {meta.kpis.length ? (

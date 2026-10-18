@@ -46,7 +46,8 @@ function Loading({ hidden }: { hidden: boolean }) {
       aria-hidden={hidden}
       role="status"
     >
-      <div className="text-center">
+      {/* On a glass card, so the words read on any sky in either theme. */}
+      <div className="city-glass mx-4 max-w-md rounded-3xl px-6 py-7 text-center sm:px-10">
         <p className="font-mono text-[11px] tracking-[0.18em] text-city uppercase">The Lab · a learning world</p>
         <p className="mt-2 font-display text-4xl font-medium text-ink sm:text-5xl">{meta.name}</p>
         <p className="mx-auto mt-2 max-w-sm text-[14px] text-ink-muted">{meta.tagline}</p>
