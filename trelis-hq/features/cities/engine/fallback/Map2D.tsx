@@ -46,7 +46,7 @@ export function Map2D() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-16">
       <figure className="overflow-hidden rounded-3xl border border-hairline bg-[#F3EAD8] shadow-soft">
-        <svg viewBox={vb} className="block h-auto w-full" role="img" aria-label={`Map of ${meta.name}: ${meta.districts.length} districts on one road, in the order a loan lives`}>
+        <svg viewBox={vb} className="block h-auto w-full" role="img" aria-label={`Map of ${meta.name}: ${meta.districts.length} districts, ${meta.order}`}>
           <rect x={bounds.minX - pad} y={bounds.minZ - pad} width={bounds.maxX - bounds.minX + pad * 2} height={bounds.maxZ - bounds.minZ + pad * 2} fill="#EFE4CC" />
           {layout.water.length ? <path d={d(layout.water, true)} fill="#A9CBD6" /> : null}
           <path d={d(road, true)} fill="none" stroke="#D9C7A3" strokeWidth={4.2} strokeLinejoin="round" />

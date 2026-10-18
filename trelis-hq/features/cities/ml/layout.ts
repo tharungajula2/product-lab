@@ -40,8 +40,10 @@ export const STOPS: P2[] = ORDER.map((id) => {
   return [p.x, p.z + (FACE[id] === 0 ? FRONT : -FRONT)] as P2;
 });
 
-/** The rail line, station to station. */
+/** The stations, in order (the rail's control points). */
 export const RAIL: P2[] = STOPS;
+/** The track as laid: gentle curves through every station. */
+export const RAIL_LINE: P2[] = catmullRom(STOPS, 12);
 export const RAIL_HALF = 0.9;
 
 /** The river's centre line with its half width at each point (the lake at the head and the estuary at the mouth are wide). */
@@ -90,11 +92,12 @@ export function riverHalfNear(p: P2): number {
 
 export interface Tree { x: number; z: number; s: number; tone: number }
 export interface House { x: number; z: number; w: number; d: number; h: number; rot: number; tone: number }
-export interface Terrace { x: number; z: number; w: number; d: number; h: number; tone: number }
+/** Terraced farmland: 0 crop rows, 1 orchard, 2 hay meadow. */
+export interface Terrace { x: number; z: number; w: number; d: number; h: number; tone: number; kind: 0 | 1 | 2 }
 
 function clear(p: P2, margin: number): boolean {
   for (const d of Object.values(DISTRICT_POS)) if (Math.hypot(p[0] - d.x, p[1] - d.z) < d.r + margin) return false;
-  if (distToPolyline(p, RAIL) < RAIL_HALF + margin) return false;
+  if (distToPolyline(p, RAIL_LINE) < RAIL_HALF + margin) return false;
   if (distToPolyline(p, RIVER.line) < riverHalfNear(p) + margin) return false;
   return true;
 }
@@ -120,7 +123,7 @@ export function buildFiller(seed = 17) {
       else if (roll < 0.375 && p[1] > -29 && p[1] < 28) houses.push({ x: p[0], z: p[1], w: 2.2 + r() * 1.4, d: 1.8 + r() * 1.2, h: 1.2 + r() * 0.8, rot: Math.round(r() * 3) * (Math.PI / 2), tone: Math.floor(r() * 3) });
     }
   }
-  // Terraces: stepped slabs up the north and south slopes.
+  // Terraces: stepped farmland up the north and south slopes (crop rows, orchards, hay meadows).
   const terraces: Terrace[] = [];
   const bands: { z: number; d: number; h: number }[] = [
     { z: -34, d: 3.4, h: 0.8 }, { z: -37.4, d: 3.4, h: 1.6 }, { z: -40.8, d: 3.4, h: 2.4 }, { z: -43, d: 2, h: 3.2 },
@@ -131,7 +134,7 @@ export function buildFiller(seed = 17) {
     while (x < BOUNDS.maxX - 2) {
       const w = 7 + r() * 6;
       const cx = x + w / 2;
-      if (clear([cx, b.z], 0.5) || b.z < -30 || b.z > 24) terraces.push({ x: Math.min(cx, BOUNDS.maxX - w / 2), z: b.z, w, d: b.d, h: b.h, tone: Math.floor(r() * 3) });
+      if (clear([cx, b.z], 0.5) || b.z < -30 || b.z > 24) terraces.push({ x: Math.min(cx, BOUNDS.maxX - w / 2), z: b.z, w, d: b.d, h: b.h, tone: Math.floor(r() * 3), kind: (r() < 0.5 ? 0 : r() < 0.6 ? 1 : 2) as Terrace['kind'] });
       x += w + 0.2;
     }
   }

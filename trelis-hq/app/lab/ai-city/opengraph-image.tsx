@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { MARK_AI, MARK_HI, MARK_VIEWBOX } from '@/components/site/Logo';
 
 // Link preview for Credit Risk City. Generated at build time; hex values from docs/BRAND.md.
-export const alt = 'AI City: watch an idea become a shipped product, built AI-native, in a living harbour-foundry at night.';
+export const alt = 'AI City: watch an idea become a shipped product, built AI-native, in a living harbour-foundry by the sea.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

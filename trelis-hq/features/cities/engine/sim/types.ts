@@ -38,6 +38,8 @@ export interface CitySim<S> {
   period?(state: S): number;
   /** Optional label for the time dock, e.g. "Year 2 · Month 3". */
   periodLabel?(state: S): string;
+  /** Optional steps the page runs before the first frame, so the city opens mid-story with live numbers. */
+  warmup?: number;
   /** Optional details for a selected id the city owns (anything that is not a district). */
   inspect?(state: S, id: string): Inspection | null;
 }

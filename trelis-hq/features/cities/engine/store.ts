@@ -81,7 +81,9 @@ export type CityStoreApi = StoreApi<CityStore>;
 export function createCityStore(meta: CityMeta, layout: CityLayout, sim: CitySim<unknown>, seed = 2026): CityStoreApi {
   const ids = meta.districts.map((d) => d.id);
   return createStore<CityStore>()((set, get) => {
-    const runtime: Runtime = { sim, state: sim.init(seed), carry: 0, labels: new Map() };
+    let start = sim.init(seed);
+    for (let i = 0; i < (sim.warmup ?? 0); i++) start = sim.step(start);
+    const runtime: Runtime = { sim, state: start, carry: 0, labels: new Map() };
     const snapshot = () => {
       const st = runtime.state;
       return { clock: clockFromMinutes(sim.minutes(st)), kpis: sim.kpis(st), periodLabel: sim.periodLabel ? sim.periodLabel(st) : null };

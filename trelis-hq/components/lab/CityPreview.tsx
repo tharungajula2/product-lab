@@ -201,7 +201,7 @@ function MlCity() {
 
 const SCENES: Record<CitySlug, { label: string; Scene: () => React.ReactNode }> = {
   'credit-risk-city': { label: 'Credit Risk City: a sunlit town where repayments roll down the road to a gold-roofed bank.', Scene: CreditRiskCity },
-  'ai-city': { label: 'AI City: a night harbour-foundry with glowing workshops and data pulsing between towers.', Scene: AiCity },
+  'ai-city': { label: 'AI City: a harbour-foundry with busy workshops and data pulsing between towers.', Scene: AiCity },
   'ml-city': { label: 'ML City: terraces above a river valley at golden hour, with a train running along the rail line.', Scene: MlCity },
 };
 

@@ -11,6 +11,8 @@ import { SPEEDS } from '../sim/loop';
 import { useCity, useCityApi } from '../store';
 import { useLesson } from '../lessons';
 import { GlassButton, Kbd, ProgressRing, Sparkline, clockLabel } from './bits';
+import { SearchButton } from '@/components/site/Header';
+import { ThemeToggle } from '@/components/site/ThemeToggle';
 
 // The glass HUD over the 3D stage. Every piece reads the city store; nothing here touches three.js.
 
@@ -34,7 +36,7 @@ function TopBar() {
   const total = meta.districts.length;
   const canResume = mode === 'explore' && lastStop > 0 && lastStop < meta.tour.length - 1;
   return (
-    <div className="pointer-events-auto city-glass flex max-w-[calc(100vw-1.5rem)] items-center gap-3 rounded-2xl py-2 pr-3 pl-2 sm:pr-4">
+    <div data-hud="top" className="pointer-events-auto city-glass flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-2xl py-2 pr-2 pl-2 sm:gap-3">
       <Link href="/lab" className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-sunken hover:text-ink" aria-label="Back to the Lab" title="Back to the Lab">
         <ArrowLeft className="size-4" />
       </Link>
@@ -58,6 +60,11 @@ function TopBar() {
           Continue tour · stop {lastStop + 1}
         </button>
       ) : null}
+      {/* The site header folds into the city's own bar: search and theme stay one tap away. */}
+      <div className="flex shrink-0 items-center gap-1 border-l border-hairline pl-2">
+        <SearchButton className="h-9 border-0 bg-transparent px-2.5 md:pr-2 md:pl-3" />
+        <ThemeToggle />
+      </div>
     </div>
   );
 }
@@ -70,7 +77,7 @@ function KpiStrip() {
   const back = useCity((s) => (s.runtime.sim.period ? 3 : 8));
   if (!defs.length) return null;
   return (
-    <ul className="pointer-events-auto city-glass hidden gap-1 rounded-2xl p-1.5 lg:flex" aria-label="Live numbers">
+    <ul data-hud="top" className="pointer-events-auto city-glass hidden gap-1 rounded-2xl p-1.5 lg:flex" aria-label="Live numbers">
       {defs.map((d) => {
         const h = history[d.key] ?? [];
         const prev = h.length > back ? h[h.length - 1 - back] : h[0];
@@ -100,7 +107,7 @@ function KpiRow() {
   const kpis = useCity((s) => s.kpis);
   if (!defs.length) return null;
   return (
-    <ul className="no-scrollbar pointer-events-auto city-glass mt-2 flex touch-pan-x gap-0.5 self-stretch overflow-x-auto rounded-xl p-1 lg:hidden" aria-label="Live numbers">
+    <ul data-hud="top" className="no-scrollbar pointer-events-auto city-glass mt-2 flex touch-pan-x gap-0.5 self-stretch overflow-x-auto rounded-xl p-1 lg:hidden" aria-label="Live numbers">
       {defs.map((d) => (
         <li key={d.key} className="flex shrink-0 items-baseline gap-1.5 rounded-lg px-2 py-1">
           <span className="text-[10px] whitespace-nowrap text-ink-muted">{d.label}</span>
@@ -125,7 +132,7 @@ function TimeDock() {
   const fixedSky = night || fixedHour !== undefined;
   const day = !night && (fixedHour !== undefined || (clock.hour >= 6 && clock.hour < 19));
   return (
-    <div className="pointer-events-auto city-glass relative flex items-center gap-1 rounded-2xl p-1 md:p-1.5">
+    <div data-hud="bottom" className="pointer-events-auto city-glass relative flex items-center gap-1 rounded-2xl p-1 md:p-1.5">
       <GlassButton label={speed === 0 ? 'Play' : 'Pause'} onClick={() => setSpeed(speed === 0 ? 1 : 0)}>
         {speed === 0 ? <Play className="size-4" /> : <Pause className="size-4" />}
       </GlassButton>
@@ -208,7 +215,7 @@ function CameraRail() {
   const api = useCityApi();
   const s = api.getState;
   return (
-    <div className="pointer-events-auto city-glass flex flex-col items-center gap-0.5 rounded-2xl p-1 md:p-1.5">
+    <div data-hud="right" className="pointer-events-auto city-glass flex flex-col items-center gap-0.5 rounded-2xl p-1 md:p-1.5">
       <GlassButton label="Zoom in" onClick={() => cam({ kind: 'zoomIn' })} className={extra}><Plus className="size-4" /></GlassButton>
       <GlassButton label="Zoom out" onClick={() => cam({ kind: 'zoomOut' })} className={extra}><Minus className="size-4" /></GlassButton>
       <GlassButton label="Rotate left" onClick={() => cam({ kind: 'rotateLeft' })} className={extra}><RotateCcw className="size-4" /></GlassButton>
@@ -329,6 +336,7 @@ function DetailPanel() {
 
 function DistrictList() {
   const open = useCity((s) => s.listOpen);
+  const order = useCity((s) => s.meta.order);
   const districts = useCity((s) => s.meta.districts);
   const read = useCity((s) => s.progress.read);
   const selected = useCity((s) => s.selected);
@@ -337,7 +345,7 @@ function DistrictList() {
   return (
     <nav className="pointer-events-auto city-glass tg-fade-in flex max-h-full w-[min(20rem,calc(100vw-1.5rem))] flex-col rounded-2xl" aria-label="Districts">
       <div className="flex items-center justify-between px-4 pt-3 pb-2">
-        <h2 className="text-[13px] font-medium text-ink">Districts, in the order a loan lives</h2>
+        <h2 className="text-[13px] font-medium text-ink">Districts, {order}</h2>
         <GlassButton label="Close districts" onClick={() => api.getState().setListOpen(false)}><X className="size-4" /></GlassButton>
       </div>
       <ol className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
@@ -596,12 +604,13 @@ export function Labels() {
           onClick={() => api.getState().select(d.id)}
           onMouseEnter={() => api.getState().hover(d.id)}
           onMouseLeave={() => api.getState().hover(null)}
-          data-nw={Math.round(32 + d.name.length * 6.7)}
-          className="city-label pointer-events-auto flex items-center rounded-full city-glass py-0.5 pr-1 pl-0.5 text-[12px] text-ink"
+          data-nw={Math.round(32 + d.name.length * 6.9 + (read.includes(d.id) ? 18 : 0))}
+          className="city-label pointer-events-auto flex items-center rounded-full city-glass py-0.5 pr-1 pl-0.5 text-[12px] font-medium text-ink"
           style={{ visibility: 'hidden' }}
         >
-          <span className={cn('inline-flex size-5 items-center justify-center rounded-full font-mono text-[10px] tabular', read.includes(d.id) ? 'bg-city text-canvas' : 'bg-surface-sunken text-ink-muted')}>{d.order}</span>
+          <span className="city-label-num inline-flex size-5 items-center justify-center rounded-full bg-surface-sunken font-mono text-[10px] text-ink-muted tabular">{d.order}</span>
           <span className="city-label-name pr-1.5">{d.name}</span>
+          {read.includes(d.id) ? <Check aria-label="read" className="city-label-check mr-1 size-3.5 shrink-0 text-gold" strokeWidth={3} /> : null}
         </button>
       ))}
     </div>

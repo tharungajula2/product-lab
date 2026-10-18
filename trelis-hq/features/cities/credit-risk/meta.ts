@@ -159,6 +159,7 @@ export const CREDIT_RISK_META: CityMeta = {
   id: 'credit-risk',
   name: 'Credit Risk City',
   tagline: 'The whole credit-risk ecosystem as one living city, seen through a business analyst’s eyes.',
+  order: 'in the order a loan lives',
   story: 'Follow one loan through its whole life: from the money the bank raises, to the borrower, to monitoring, default, recovery, provisions, capital and reporting. Each district holds one idea, a short lesson and a deeper layer, with links into the full cheatsheet.',
   accent: { css: 'var(--city-credit)', hex: '#C8922E' },
   districts: CREDIT_RISK_DISTRICTS,

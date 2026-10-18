@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { useCity, useCityApi } from '../../engine/store';
 import { Box, Cyl, GEO, mat, noRaycast } from '../../engine/three/prims';
 import { pathTable, sampleAt } from '../../engine/kit/path';
-import { RIVER, STOPS } from '../layout';
+import { RAIL_LINE, RIVER, STOPS } from '../layout';
 import type { Train, Valley } from '../sim/valley';
 import { V, glow } from './palette';
 
@@ -31,13 +31,25 @@ function useLivingStep() {
 
 // ── Trains: batches of loans on the rail ─────────────────────────────────────────────────────
 
-const RAIL = pathTable(STOPS);
+const RAIL = pathTable(RAIL_LINE);
+/** Arc length of each station along the curved track. */
+const STOP_S = STOPS.map(([x, z]) => {
+  let best = 0, bestD = Infinity;
+  RAIL.pts.forEach((p, i) => {
+    const d = Math.hypot(p[0] - x, p[1] - z);
+    if (d < bestD) {
+      bestD = d;
+      best = RAIL.cum[i];
+    }
+  });
+  return best;
+});
 
 /** Distance along the rail of a train: the leg from its station to the next, by how much of the leg is left. */
 function railDistance(t: Train): number {
-  if (t.stage >= STOPS.length - 1) return RAIL.cum[STOPS.length - 1];
+  if (t.stage >= STOPS.length - 1) return STOP_S[STOPS.length - 1];
   const f = 1 - t.left / Math.max(1, t.dur);
-  return RAIL.cum[t.stage] + (RAIL.cum[t.stage + 1] - RAIL.cum[t.stage]) * f;
+  return STOP_S[t.stage] + (STOP_S[t.stage + 1] - STOP_S[t.stage]) * f;
 }
 
 const COLOUR = {

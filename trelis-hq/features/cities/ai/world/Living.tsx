@@ -132,8 +132,9 @@ export function Robots() {
 
 // ── Task crates ────────────────────────────────────────────────────────────────────────────
 
-const CRATE = { clear: new THREE.Color(N.cyan), vague: new THREE.Color(N.magenta), rework: new THREE.Color(N.amber), stuck: new THREE.Color(N.red) };
-const CRATE_MAT = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+// Crate colours carry meaning (the tour says so): cyan a clear spec, pink a vague one, amber rejected once, red more.
+const CRATE = { clear: new THREE.Color('#22B5DE'), vague: new THREE.Color('#E45FB3'), rework: new THREE.Color('#EE9F2E'), stuck: new THREE.Color('#D9443F') };
+const CRATE_MAT = new THREE.MeshLambertMaterial({ color: '#ffffff', flatShading: true });
 
 function crateColour(spec: number, tries: number) {
   return tries > 1 ? CRATE.stuck : tries === 1 ? CRATE.rework : spec < 0.6 ? CRATE.vague : CRATE.clear;
@@ -367,7 +368,7 @@ export function BeltPulses({ y = 0.1 }: { y?: number }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const t = useRef(0);
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), sc: new THREE.Vector3(0.9, 0.05, 0.22), up: new THREE.Vector3(0, 1, 0), smp: { x: 0, z: 0, heading: 0 } }), []);
-  const material = useMemo(() => new THREE.MeshBasicMaterial({ color: N.cyan }), []);
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ color: N.violet }), []);
   const count = Math.floor(BELT_PATH.length / 4);
   useFrame((_, dt) => {
     const mesh = ref.current;

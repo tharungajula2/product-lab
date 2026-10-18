@@ -104,7 +104,7 @@ function Stage({ World, onFail }: { World: ComponentType; onFail: () => void }) 
     <div
       id="city-stage"
       data-mode={mode}
-      className="city-stage relative h-[calc(100dvh-var(--header-height))] min-h-[32rem] w-full touch-none overflow-hidden select-none"
+      className="city-stage relative h-[100dvh] min-h-[30rem] w-full touch-none overflow-hidden select-none"
     >
       <h1 className="sr-only">{meta.name}</h1>
       <div className="absolute inset-0">
@@ -135,11 +135,16 @@ function Experience({ World }: { World: ComponentType }) {
 
   useEffect(() => {
     if (view === 'read' || view === '2d') window.scrollTo({ top: 0 });
+    // The site header and footer come back for the flat views.
+    document.documentElement.dataset.cityFlat = String(view === 'read' || view === '2d');
+    return () => {
+      delete document.documentElement.dataset.cityFlat;
+    };
   }, [view]);
 
   if (view === 'loading') {
     return (
-      <div className="relative h-[calc(100dvh-var(--header-height))] min-h-[32rem]">
+      <div className="city-stage relative h-[100dvh] min-h-[30rem]">
         <Loading hidden={false} />
       </div>
     );

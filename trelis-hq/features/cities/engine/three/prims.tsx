@@ -158,3 +158,30 @@ export function flatShape(pts: [number, number][], holes: [number, number][][] =
   g.rotateX(-Math.PI / 2);
   return g;
 }
+
+/** A district pad: a low plate a shade off the ground, with a softer edge step. No hard rings; the glow comes on hover, select or read. */
+export function Pad({ x, z, r, color, edge, y = 0 }: { x: number; z: number; r: number; color: string; edge: string; y?: number }) {
+  return (
+    <group position={[x, y, z]}>
+      <mesh geometry={GEO.cyl} material={mat(edge)} position={[0, 0.06, 0]} scale={[r + 0.5, 0.12, r + 0.5]} receiveShadow raycast={noRaycast} />
+      <mesh geometry={GEO.cyl} material={mat(color)} position={[0, 0.11, 0]} scale={[r, 0.22, r]} receiveShadow raycast={noRaycast} />
+    </group>
+  );
+}
+/** How far pads lift a landmark off the ground. */
+export const PAD_TOP = 0.22;
+
+/** The city slab with a generous rounded edge, so the world reads as a crafted model; top face at y = 0. */
+export function slabGeometry(shape: THREE.Shape, depth = 3.2): THREE.ExtrudeGeometry {
+  const bevel = 1.1;
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 4, curveSegments: 6 });
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, -(depth + bevel), 0);
+  return g;
+}
+
+/** A soft shadow pooled under the slab, so the model sits on the page instead of floating. */
+export function SlabShadow({ bounds, o = 0.4 }: { bounds: { minX: number; maxX: number; minZ: number; maxZ: number }; o?: number }) {
+  const w = bounds.maxX - bounds.minX, d = bounds.maxZ - bounds.minZ;
+  return <Blob p={[(bounds.minX + bounds.maxX) / 2 + 3, (bounds.minZ + bounds.maxZ) / 2 + 4]} w={w * 1.25} d={d * 1.3} o={o} y={-5.6} />;
+}

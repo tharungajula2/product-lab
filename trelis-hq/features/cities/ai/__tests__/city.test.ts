@@ -115,6 +115,9 @@ describe('AI City live words', () => {
       expect(stop.caption(k)).not.toMatch(/NaN|undefined|Infinity/);
     }
     for (const def of AI_META.kpis) expect(Number.isFinite(k[def.key]), def.key).toBe(true);
-    expect(AI_META.night).toBe(true);
+    // The foundry opens in daylight (Session 8): a fixed daytime hour, never the night world.
+    expect(AI_META.night).toBeFalsy();
+    expect(AI_META.hour).toBeGreaterThanOrEqual(9);
+    expect(AI_META.hour).toBeLessThanOrEqual(15);
   });
 });

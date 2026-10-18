@@ -14,7 +14,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function SearchButton({ className }: { className?: string }) {
+export function SearchButton({ className }: { className?: string }) {
   const setOpen = usePalette((s) => s.setOpen);
   return (
     <button

@@ -5,22 +5,24 @@ import * as THREE from 'three';
 import { CityCanvas, DistrictHit } from '../../engine/three/Scene';
 import { Movers } from '../../engine/three/Movers';
 import { Instanced, type Inst } from '../../engine/three/Instanced';
-import { Box, GEO, GLOW, flatShape, mat, noRaycast } from '../../engine/three/prims';
+import { Box, GEO, GLOW, PAD_TOP, Pad, SlabShadow, flatShape, mat, noRaycast, slabGeometry } from '../../engine/three/prims';
 import { catmullRom, pathTable, ribbon, sampleAt, type P2 } from '../../engine/kit/path';
-import { DISTRICT_COLOUR } from '../meta';
 import type { DistrictId } from '../content/types';
-import { BOUNDS, DISTRICT_POS, PLAZA, PLAZA_R, RIVER, RIVER_CENTRE, RIVER_HALF, ROAD, ROAD_HALF, SPOKES, buildFiller } from '../layout';
+import { BOUNDS, DISTRICT_POS, PATHS, PLAZA, PLAZA_R, RIVER, RIVER_CENTRE, RIVER_HALF, ROAD, ROAD_HALF, SPOKES, buildFiller } from '../layout';
 import { ENGINE_PIT, LANDMARKS, P } from './Landmarks';
 import { LoanTraffic, StormFront } from './Living';
 
 // Credit Risk City in 3D. Loaded lazily (client only) from the route, so three.js never
-// reaches the server, the home page, the notes or phones on the 2D map.
+// reaches the server, the home page or the notes.
 
 const C = {
   land: '#E8DBBD',
   landSide: '#CDB990',
   lawn: '#CFDCA9',
   road: '#D6C6A5',
+  path: '#EADFC8',
+  pad: '#EFE4CC',
+  padEdge: '#DCCBA7',
   roadEdge: '#C2AE88',
   marking: '#FBF5E8',
   bank: '#D9C9A2',
@@ -59,13 +61,15 @@ function Ground() {
     const { minX, maxX, minZ, maxZ } = BOUNDS;
     const s = new THREE.Shape([new THREE.Vector2(minX, -minZ), new THREE.Vector2(maxX, -minZ), new THREE.Vector2(maxX, -maxZ), new THREE.Vector2(minX, -maxZ)]);
     s.holes.push(new THREE.Path(pitHole().map(([x, z]) => new THREE.Vector2(x, -z))));
-    const g = new THREE.ExtrudeGeometry(s, { depth: 3.4, bevelEnabled: true, bevelThickness: 0.4, bevelSize: 0.4, bevelSegments: 2 });
-    g.rotateX(-Math.PI / 2);
-    g.translate(0, -3.8, 0);
-    return g;
+    return slabGeometry(s);
   }, []);
   const mats = useMemo(() => [mat(C.land), mat(C.landSide)], []);
-  return <mesh geometry={geo} material={mats} receiveShadow raycast={noRaycast} />;
+  return (
+    <>
+      <SlabShadow bounds={BOUNDS} />
+      <mesh geometry={geo} material={mats} receiveShadow castShadow raycast={noRaycast} />
+    </>
+  );
 }
 
 function Flat({ geo, color, y, opacity }: { geo: THREE.BufferGeometry; color: string; y: number; opacity?: number }) {
@@ -92,6 +96,7 @@ function Roads() {
       road: flatShape(o, [i]),
       edge: flatShape(eo, [ei]),
       spokes: SPOKES.map(([a, b]) => flatShape(ribbon([a, b], 1.8))),
+      paths: PATHS.map(([a, b]) => flatShape(ribbon([a, b], 0.7))),
       plaza: flatShape(catmullRom(Array.from({ length: 24 }, (_, k): P2 => [PLAZA[0] + Math.cos((k / 24) * Math.PI * 2) * PLAZA_R, PLAZA[1] + Math.sin((k / 24) * Math.PI * 2) * PLAZA_R]), 2, true)),
     };
   }, []);
@@ -112,6 +117,9 @@ function Roads() {
       {geos.spokes.map((g, i) => (
         <Flat key={i} geo={g} color={C.road} y={0.045} />
       ))}
+      {geos.paths.map((g, i) => (
+        <Flat key={`p${i}`} geo={g} color={C.path} y={0.04} />
+      ))}
       <Flat geo={geos.plaza} color={C.plaza} y={0.06} />
       <mesh geometry={GEO.ring} material={mat(P.stoneShade)} position={[PLAZA[0], 0.07, PLAZA[1]]} rotation={[-Math.PI / 2, 0, 0]} scale={PLAZA_R * 0.72} raycast={noRaycast} />
       <Instanced geometry={GEO.box} material={mat(C.marking)} items={dashes} shadow={false} />
@@ -119,21 +127,15 @@ function Roads() {
   );
 }
 
+/** District pads: low stone plates, a shade off the ground. The accent glow comes only on hover, select or read. */
 function Pads() {
   return (
     <>
       {(Object.keys(DISTRICT_POS) as DistrictId[])
-        .filter((id) => id !== 'studio')
+        .filter((id) => id !== 'studio' && id !== 'engineroom')
         .map((id) => {
           const p = DISTRICT_POS[id];
-          return (
-            <group key={id} position={[p.x, 0, p.z]}>
-              {id !== 'engineroom' ? (
-                <mesh geometry={GEO.disc} material={mat(DISTRICT_COLOUR[id])} position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={p.r} receiveShadow raycast={noRaycast} />
-              ) : null}
-              <mesh geometry={GEO.ring} material={mat(P.stoneShade)} position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={p.r + 0.35} raycast={noRaycast} />
-            </group>
-          );
+          return <Pad key={id} x={p.x} z={p.z} r={p.r} color={C.pad} edge={C.padEdge} />;
         })}
     </>
   );
@@ -147,7 +149,7 @@ function Landmarks() {
         const L = LANDMARKS[id].node;
         return (
           <DistrictHit key={id} id={id}>
-            <group position={[p.x, 0, p.z]}>
+            <group position={[p.x, id === 'studio' || id === 'engineroom' ? 0 : PAD_TOP, p.z]}>
               <L />
               {/* Invisible hit pad so the whole district is easy to click */}
               <mesh geometry={GEO.cyl} position={[0, 0.6, 0]} scale={[p.r, 1.2, p.r]}>
@@ -175,9 +177,18 @@ function Filler() {
     return g;
   }, []);
   const white = useMemo(() => mat('#ffffff'), []);
+  const hipGeo = useMemo(() => {
+    const g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4);
+    g.rotateY(Math.PI / 4);
+    g.translate(0, 0.5, 0);
+    return g;
+  }, []);
   const bodies: Inst[] = f.houses.map((h) => ({ p: [h.x, h.h / 2, h.z], s: [h.w, h.h, h.d], ry: h.rot, color: C.walls[h.tone] }));
-  const roofs: Inst[] = f.houses.filter((h) => h.roof).map((h) => ({ p: [h.x, h.h, h.z], s: [h.w + 0.2, 1.1, h.d + 0.2], ry: h.rot, color: C.roofs[h.tone] }));
-  const flats: Inst[] = f.houses.filter((h) => !h.roof).map((h) => ({ p: [h.x, h.h + 0.12, h.z], s: [h.w + 0.2, 0.24, h.d + 0.2], ry: h.rot, color: '#E2D6BE' }));
+  const roofs: Inst[] = f.houses.filter((h) => h.roof === 0).map((h) => ({ p: [h.x, h.h, h.z], s: [h.w + 0.2, 0.9 + h.d * 0.12, h.d + 0.2], ry: h.rot, color: C.roofs[h.tone] }));
+  const hips: Inst[] = f.houses.filter((h) => h.roof === 2).map((h) => ({ p: [h.x, h.h, h.z], s: [h.w + 0.3, 1.3, h.d + 0.3], ry: h.rot, color: C.roofs[(h.tone + 2) % C.roofs.length] }));
+  const flats: Inst[] = f.houses.filter((h) => h.roof === 1).map((h) => ({ p: [h.x, h.h + 0.12, h.z], s: [h.w + 0.2, 0.24, h.d + 0.2], ry: h.rot, color: '#E2D6BE' }));
+  const squares: Inst[] = f.plazas.map((q) => ({ p: [q.x, 0.05, q.z], s: [q.r, 0.1, q.r] }));
+  const benches: Inst[] = f.plazas.flatMap((q) => [0, Math.PI / 2, Math.PI, Math.PI * 1.5].map((a) => ({ p: [q.x + Math.cos(a) * (q.r - 0.5), 0.25, q.z + Math.sin(a) * (q.r - 0.5)] as [number, number, number], s: [1.1, 0.3, 0.35] as [number, number, number], ry: -a + Math.PI / 2 })));
   const glaze: Inst[] = f.houses.map((h) => ({ p: [h.x, h.h * 0.55, h.z], s: [h.w + 0.06, Math.min(0.7, h.h * 0.25), h.d * 0.55], ry: h.rot }));
   const trunks: Inst[] = f.trees.map((t) => ({ p: [t.x, 0.6 * t.s, t.z], s: [0.22 * t.s, 1.2 * t.s, 0.22 * t.s] }));
   const crowns: Inst[] = f.trees.map((t) => ({ p: [t.x, 1.9 * t.s, t.z], s: [1.15 * t.s, 1.35 * t.s, 1.15 * t.s], ry: t.x, color: C.leaves[t.tone] }));
@@ -188,6 +199,9 @@ function Filler() {
       <Instanced geometry={GEO.box} material={white} items={bodies} />
       <Instanced geometry={roofGeo} material={white} items={roofs} />
       <Instanced geometry={GEO.box} material={white} items={flats} />
+      <Instanced geometry={hipGeo} material={white} items={hips} />
+      <Instanced geometry={GEO.cyl} material={mat(C.plaza)} items={squares} shadow={false} />
+      <Instanced geometry={GEO.box} material={mat(C.trunk)} items={benches} />
       <Instanced geometry={GEO.box} material={GLOW.window} items={glaze} shadow={false} />
       <Instanced geometry={GEO.cylLow} material={mat(C.trunk)} items={trunks} />
       <Instanced geometry={GEO.ico} material={white} items={crowns} />

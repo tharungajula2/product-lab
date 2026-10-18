@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { useStore } from 'zustand';
 import { daylight } from '../sim/loop';
 import { useCityApi, type CameraCmd, type CityStoreApi } from '../store';
-import { GEO, GLOW, mat, noRaycast } from './prims';
+import { GLOW, noRaycast } from './prims';
 
 // The shared 3D stage: orthographic isometric camera, orbit controls with eased flights,
 // day/night from the sim clock, projected labels, hover ring and the "read" glows.
@@ -52,8 +52,46 @@ function applyPose(p: Pose, camera: THREE.OrthographicCamera, controls: Controls
   controls.update();
 }
 
-/** Zoom (pixels per world unit) at which the city's bounds fit the canvas, leaving room for the HUD. */
-function fitZoom(api: CityStoreApi, w: number, h: number, full: boolean) {
+/** Space the HUD panels take on each side of the stage, in pixels: the world is framed between them. */
+interface Insets {
+  t: number;
+  r: number;
+  b: number;
+  l: number;
+}
+const NO_INSETS: Insets = { t: 0, r: 0, b: 0, l: 0 };
+
+/** Measures the HUD panels marked `data-hud="top" | "bottom" | "right"`, plus headroom for the name pills. */
+function measureInsets(canvas: HTMLElement): Insets {
+  const stage = canvas.closest('.city-stage');
+  if (!stage) return { t: 60, r: 12, b: 60, l: 12 };
+  const sr = stage.getBoundingClientRect();
+  const out: Insets = { t: 12, r: 12, b: 12, l: 12 };
+  stage.querySelectorAll<HTMLElement>('[data-hud]').forEach((el) => {
+    const rc = el.getBoundingClientRect();
+    if (!rc.width || !rc.height) return;
+    const k = el.dataset.hud;
+    if (k === 'top') out.t = Math.max(out.t, rc.bottom - sr.top + 8);
+    else if (k === 'bottom') out.b = Math.max(out.b, sr.bottom - rc.top + 8);
+    else if (k === 'right') out.r = Math.max(out.r, sr.right - rc.left + 8);
+  });
+  out.t += 30; // pills stand above the tallest landmarks
+  return out;
+}
+
+/** The ground target that puts world point `c` at the centre of the framed area (not the canvas centre). */
+function framed(c: THREE.Vector3, zoom: number, az: number, el: number, ins: Insets): THREE.Vector3 {
+  const dx = (ins.l - ins.r) / 2;
+  const dy = (ins.t - ins.b) / 2;
+  const right = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az));
+  const away = new THREE.Vector3(-Math.sin(az), 0, -Math.cos(az));
+  const a = dx / zoom;
+  const b = -dy / (zoom * Math.max(0.2, Math.sin(el)));
+  return c.clone().addScaledVector(right, -a).addScaledVector(away, -b);
+}
+
+/** Zoom (pixels per world unit) at which the city's bounds fit between the HUD panels. */
+function fitZoom(api: CityStoreApi, w: number, h: number, full: boolean, ins: Insets = NO_INSETS) {
   const { bounds } = api.getState().layout;
   const right = new THREE.Vector3(Math.cos(HOME_AZ), 0, -Math.sin(HOME_AZ));
   const fwd = new THREE.Vector3(Math.sin(HOME_AZ), 0, Math.cos(HOME_AZ));
@@ -67,12 +105,12 @@ function fitZoom(api: CityStoreApi, w: number, h: number, full: boolean) {
         minX = Math.min(minX, sx); maxX = Math.max(maxX, sx);
         minY = Math.min(minY, sy); maxY = Math.max(maxY, sy);
       }
-  const padX = full ? 0 : w < 900 ? 24 : 120;
-  const padY = full ? 0 : 170;
-  const byW = (w - padX) / (maxX - minX);
-  const byH = (h - padY) / (maxY - minY);
+  const fw = Math.max(120, w - (full ? 0 : ins.l + ins.r));
+  const fh = Math.max(120, h - (full ? 0 : ins.t + ins.b));
+  const byW = fw / (maxX - minX);
+  const byH = fh / (maxY - minY);
   // Portrait phones: fitting the full width leaves the city a thin strip, so crop the sides instead (pan reaches them).
-  const zoom = !full && w < h ? Math.min(byH, byW * 1.7) : Math.min(byW, byH);
+  const zoom = !full && w < h ? Math.min(byH, byW * 1.6) : Math.min(byW, byH);
   return Math.max(1.2, zoom);
 }
 
@@ -82,6 +120,7 @@ function CameraRig() {
   const invalidate = useThree((s) => s.invalidate);
   const size = useThree((s) => s.size);
   const queue = useRef<(CameraCmd | { kind: 'cinema' })[]>([{ kind: 'fit' }]);
+  const insets = useRef<Insets | null>(null);
   const fly = useRef<{ from: Pose; to: Pose; t: number; dur: number } | null>(null);
   const { bounds } = api.getState().layout;
   const centre: [number, number] = [(bounds.minX + bounds.maxX) / 2, (bounds.minZ + bounds.maxZ) / 2];
@@ -153,6 +192,7 @@ function CameraRig() {
       return;
     }
     const t = window.setTimeout(() => {
+      insets.current = null;
       if (api.getState().mode === 'explore') queue.current.push({ kind: 'reset' });
       invalidate();
     }, 120);
@@ -167,8 +207,11 @@ function CameraRig() {
     const { mode, reducedMotion } = api.getState();
     controls.autoRotate = mode === 'cinematic' && !reducedMotion;
     controls.autoRotateSpeed = 0.4;
-    const fit = fitZoom(api, state.size.width, state.size.height, false);
-    const home = new THREE.Vector3(centre[0], 0, centre[1]);
+    if (queue.current.length || !insets.current) insets.current = measureInsets(state.gl.domElement);
+    const ins = insets.current;
+    const fit = fitZoom(api, state.size.width, state.size.height, false, ins);
+    const mid = new THREE.Vector3(centre[0], 0, centre[1]);
+    const home = framed(mid, fit, HOME_AZ, ISO_EL, ins);
     // Zoom and pan limits follow the fitted view, so the city can never be lost off screen.
     controls.minZoom = fit * 0.5;
     controls.maxZoom = fit * 8;
@@ -185,18 +228,29 @@ function CameraRig() {
       const go = (to: Partial<Pose>, dur: number) => {
         fly.current = { from: readPose(camera, controls), to: { ...base, ...to }, t: 0, dur: reducedMotion ? 0.001 : dur };
       };
-      if (c.kind === 'fit') applyPose({ target: home, zoom: fit, az: HOME_AZ, el: ISO_EL }, camera, controls);
+      if (c.kind === 'fit') {
+        // Opening shot: a short eased fly-in from high and wide. Skipped with reduced motion; any tap or drag cancels it.
+        if (reducedMotion) applyPose({ target: home, zoom: fit, az: HOME_AZ, el: ISO_EL }, camera, controls);
+        else {
+          applyPose({ target: mid, zoom: fit * 0.55, az: HOME_AZ - 0.7, el: 1.1 }, camera, controls);
+          fly.current = { from: readPose(camera, controls), to: { target: home, zoom: fit, az: HOME_AZ, el: ISO_EL }, t: 0, dur: 3.4 };
+        }
+      }
       else if (c.kind === 'zoomIn') go({ zoom: Math.min(fit * 8, base.zoom * 1.35) }, 0.4);
       else if (c.kind === 'zoomOut') go({ zoom: Math.max(fit * 0.5, base.zoom / 1.35) }, 0.4);
       else if (c.kind === 'rotateLeft') go({ az: base.az + Math.PI / 4 }, 0.7);
       else if (c.kind === 'rotateRight') go({ az: base.az - Math.PI / 4 }, 0.7);
       else if (c.kind === 'reset') go({ target: home, zoom: fit, az: HOME_AZ, el: ISO_EL }, 1.1);
-      else if (c.kind === 'focus') go({ target: new THREE.Vector3(c.x, 0, c.z), zoom: Math.max(Math.min(base.zoom, fit * 4), fit * 2.6) }, 1.1);
+      else if (c.kind === 'focus') {
+        const z = Math.max(Math.min(base.zoom, fit * 4), fit * 2.6);
+        go({ target: framed(new THREE.Vector3(c.x, 0, c.z), z, base.az, base.el, ins), zoom: z }, 1.1);
+      }
       else if (c.kind === 'shot') {
         const s = c.shot;
-        go({ target: new THREE.Vector3(s.x, 0, s.z), zoom: fit * s.zoom, az: HOME_AZ + (s.az ?? 0), el: s.el ?? ISO_EL }, c.dur ?? 2);
+        const az = HOME_AZ + (s.az ?? 0), el = s.el ?? ISO_EL;
+        go({ target: framed(new THREE.Vector3(s.x, 0, s.z), fit * s.zoom, az, el, ins), zoom: fit * s.zoom, az, el }, c.dur ?? 2);
       } else if (c.kind === 'cinema') {
-        go({ target: home, zoom: fitZoom(api, state.size.width, state.size.height, true) * 1.05, el: 0.5 }, 2.4);
+        go({ target: mid, zoom: fitZoom(api, state.size.width, state.size.height, true) * 1.05, el: 0.5 }, 2.4);
       }
     }
     const f = fly.current;
@@ -239,6 +293,7 @@ function DayNight() {
     if (!sun.current || !hemi.current) return;
     const { meta } = api.getState();
     const hour = meta.hour ?? (meta.night ? 23 : (runtime.sim.minutes(runtime.state) % 1440) / 60);
+    const tune = meta.light;
     const day = daylight(hour);
     const d = (hour - 6) / 13;
     const up = d > 0 && d < 1;
@@ -246,8 +301,9 @@ function DayNight() {
     const dusk = up ? day * (1 - Math.min(1, Math.max(0, (el - 0.1) / 0.35))) : 0;
     if (up) sun.current.position.set(Math.cos(Math.PI * d) * 120, 30 + el * 120, 70);
     else sun.current.position.set(-60, 120, 80);
-    sun.current.intensity = up ? 0.5 + 2.1 * day : 0.7;
+    sun.current.intensity = (up ? 0.5 + 2.1 * day : 0.7) * (tune?.sunBoost ?? 1);
     sun.current.color.copy(up ? SUN.day : SUN.moon).lerp(SUN.dusk, dusk);
+    if (tune?.sun) sun.current.color.lerp(tmp.set(tune.sun), 0.6);
     hemi.current.intensity = 1.0 + 0.6 * day;
     hemi.current.color.copy(HEMI.skyNight).lerp(HEMI.sky, day);
     hemi.current.groundColor.copy(HEMI.groundNight).lerp(HEMI.ground, day);
@@ -255,6 +311,7 @@ function DayNight() {
     GLOW.lamp.emissiveIntensity = (1 - day) * 2.4;
     GLOW.pool.opacity = (1 - day) * 0.5;
     bg.copy(SKY.night).lerp(SKY.day, day).lerp(SKY.dusk, dusk * 0.8);
+    if (tune?.sky) bg.lerp(tmp.set(tune.sky), 0.75 * day);
     const sky = `#${bg.getHexString()}`;
     if (sky !== last.current) {
       last.current = sky;
@@ -290,57 +347,93 @@ function DayNight() {
 
 /**
  * Positions the HTML labels over their districts every frame, as name pills (number + name).
- * A name only opens where it clears every other label, so pills never overlap at any zoom;
- * the hovered or selected district always shows its name.
+ * Pills that would collide are nudged up, down or sideways to a free spot, so names stay readable
+ * at the default camera; only when no spot is free does a pill fold to its number. The hovered or
+ * selected district's pill is placed first and takes the city accent.
  */
+const PILL_H = 26;
 function LabelProjector({ anchors }: { anchors: Record<string, [number, number, number]> }) {
   const api = useCityApi();
   const v = useMemo(() => new THREE.Vector3(), []);
-  const scratch = useRef({ pts: new Map<string, { x: number; y: number; w: number; vis: boolean }>(), open: [] as [number, number, number, number][] });
+  const scratch = useRef({ pts: new Map<string, { x: number; y: number; w: number; vis: boolean }>(), placed: [] as [number, number, number, number][] });
   useFrame(({ camera, size }) => {
     const { runtime, hovered, selected, layout } = api.getState();
-    const { pts, open } = scratch.current;
+    const { pts, placed } = scratch.current;
     pts.clear();
-    open.length = 0;
+    placed.length = 0;
     for (const [id, el] of runtime.labels) {
       const a = anchors[id] ?? [layout.districts[id]?.x ?? 0, 8, layout.districts[id]?.z ?? 0];
       v.set(a[0], a[1], a[2]).project(camera);
       const x = (v.x * 0.5 + 0.5) * size.width;
       const y = (-v.y * 0.5 + 0.5) * size.height;
       const vis = !(x < -40 || x > size.width + 40 || y < -20 || y > size.height + 20);
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
       el.style.visibility = vis ? 'visible' : 'hidden';
       pts.set(id, { x, y, w: Number(el.dataset.nw ?? 120), vis });
     }
-    const BUBBLE = 13;
-    const H = 24;
-    const hits = (b: [number, number, number, number], id: string) => {
-      for (const o of open) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return true;
-      for (const [oid, p] of pts) {
-        if (oid === id || !p.vis) continue;
-        if (b[0] < p.x + BUBBLE && b[2] > p.x - BUBBLE && b[1] < p.y && b[3] > p.y - H) return true;
-      }
-      return false;
+    const free = (b: [number, number, number, number]) => {
+      for (const o of placed) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return false;
+      return true;
     };
-    const order = [...runtime.labels.keys()].sort((m, n) => Number(n === selected || n === hovered) - Number(m === selected || m === hovered));
+    const active = (id: string) => id === selected || id === hovered;
+    const order = [...runtime.labels.keys()].sort((m, n) => Number(active(n)) - Number(active(m)) || pts.get(n)!.y - pts.get(m)!.y);
     for (const id of order) {
       const el = runtime.labels.get(id)!;
       const p = pts.get(id)!;
-      const forced = id === hovered || id === selected;
-      const box: [number, number, number, number] = [p.x - p.w / 2 - 2, p.y - H, p.x + p.w / 2 + 2, p.y];
-      const show = p.vis && (forced || !hits(box, id));
-      if (show) open.push(box);
-      el.dataset.open = String(show);
+      let ox = 0, oy = 0, open = true;
+      if (p.vis) {
+        const hw = p.w / 2 + 3;
+        const tries: [number, number][] = [[0, 0], [0, -PILL_H], [hw + 4, -PILL_H / 2], [-hw - 4, -PILL_H / 2], [0, -PILL_H * 2], [hw + 4, PILL_H / 2], [-hw - 4, PILL_H / 2], [0, PILL_H]];
+        let hit: [number, number, number, number] | null = null;
+        for (const [tx, ty] of tries) {
+          const box: [number, number, number, number] = [p.x + tx - hw, p.y + ty - PILL_H, p.x + tx + hw, p.y + ty];
+          if (active(id) || free(box)) {
+            ox = tx;
+            oy = ty;
+            hit = box;
+            break;
+          }
+        }
+        if (hit) placed.push(hit);
+        else {
+          open = false;
+          placed.push([p.x - 13, p.y - PILL_H, p.x + 13, p.y]);
+        }
+      }
+      el.style.transform = `translate3d(${(p.x + ox).toFixed(1)}px, ${(p.y + oy).toFixed(1)}px, 0) translate(-50%, -100%)`;
+      el.dataset.open = String(open);
+      el.dataset.active = String(active(id));
     }
   });
   return null;
 }
 
-/** Accent ring under the hovered or selected district. */
-function HoverRing({ color }: { color: string }) {
+/** Soft radial glow texture, shared by the hover and read glows. */
+let glowTex: THREE.Texture | null = null;
+function glowTexture() {
+  if (glowTex) return glowTex;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 64;
+  const g = cv.getContext('2d')!;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+  grad.addColorStop(0.55, 'rgba(255,255,255,0.35)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  glowTex = new THREE.CanvasTexture(cv);
+  return glowTex;
+}
+const glowPlane = (() => {
+  const g = new THREE.PlaneGeometry(1, 1);
+  g.rotateX(-Math.PI / 2);
+  return g;
+})();
+
+/** A soft accent glow under the hovered or selected district (no hard rings). */
+function HoverGlow({ color }: { color: string }) {
   const api = useCityApi();
   const ref = useRef<THREE.Mesh>(null);
-  const material = useMemo(() => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }), [color]);
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ color, map: glowTexture(), transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }), [color]);
   useFrame(({ clock }) => {
     const m = ref.current;
     if (!m) return;
@@ -349,41 +442,25 @@ function HoverRing({ color }: { color: string }) {
     const p = id ? layout.districts[id] : null;
     m.visible = !!p;
     if (!p) return;
-    const pulse = reducedMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 3) * 0.03;
-    m.position.set(p.x, 0.12, p.z);
-    m.scale.setScalar((p.r + 1.2) * pulse);
+    const pulse = reducedMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 2.4) * 0.04;
+    m.position.set(p.x, 0.3, p.z);
+    m.scale.setScalar((p.r + 3) * 2 * pulse);
   });
-  return <mesh ref={ref} geometry={GEO.ring} material={material} rotation={[-Math.PI / 2, 0, 0]} raycast={noRaycast} renderOrder={2} />;
+  return <mesh ref={ref} geometry={glowPlane} material={material} raycast={noRaycast} renderOrder={2} />;
 }
 
-/** Districts light up as you read them: a glowing ground ring and a lantern above each read district. */
+/** Districts glow faintly once read; the pill carries a gold check (see Labels). */
 function ReadGlows({ color }: { color: string }) {
   const api = useCityApi();
   const read = useStore(api, (s) => s.progress.read);
   const layout = useStore(api, (s) => s.layout);
-  const total = useStore(api, (s) => s.meta.districts.length);
-  const complete = read.length === total;
-  const lantern = useMemo(() => mat(color, { emissive: color, ei: 1.2, rough: 0.4 }), [color]);
-  const ringMat = useMemo(() => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthWrite: false }), [color]);
-  const group = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (!group.current || api.getState().reducedMotion) return;
-    group.current.children.forEach((c, i) => {
-      if (c.userData.bob) c.position.y = c.userData.bob + Math.sin(clock.elapsedTime * 1.6 + i) * 0.35;
-    });
-  });
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ color, map: glowTexture(), transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }), [color]);
   return (
-    <group ref={group}>
+    <group>
       {read.map((id) => {
         const p = layout.districts[id];
         if (!p) return null;
-        const y = 15 + (complete ? 2 : 0);
-        return (
-          <group key={id}>
-            <mesh geometry={GEO.ring} material={ringMat} position={[p.x, 0.1, p.z]} rotation={[-Math.PI / 2, 0, 0]} scale={p.r + 0.6} raycast={noRaycast} />
-            <mesh geometry={GEO.sphere} material={lantern} position={[p.x, y, p.z]} scale={0.6} userData={{ bob: y }} raycast={noRaycast} />
-          </group>
-        );
+        return <mesh key={id} geometry={glowPlane} material={material} position={[p.x, 0.28, p.z]} scale={(p.r + 2) * 2} raycast={noRaycast} />;
       })}
     </group>
   );
@@ -420,6 +497,7 @@ export function CityCanvas({ children, anchors, label }: { children: ReactNode; 
   const frameloop = useFrameloop(api);
   const accent = api.getState().meta.accent.hex;
   const centre = api.getState().layout.centre;
+  const fog = api.getState().meta.light?.fog;
   const lite = useStore(api, (s) => s.lite);
   const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? 1.5 : 2, window.devicePixelRatio || 1)));
   return (
@@ -434,8 +512,9 @@ export function CityCanvas({ children, anchors, label }: { children: ReactNode; 
       aria-label={label}
     >
       <DayNight />
+      {fog ? <fog attach="fog" args={fog} /> : null}
       {children}
-      <HoverRing color={accent} />
+      <HoverGlow color={accent} />
       <ReadGlows color={accent} />
       <LabelProjector anchors={anchors} />
       <OrbitControls

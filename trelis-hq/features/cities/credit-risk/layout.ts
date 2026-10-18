@@ -21,10 +21,10 @@ export const DISTRICT_POS: Record<DistrictId, { x: number; z: number; r: number 
   modellab: { x: 30, z: -21, r: 5 },
   trading: { x: 42, z: -9, r: 5.5 },
   vault: { x: 42, z: 6, r: 5.5 },
-  fortress: { x: 38, z: 22, r: 7.5 },
-  storm: { x: 30, z: 38, r: 5 },
+  fortress: { x: 39, z: 22, r: 7.5 },
+  storm: { x: 25, z: 41, r: 5 },
   port: { x: 50, z: 40, r: 6 },
-  reporting: { x: 14, z: 40, r: 5 },
+  reporting: { x: 11.5, z: 42, r: 5 },
   engineroom: { x: -2, z: 39, r: 6 },
   townhall: { x: -17, z: 38, r: 5.5 },
   embassy: { x: -32, z: 40, r: 7 },
@@ -57,6 +57,12 @@ export const SPOKES: [P2, P2][] = (['market', 'recovery', 'vault', 'engineroom']
   return [[PLAZA[0] + (dx / L) * PLAZA_R, PLAZA[1] + (dz / L) * PLAZA_R], f];
 });
 
+/** Footpaths radiating from BA Studio between the four streets, out to the Loop. */
+export const PATHS: [P2, P2][] = [0.3, 1.9, 3.5, 5.1].map((a) => [
+  [PLAZA[0] + Math.cos(a) * PLAZA_R, PLAZA[1] + Math.sin(a) * PLAZA_R],
+  [PLAZA[0] + Math.cos(a) * 24, PLAZA[1] + Math.sin(a) * 24],
+]);
+
 export const RIVER_CENTRE: P2[] = catmullRom(
   [[-64, -42], [-50, -41], [-20, -42], [10, -41], [35, -38], [52, -30], [60, -14], [61, 6], [61, 26], [62, 46], [62.5, 54]],
   8,
@@ -66,7 +72,9 @@ export const RIVER: P2[] = ribbon(RIVER_CENTRE, RIVER_HALF);
 
 export const BOUNDS = { minX: -64, maxX: 70, minZ: -52, maxZ: 54 };
 
-export interface House { x: number; z: number; w: number; d: number; h: number; rot: number; tone: number; roof: boolean }
+/** Roof: 0 gable, 1 flat with a parapet, 2 hipped (four-sided). */
+export interface House { x: number; z: number; w: number; d: number; h: number; rot: number; tone: number; roof: 0 | 1 | 2 }
+export interface Plaza { x: number; z: number; r: number }
 export interface Tree { x: number; z: number; s: number; tone: number }
 export interface Lamp { x: number; z: number }
 
@@ -74,13 +82,17 @@ function clear(p: P2, margin: number): boolean {
   for (const d of Object.values(DISTRICT_POS)) if (Math.hypot(p[0] - d.x, p[1] - d.z) < d.r + margin) return false;
   if (distToPolyline(p, ROAD, true) < ROAD_HALF + margin) return false;
   for (const [a, b] of SPOKES) if (distToPolyline(p, [a, b]) < 1.8 + margin) return false;
+  for (const [a, b] of PATHS) if (distToPolyline(p, [a, b]) < 0.9 + margin * 0.6) return false;
   if (distToPolyline(p, RIVER_CENTRE) < RIVER_HALF + margin) return false;
   return true;
 }
 
 const inBounds = (p: P2, m: number) => p[0] > BOUNDS.minX + m && p[0] < BOUNDS.maxX - m && p[1] > BOUNDS.minZ + m && p[1] < BOUNDS.maxZ - m;
 
-/** Seeded filler: houses inside the loop and along the edges, trees everywhere else, lamps along the road. */
+/**
+ * Seeded filler: a looser town inside the loop (about a third fewer houses than before, of mixed
+ * heights and roofs), small pocket plazas with a tree, trees everywhere else, lamps along the road.
+ */
 export function buildFiller(seed = 7) {
   let s = seedState(seed);
   const r = () => {
@@ -90,6 +102,7 @@ export function buildFiller(seed = 7) {
   };
   const houses: House[] = [];
   const trees: Tree[] = [];
+  const plazas: Plaza[] = [];
   const taken: P2[] = [];
   for (let x = BOUNDS.minX + 3; x < BOUNDS.maxX - 3; x += 5.2) {
     for (let z = BOUNDS.minZ + 3; z < BOUNDS.maxZ - 3; z += 5.2) {
@@ -98,10 +111,16 @@ export function buildFiller(seed = 7) {
       const fromPlaza = Math.hypot(p[0] - PLAZA[0], p[1] - PLAZA[1]);
       const inner = fromPlaza < 30;
       const roll = r();
-      if (inner && fromPlaza > PLAZA_R + 3 && roll < 0.62) {
-        const w = 2.6 + r() * 1.6, d = 2.4 + r() * 1.4;
-        houses.push({ x: p[0], z: p[1], w, d, h: 1.8 + r() * (inner ? 3.2 : 1.6), rot: Math.round(r() * 3) * (Math.PI / 2) + (r() - 0.5) * 0.12, tone: Math.floor(r() * 6), roof: r() < 0.55 });
+      if (inner && fromPlaza > PLAZA_R + 3 && roll < 0.68) {
+        const w = 2.6 + r() * 1.8, d = 2.4 + r() * 1.5;
+        const tall = r() < 0.15;
+        const h = tall ? 4.6 + r() * 2.2 : 1.6 + r() * 2.4;
+        const rr = r();
+        houses.push({ x: p[0], z: p[1], w, d, h, rot: Math.round(r() * 3) * (Math.PI / 2) + (r() - 0.5) * 0.12, tone: Math.floor(r() * 6), roof: tall || rr < 0.3 ? 1 : rr < 0.7 ? 0 : 2 });
         taken.push(p);
+      } else if (inner && fromPlaza > PLAZA_R + 5 && roll < 0.82 && plazas.every((q) => Math.hypot(q.x - p[0], q.z - p[1]) > 14)) {
+        plazas.push({ x: p[0], z: p[1], r: 2.2 });
+        trees.push({ x: p[0], z: p[1], s: 1.25, tone: 1 });
       } else if (roll < (inner ? 0.9 : 0.55)) {
         trees.push({ x: p[0], z: p[1], s: 0.8 + r() * 0.7, tone: Math.floor(r() * 3) });
       }
@@ -117,7 +136,7 @@ export function buildFiller(seed = 7) {
     const side = (PLAZA[0] - a[0]) * nx + (PLAZA[1] - a[1]) * nz > 0 ? 1 : -1;
     lamps.push({ x: a[0] + nx * (ROAD_HALF + 1.2) * side, z: a[1] + nz * (ROAD_HALF + 1.2) * side });
   }
-  return { houses, trees, lamps, taken };
+  return { houses, trees, plazas, lamps, taken };
 }
 
 export const CREDIT_RISK_LAYOUT: CityLayout = {

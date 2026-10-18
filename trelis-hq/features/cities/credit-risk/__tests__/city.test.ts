@@ -95,7 +95,7 @@ describe('Credit Risk City layout', () => {
   it('builds the same filler every time', () => {
     const a = buildFiller(7), b = buildFiller(7);
     expect(a.houses).toEqual(b.houses);
-    expect(a.houses.length).toBeGreaterThan(20);
+    expect(a.houses.length).toBeGreaterThan(14); // thinned by about a third in Session 8
     expect(a.trees.length).toBeGreaterThan(40);
   });
 });

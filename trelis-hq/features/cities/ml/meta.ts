@@ -163,6 +163,8 @@ export const ML_META: CityMeta = {
   districts: ML_DISTRICTS,
   tour: ML_TOUR,
   hour: 17.5,
+  order: 'in the order the data flows',
+  light: { sun: '#FFB35C', sunBoost: 1.15, fog: ['#F2C98E', 300, 560] },
   kpis: [
     { key: 'rows', label: 'Rows', format: rows, upIsGood: true },
     { key: 'features', label: 'Features', format: (v) => String(Math.round(v)), upIsGood: true },

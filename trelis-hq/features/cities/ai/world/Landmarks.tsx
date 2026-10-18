@@ -4,11 +4,12 @@ import type { ReactNode } from 'react';
 import * as THREE from 'three';
 import { Block, Box, Cyl, Dome, Gable, GEO, GLOW, mat, noRaycast, type Vec } from '../../engine/three/prims';
 import type { DistrictId } from '../content/types';
-import { N, glass, neon } from './palette';
+import { N, glass, glow, neon } from './palette';
 import { PowerCore, QcLamps, Radar } from './Living';
 
 // One procedural landmark per district, built in local coordinates around (0, 0); fronts face +z
-// and +x (towards the default camera). Each has its own silhouette at a scale that reads from the
+// and +x (towards the default camera). Daylight: white and warm-grey buildings, indigo roofs and
+// signage, real glow kept for the Power core and the QC scan. Each has its own silhouette at a scale that reads from the
 // default view: cooling tower, colonnade, glass studio, factory hall, cranes, banners, drawer stack,
 // dome and scanner arch, gate and booth, gantry and ship, beacon tower, the warm studio.
 
@@ -22,8 +23,8 @@ function Neon({ p, s, c, ei, r }: { p: Vec; s: Vec; c: string; ei?: number; r?: 
   return <Box p={p} s={s} m={neon(c, ei)} r={r} shadow={false} />;
 }
 
-function Ring({ y, rad, c, ei }: { y: number; rad: number; c: string; ei?: number }) {
-  return <mesh geometry={GEO.torus} material={neon(c, ei)} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[rad, rad, 5]} raycast={noRaycast} />;
+function Ring({ y, rad, c, ei, lit }: { y: number; rad: number; c: string; ei?: number; lit?: boolean }) {
+  return <mesh geometry={GEO.torus} material={lit ? glow(c, ei) : neon(c, ei)} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[rad, rad, 5]} raycast={noRaycast} />;
 }
 
 /** Hyperboloid cooling tower shell (open at the top). */
@@ -38,7 +39,7 @@ const towerShell = (() => {
   const g = new THREE.LatheGeometry(pts, 24);
   return g;
 })();
-const shellMat = new THREE.MeshLambertMaterial({ color: N.wallLite, flatShading: true, side: THREE.DoubleSide });
+const shellMat = new THREE.MeshLambertMaterial({ color: '#EDEAE4', flatShading: true, side: THREE.DoubleSide });
 
 /** Half a torus standing upright: an arch spanning x, open to the ground. */
 const archGeo = new THREE.TorusGeometry(1, 0.12, 8, 24, Math.PI);
@@ -51,7 +52,7 @@ function Power() {
       {/* The core burns inside the throat; its glow spills over the rim */}
       <PowerCore p={[-1, 8.2, -1]} rad={2.05} h={1.5} />
       <group position={[-1, 0, -1]}>
-        <Ring y={10.05} rad={2.62} c={N.violet} ei={2.2} />
+        <Ring y={10.05} rad={2.62} c={N.violet} ei={2.2} lit />
         <Ring y={1.3} rad={3.45} c={N.cyan} ei={1.4} />
       </group>
       {/* Turbine hall and pylons */}
@@ -77,7 +78,7 @@ function Library() {
       <Block p={[0, 0]} s={[11, 0.5, 8]} c={N.concrete} bevel={0.06} />
       <Block p={[0, 3.6]} s={[9, 0.4, 1]} base={0.5} c={N.concrete} bevel={0.04} />
       {/* Hall behind the colonnade; its stacks glow through */}
-      <Block p={[0, -1]} s={[9.6, 5, 5]} base={0.5} c={N.wall} />
+      <Block p={[0, -1]} s={[9.6, 5, 5]} base={0.5} c={N.base} />
       {[0, 1, 2].map((r) => (
         <Band key={r} p={[0, 1.4 + r * 1.3, 1.52]} s={[8.2, 0.7, 0.06]} />
       ))}
@@ -246,7 +247,7 @@ function QcLab() {
       <Block p={[0, -1.5]} s={[11, 0.4, 9]} c={N.concrete} bevel={0.05} />
       {/* Glass dome on a lit drum */}
       <Cyl p={[0, -2.2]} rad={4} h={1.4} base={0.4} c={N.wall} />
-      <Ring y={1.85} rad={4.02} c={N.mint} ei={1.6} />
+      <Ring y={1.85} rad={4.02} c={N.mint} ei={1.6} lit />
       <mesh geometry={GEO.dome} material={glass('#9BFFD8', 0.32)} position={[0, 1.8, -2.2]} scale={[3.85, 3.6, 3.85]} />
       <mesh geometry={GEO.dome} position={[0, 1.8, -2.2]} scale={[3.95, 3.7, 3.95]} raycast={noRaycast}>
         <meshLambertMaterial color={N.metal} wireframe />
@@ -255,7 +256,7 @@ function QcLab() {
       {/* The scanner arch straddles the Build Line */}
       <group position={[0, 0, 6.5]} rotation={[0, Math.PI / 2, 0]}>
         <mesh geometry={archGeo} material={mat(N.metal)} scale={[3.2, 3.6, 3]} castShadow />
-        <mesh geometry={archGeo} material={neon(N.mint, 1.8)} scale={[3.2, 3.6, 1.2]} position={[0, 0, 0.32]} raycast={noRaycast} />
+        <mesh geometry={archGeo} material={glow(N.mint, 1.4)} scale={[3.2, 3.6, 1.2]} position={[0, 0, 0.32]} raycast={noRaycast} />
       </group>
       <QcLamps p={[0, 4.3, 6.5]} />
       {/* The two check benches */}

@@ -45,6 +45,8 @@ function inspect(s: BankState, id: string): Inspection | null {
 
 export const creditRiskSim: CitySim<BankState> = {
   init: createBank,
+  // Thirteen bank months: the first defaults have landed, so the city never opens at Gross NPA 0.00%.
+  warmup: 13 * 120,
   step: stepBank,
   minutes: (s) => s.minutes,
   kpis: bankKpis,

@@ -82,6 +82,10 @@ export interface CityMeta {
   night?: boolean;
   /** A city that stays at one fixed hour of the day (for example 17.5 for golden hour), whatever the sim clock says. */
   hour?: number;
+  /** How the districts are ordered, for the district list and the map ("in the order a loan lives"). */
+  order: string;
+  /** Optional light tuning: a sun colour to lean towards, a sun strength multiplier, and haze [colour, near, far]. */
+  light?: { sun?: string; sunBoost?: number; sky?: string; fog?: [string, number, number] };
 }
 
 /** Ground-plane layout shared by the 3D world and the 2D map, in world units (x right, z towards the viewer). */

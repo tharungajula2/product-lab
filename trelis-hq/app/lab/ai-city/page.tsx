@@ -6,7 +6,7 @@ import { AI_META } from '@/features/cities/ai/meta';
 
 export const metadata: Metadata = {
   title: AI_META.name,
-  description: 'Watch an idea become a shipped product in a living harbour-foundry at night: twelve districts, twelve short lessons on building AI-native, from the model to the six-step loop.',
+  description: 'Watch an idea become a shipped product in a living harbour-foundry by the sea: twelve districts, twelve short lessons on building AI-native, from the model to the six-step loop.',
   alternates: { canonical: '/lab/ai-city' },
   openGraph: {
     title: `${AI_META.name} · Tharun Gajula`,

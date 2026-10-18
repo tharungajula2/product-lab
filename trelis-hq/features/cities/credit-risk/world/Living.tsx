@@ -4,8 +4,8 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useCityApi } from '../../engine/store';
-import { moverGeometry } from '../../engine/three/Movers';
-import { Box, GEO, noRaycast } from '../../engine/three/prims';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Box, GEO, noRaycast, rbox } from '../../engine/three/prims';
 import { pathTable, sampleAt } from '../../engine/kit/path';
 import { DISTRICT_POS, PLAZA, ROAD, frontage } from '../layout';
 import { bandOf, type BankState } from '../sim/bank';
@@ -18,8 +18,49 @@ import { P } from './palette';
 
 const BAND_COLOUR = { green: new THREE.Color('#5E9E5A'), amber: new THREE.Color('#E0A43A'), red: new THREE.Color('#C4553F') };
 const MAX_CARS = 360;
-const CAR_SCALE = 0.55;
+const CAR_SCALE = 0.62;
 const LOOP_SPEED = 4.2;
+/** Share of healthy (green) loans drawn on the Loop, so cars read as cars with room between them. Every slipping loan is drawn. */
+const GREEN_SHOWN = 0.45;
+
+/** The painted part of a loan car (body and roof), coloured by days past due. */
+function carBody() {
+  const body = rbox(2.5, 0.7, 1.3, 0.22).clone();
+  body.translate(0, 0.62, 0);
+  const roof = rbox(1.25, 0.16, 1.08, 0.06).clone();
+  roof.translate(-0.15, 1.42, 0);
+  return mergeGeometries([body.toNonIndexed(), roof.toNonIndexed()])!;
+}
+
+/** The unpainted parts: glass cabin, four wheels and headlights, in their own colours (vertex colours). */
+function carDetail() {
+  const paint = (g: THREE.BufferGeometry, hex: string) => {
+    const n = g.getAttribute('position').count;
+    const c = new THREE.Color(hex);
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(Array.from({ length: n * 3 }, (_, i) => [c.r, c.g, c.b][i % 3])), 3));
+    return g;
+  };
+  const parts: THREE.BufferGeometry[] = [];
+  const glass = new THREE.BoxGeometry(1.32, 0.42, 1.12).toNonIndexed();
+  glass.translate(-0.15, 1.13, 0);
+  parts.push(paint(glass, '#DDEBF0'));
+  for (const x of [-0.78, 0.78])
+    for (const z of [-0.62, 0.62]) {
+      const w = new THREE.CylinderGeometry(0.3, 0.3, 0.22, 10).toNonIndexed();
+      w.rotateX(Math.PI / 2);
+      w.translate(x, 0.3, z);
+      parts.push(paint(w, '#2E2B28'));
+    }
+  for (const z of [-0.42, 0.42]) {
+    const l = new THREE.BoxGeometry(0.06, 0.16, 0.26).toNonIndexed();
+    l.translate(1.26, 0.72, z);
+    parts.push(paint(l, '#FFF4D6'));
+  }
+  return mergeGeometries(parts)!;
+}
+const CAR_BODY = carBody();
+const CAR_DETAIL = carDetail();
+const DETAIL_MAT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 
 /** Shared clock for the living layer: advances with real time, gently faster at higher sim speeds, frozen when paused. */
 function useLivingTime() {
@@ -110,6 +151,7 @@ export function LoanTraffic() {
   const api = useCityApi();
   const time = useLivingTime();
   const ref = useRef<THREE.InstancedMesh>(null);
+  const detail = useRef<THREE.InstancedMesh>(null);
   const marker = useRef<THREE.Mesh>(null);
   const markerMat = useMemo(() => new THREE.MeshBasicMaterial({ color: api.getState().meta.accent.hex, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }), [api]);
   // Per-slot state in flat arrays (created on the first frame): loan id, loop arc, mode, position, heading, band.
@@ -123,9 +165,11 @@ export function LoanTraffic() {
     for (let i = 0; i < MAX_CARS; i++) {
       mesh.setMatrixAt(i, tmp.m);
       mesh.setColorAt(i, BAND_COLOUR.green);
+      detail.current?.setMatrixAt(i, tmp.m);
     }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (detail.current) detail.current.instanceMatrix.needsUpdate = true;
   }, [tmp]);
 
   useFrame((_, dt) => {
@@ -187,7 +231,7 @@ export function LoanTraffic() {
         }
         st.s[i] += adv;
         sampleAt(ROAD_PATH, st.s[i], tmp.smp);
-        const lane = loan.id % 2 ? 1.15 : -1.15;
+        const lane = loan.id % 2 ? 1.2 : -1.2;
         tx = tmp.smp.x + Math.sin(tmp.smp.heading) * lane;
         tz = tmp.smp.z + Math.cos(tmp.smp.heading) * lane;
         rate = 8;
@@ -217,9 +261,12 @@ export function LoanTraffic() {
         st.h[i] += Math.atan2(Math.sin(want - st.h[i]), Math.cos(want - st.h[i])) * (reduced ? 1 : 0.1);
       }
       const selected = selectedId === loan.id;
+      // Only a share of the healthy loans is drawn on the Loop; every slipping loan (and the selected one) is.
+      const shown = selected || b > 0 || st.mode[i] !== MODE.loop || hash(loan.id + 3) < GREEN_SHOWN;
       tmp.q.setFromAxisAngle(tmp.up, st.h[i]);
-      tmp.m.compose(tmp.p.set(st.x[i], st.y[i], st.z[i]), tmp.q, tmp.sc.setScalar(selected ? CAR_SCALE * 1.5 : CAR_SCALE));
+      tmp.m.compose(tmp.p.set(st.x[i], shown ? st.y[i] : -60, st.z[i]), tmp.q, tmp.sc.setScalar(!shown ? 0.0001 : selected ? CAR_SCALE * 1.5 : CAR_SCALE));
       mesh.setMatrixAt(i, tmp.m);
+      detail.current?.setMatrixAt(i, tmp.m);
     }
     // Loans that left the book (repaid, or recovered and written off) disappear.
     for (let i = 0; i < MAX_CARS; i++) {
@@ -230,8 +277,10 @@ export function LoanTraffic() {
       st.free.push(i);
       tmp.m.compose(tmp.p.set(0, -60, 0), tmp.q.identity(), tmp.sc.setScalar(0.0001));
       mesh.setMatrixAt(i, tmp.m);
+      detail.current?.setMatrixAt(i, tmp.m);
     }
     mesh.instanceMatrix.needsUpdate = true;
+    if (detail.current) detail.current.instanceMatrix.needsUpdate = true;
     if (colours && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     // Accent ring over the selected vehicle.
     const mk = marker.current;
@@ -247,7 +296,7 @@ export function LoanTraffic() {
     <>
       <instancedMesh
         ref={ref}
-        args={[moverGeometry('car'), LOAN_MAT, MAX_CARS]}
+        args={[CAR_BODY, LOAN_MAT, MAX_CARS]}
         castShadow
         frustumCulled={false}
         onClick={(e) => {
@@ -266,6 +315,7 @@ export function LoanTraffic() {
           document.body.style.cursor = '';
         }}
       />
+      <instancedMesh ref={detail} args={[CAR_DETAIL, DETAIL_MAT, MAX_CARS]} frustumCulled={false} raycast={noRaycast} />
       <mesh ref={marker} geometry={GEO.torus} material={markerMat} rotation={[Math.PI / 2, 0, 0]} scale={[0.9, 0.9, 3]} visible={false} raycast={noRaycast} />
     </>
   );

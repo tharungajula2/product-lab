@@ -140,12 +140,14 @@ export const AI_TOUR: TourStop[] = [
 export const AI_META: CityMeta = {
   id: 'ai',
   name: 'AI City',
-  tagline: 'Watch an idea become a shipped product, built AI-native, in a harbour-foundry at night.',
+  tagline: 'Watch an idea become a shipped product, built AI-native, in a harbour-foundry by the sea.',
   story: 'Follow one task from a spec to a boat leaving the Dock. Each district holds one idea of building with AI: the model, context, planning, the agent loop, tools, skills, memory, checks, safety, shipping and operation. It ends in the six-step loop that works on any tool.',
   accent: { css: 'var(--city-ai)', hex: '#8B7CFF' },
   districts: AI_DISTRICTS,
   tour: AI_TOUR,
-  night: true,
+  hour: 10.5,
+  order: 'in the order an idea gets built',
+  light: { sunBoost: 1.05, sky: '#DCEAF4' },
   kpis: [
     { key: 'shipped', label: 'Tasks shipped', format: (v) => String(Math.round(v)), upIsGood: true },
     { key: 'passRate', label: 'Pass rate', format: (v) => percent(v), upIsGood: true },
