@@ -78,6 +78,8 @@ export interface CityMeta {
   live?: (districtId: string, kpis: Kpis) => string;
   /** Optional camera shots the cinematic mode drifts between (it orbits the whole city without them). */
   cinema?: Shot[];
+  /** A city that lives at night: the sky stays dark and the windows stay lit whatever the sim clock says. */
+  night?: boolean;
 }
 
 /** Ground-plane layout shared by the 3D world and the 2D map, in world units (x right, z towards the viewer). */

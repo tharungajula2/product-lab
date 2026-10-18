@@ -8,6 +8,8 @@ export interface SimEventDef {
   description: string;
   /** Optional KPI key holding the months this event has left (shown on its button while active). */
   activeKey?: string;
+  /** Unit shown beside that number on the button (default "mo"). */
+  unit?: string;
 }
 
 /** What the detail panel shows for a selected thing that is not a district (a vehicle, a person, a model…). */
