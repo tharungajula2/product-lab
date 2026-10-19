@@ -16,6 +16,7 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-3 text-sm sm:items-end">
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            <li><Link className={linkClass} href="/builds">Builds</Link></li>
             <li><a className={linkClass} href={`mailto:${LINKS.email}`}>Email</a></li>
             <li><a className={linkClass} href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
             <li><a className={linkClass} href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
