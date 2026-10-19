@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft, BookOpen, Box, Check, Clapperboard, Ellipsis, Home, Keyboard, List, Maximize, Minus, Network, Plus,
+  ArrowLeft, BookOpen, Box, Check, Ellipsis, Home, Keyboard, List, Maximize, Minus, Plus,
   RotateCcw, RotateCw, Route, Search, X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,7 @@ import { useCity, useCityApi, type View } from '../store';
 import { GlassButton, Kbd, inkOn } from './bits';
 import { usePhone } from './NotePanel';
 
-// The glass HUD over the city (and the Brain view). Nothing here touches three.js.
+// The glass HUD over the city. Nothing here touches three.js.
 
 export function toggleFullscreen() {
   const stage = document.querySelector<HTMLElement>('.city-stage:not([hidden])');
@@ -26,13 +26,13 @@ export function toggleFullscreen() {
   }
 }
 
-type Way = 'city' | 'tour' | 'brain' | 'read';
+type Way = 'city' | 'tour' | 'read';
 
 function useWay(): Way {
   const view = useCity((s) => s.view);
   const mode = useCity((s) => s.mode);
   if (mode === 'tour') return 'tour';
-  return view === 'brain' ? 'brain' : view === 'read' ? 'read' : 'city';
+  return view === 'read' ? 'read' : 'city';
 }
 
 export function ViewSwitch({ compact }: { compact?: boolean }) {
@@ -42,7 +42,6 @@ export function ViewSwitch({ compact }: { compact?: boolean }) {
   const items: { id: Way; label: string; icon: typeof Box; key: string }[] = [
     ...(can3d ? [{ id: 'city' as Way, label: 'City', icon: Box, key: 'G' }] : []),
     { id: 'tour', label: 'Tour', icon: Route, key: 'T' },
-    { id: 'brain', label: 'Brain', icon: Network, key: 'B' },
     { id: 'read', label: 'Read', icon: BookOpen, key: 'R' },
   ];
   const go = (id: Way) => {
@@ -163,10 +162,8 @@ export function TopBar() {
 }
 
 export function CameraRail() {
-  const api = useCityApi();
   const cam = useCity((s) => s.cam);
   const phone = usePhone();
-  const focus = useCity((s) => s.focus);
   // Phones: the rail sits up the right edge, clear of the bottom sheet.
   return (
     <div data-hud={phone ? undefined : 'bottom'} className={cn('city-glass pointer-events-auto flex gap-0.5 rounded-2xl p-1', phone ? 'flex-col' : 'items-center')}>
@@ -175,9 +172,6 @@ export function CameraRail() {
       <GlassButton label="Turn left (Q)" onClick={() => cam({ kind: 'rotateLeft' })}><RotateCcw className="size-4" /></GlassButton>
       <GlassButton label="Turn right (E)" onClick={() => cam({ kind: 'rotateRight' })}><RotateCw className="size-4" /></GlassButton>
       <GlassButton label="Whole city (H)" onClick={() => cam({ kind: 'home' })}><Home className="size-4" /></GlassButton>
-      {phone && focus ? null : (
-        <GlassButton label="Cinematic (C)" onClick={() => api.getState().setMode('cinema')}><Clapperboard className="size-4" /></GlassButton>
-      )}
     </div>
   );
 }
@@ -261,12 +255,11 @@ export function HelpDialog() {
     ['← →', 'Previous / next building'],
     ['Space', 'Play or pause the tour'],
     ['T', 'Grand Tour (resumes where you left off)'],
-    ['G · B · R', 'City · Brain view · Reading mode'],
+    ['G · R', 'City · Reading mode'],
     ['L', 'Directory of every building'],
     ['+ −', 'Zoom'],
     ['Q E', 'Turn the city'],
     ['H', 'Whole city'],
-    ['C', 'Cinematic mode'],
     ['F', 'Full screen'],
     ['Esc', 'Close the panel or leave a mode'],
   ];
@@ -317,32 +310,6 @@ export function Hint() {
     <p className="city-glass tg-fade-up pointer-events-none rounded-full px-4 py-2 text-[12.5px] text-ink-muted">
       {touch ? 'Drag to move · pinch to zoom · twist to turn · tap a building' : 'Drag to move · scroll to zoom · right-drag to turn · click a building'}
     </p>
-  );
-}
-
-export function CinemaOverlay() {
-  const api = useCityApi();
-  const mode = useCity((s) => s.mode);
-  const city = useCity((s) => s.city);
-  const id = useCity((s) => s.cinemaId);
-  const d = useCity((s) => (id ? s.byDistrict[id] : null));
-  const on = mode === 'cinema';
-  return (
-    <>
-      <div aria-hidden className="city-letterbox pointer-events-none absolute inset-0 z-20" data-on={on} />
-      {on ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-[10vh] z-30 flex items-end justify-between gap-4 px-6 sm:px-10">
-          <div key={d?.id} className="tg-fade-up max-w-lg">
-            <p className="font-mono text-[11px] tracking-[0.18em] text-white/75 uppercase">{city.name}{d ? ` · District ${d.order}` : ''}</p>
-            <p className="mt-1 font-display text-3xl font-medium text-white drop-shadow sm:text-4xl">{d?.name ?? city.name}</p>
-            <p className="mt-1 text-[14px] text-white/80">{d?.summary ?? city.tagline}</p>
-          </div>
-          <button type="button" onClick={() => api.getState().setMode('roam')} className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] text-white backdrop-blur hover:bg-white/25">
-            <X className="size-4" aria-hidden /> Leave (Esc)
-          </button>
-        </div>
-      ) : null}
-    </>
   );
 }
 

@@ -9,8 +9,9 @@ import { env } from './env';
 
 // Camera: an orthographic, isometric-leaning view over a city model. Orbit controls for free
 // roam (drag pans, right-drag or two-finger twist turns, wheel or pinch zooms) and a queue of
-// eased flights for everything else: the intro, building and district focus, the tour and the
-// cinematic shots. Framing measures the HUD panels so the subject sits in the free space.
+// short eased moves for everything else: building and district focus and the tour. The city
+// opens straight into its normal view. Framing measures the HUD panels so the subject sits in
+// the free space.
 
 export const ISO_EL = Math.atan(1 / Math.SQRT2);
 export const HOME_AZ = Math.PI / 4;
@@ -132,17 +133,16 @@ export function CameraRig() {
   const size = useThree((s) => s.size);
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera) as THREE.OrthographicCamera;
-  const queue = useRef<CameraCmd[]>([{ kind: 'intro' }]);
+  const queue = useRef<CameraCmd[]>([]);
+  const started = useRef(false);
   const insets = useRef<Insets | null>(null);
   const fly = useRef<{ from: Pose; to: Pose; t: number; dur: number } | null>(null);
-  const cinema = useRef({ next: 0, i: 0 });
   const radius = api.getState().layout.radius;
 
   useEffect(
     () =>
       api.subscribe((s, prev) => {
         if (s.camera && s.camera !== prev.camera) queue.current.push(s.camera.cmd);
-        if (s.mode !== prev.mode && s.mode === 'cinema') cinema.current.next = 0;
         if (s.focus !== prev.focus || s.mode !== prev.mode) insets.current = null;
         invalidate();
       }),
@@ -154,12 +154,10 @@ export function CameraRig() {
     if (!controls) return;
     const cancel = () => {
       fly.current = null;
-      const s = api.getState();
-      if (s.mode === 'cinema') s.setMode('roam');
     };
     controls.addEventListener('start', cancel);
     return () => controls.removeEventListener('start', cancel);
-  }, [controls, api]);
+  }, [controls]);
 
   // Two-finger twist turns the city.
   useEffect(() => {
@@ -226,8 +224,6 @@ export function CameraRig() {
     const homeTarget = framed(new THREE.Vector3(0, 0, 0), fit, HOME_AZ, ISO_EL, ins);
     c.minZoom = fit * 0.55;
     c.maxZoom = fit * 9;
-    c.autoRotate = s.mode === 'cinema' && !reducedMotion;
-    c.autoRotateSpeed = 0.35;
 
     // Keep the target over the city.
     const t = c.target;
@@ -239,14 +235,20 @@ export function CameraRig() {
       t.set(t.x * k, t.y, t.z * k);
     }
 
-    // Cinematic: a slow drift from district to district.
-    if (s.mode === 'cinema' && state.clock.elapsedTime >= cinema.current.next) {
-      const ids = layout.order;
-      const id = ids[cinema.current.i % ids.length];
-      cinema.current.i += 1;
-      cinema.current.next = state.clock.elapsedTime + 9;
-      queue.current.push({ kind: 'shot', id });
-      api.setState({ cinemaId: id });
+    const home: Pose = { target: homeTarget, zoom: fit, az: HOME_AZ, el: ISO_EL };
+
+    if (!started.current) {
+      started.current = true;
+      const f = s.focus;
+      const b = f?.kind === 'building' ? layout.buildings[f.key] : null;
+      const d = f?.kind === 'district' ? layout.districts[f.id] : null;
+      if (b) {
+        const z = fit * 3.8;
+        applyPose({ ...home, target: framed(new THREE.Vector3(b.x, b.h * 0.4, b.z), z, HOME_AZ, 0.62, ins), zoom: z, el: 0.62 }, cam, c);
+      } else if (d) {
+        const z = fit * (d.hub ? 2.0 : 2.4);
+        applyPose({ ...home, target: framed(new THREE.Vector3(d.x, 2, d.z), z, HOME_AZ, ISO_EL, ins), zoom: z }, cam, c);
+      } else applyPose(home, cam, c);
     }
 
     for (const cmd of queue.current.splice(0)) {
@@ -270,21 +272,10 @@ export function CameraRig() {
       };
       const travel = (to: Partial<Pose>, from: Pose) => {
         const d = to.target ? to.target.distanceTo(from.target) : 0;
-        return THREE.MathUtils.clamp(0.9 + d / 110, 1.1, 2.3);
+        return THREE.MathUtils.clamp(0.55 + d / 220, 0.6, 1.1);
       };
 
-      if (cmd.kind === 'intro') {
-        const home: Pose = { target: homeTarget, zoom: fit, az: HOME_AZ, el: ISO_EL };
-        const f = s.focus;
-        const dest = (f?.kind === 'building' && buildingPose(f.key, home)) || (f?.kind === 'district' && districtPose(f.id, home)) || {};
-        const to = { ...home, ...dest };
-        if (reducedMotion) applyPose(to, cam, c);
-        else {
-          // Opening flight: from high above, turning down into the city.
-          applyPose({ target: new THREE.Vector3(0, 0, 0), zoom: fit * 0.42, az: HOME_AZ - 1.3, el: 1.3 }, cam, c);
-          fly.current = { from: readPose(cam, c), to, t: 0, dur: dest.target ? 4.4 : 3.8 };
-        }
-      } else if (cmd.kind === 'home') go({ target: homeTarget, zoom: fit, az: HOME_AZ, el: ISO_EL }, 1.5);
+      if (cmd.kind === 'home') go({ target: homeTarget, zoom: fit, az: HOME_AZ, el: ISO_EL }, 0.9);
       else if (cmd.kind === 'zoomIn') go({ zoom: Math.min(fit * 9, base.zoom * 1.4) }, 0.45);
       else if (cmd.kind === 'zoomOut') go({ zoom: Math.max(fit * 0.55, base.zoom / 1.4) }, 0.45);
       else if (cmd.kind === 'rotateLeft') go({ az: base.az + Math.PI / 4 }, 0.8);
@@ -295,14 +286,6 @@ export function CameraRig() {
       } else if (cmd.kind === 'district') {
         const to = districtPose(cmd.id, base);
         if (to) go(to, travel(to, base));
-      } else if (cmd.kind === 'shot') {
-        const d = layout.districts[cmd.id];
-        if (d) {
-          const z = fit * (1.6 + (cinema.current.i % 3) * 0.3);
-          const el = 0.42 + (cinema.current.i % 2) * 0.16;
-          const full = { ...ins, t: 0, b: 0, l: 0, r: 0 };
-          go({ target: framed(new THREE.Vector3(d.x, 3, d.z), z, base.az, el, full), zoom: z, el }, 6);
-        }
       }
     }
 

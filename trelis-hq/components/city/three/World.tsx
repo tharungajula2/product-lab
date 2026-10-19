@@ -298,7 +298,7 @@ export default function World() {
       camera={{ position: [DIST * 0.58, DIST * 0.58, DIST * 0.58], zoom: 2, near: 1, far: 1600 }}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.NeutralToneMapping, powerPreference: 'high-performance' }}
       onPointerMissed={() => api.getState().hover(null)}
-      aria-label={`3D model of ${name}. Use the Directory, Brain view or Reading mode to reach every building with the keyboard.`}
+      aria-label={`3D model of ${name}. Use the Directory or Reading mode to reach every building with the keyboard.`}
       role="img"
     >
       <Atmosphere />

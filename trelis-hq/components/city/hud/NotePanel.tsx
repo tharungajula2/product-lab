@@ -194,9 +194,6 @@ function WelcomeBody() {
             <Route className="size-4" aria-hidden />
             {resume > 0 && resume < city.buildingCount ? `Resume the tour · ${resume} of ${city.buildingCount}` : 'Start the Grand Tour'}
           </button>
-          <button type="button" onClick={() => api.getState().setView('brain')} className="inline-flex items-center gap-2 rounded-xl border border-hairline-strong px-3.5 py-2 text-[14px] text-ink hover:bg-surface-sunken">
-            <Network className="size-4" aria-hidden /> Brain view
-          </button>
           <button type="button" onClick={() => api.getState().setView('read')} className="inline-flex items-center gap-2 rounded-xl border border-hairline-strong px-3.5 py-2 text-[14px] text-ink hover:bg-surface-sunken">
             <BookOpen className="size-4" aria-hidden /> Read it all
           </button>
@@ -342,7 +339,7 @@ export function NotePanel({ docked }: { docked?: boolean }) {
     }
   }, [fk]);
 
-  if (!focus || mode === 'cinema') return null;
+  if (!focus) return null;
 
   let body: ReactNode = null;
   if (focus.kind === 'welcome') body = <WelcomeBody />;

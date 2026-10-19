@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Network, Route } from 'lucide-react';
+import { Box, Route } from 'lucide-react';
 import { createStore, useStore, type StoreApi } from 'zustand';
 import { cityHref } from '@/lib/cities/format';
 import { useMaybeCityApi } from '../store';
@@ -24,13 +24,10 @@ export function ReadActions() {
           <Box className="size-4" aria-hidden /> Back to the 3D city
         </button>
       ) : (
-        <p className="w-full text-[13px] text-ink-muted">This device can’t show the 3D city, so here it is as one long read. The Brain view still works.</p>
+        <p className="w-full text-[13px] text-ink-muted">This device can’t show the 3D city, so here it is as one long read.</p>
       )}
       <button type="button" onClick={() => s().startTour()} className="inline-flex items-center gap-2 rounded-xl border border-hairline-strong px-4 py-2 text-[14px] text-ink hover:bg-surface-sunken">
         <Route className="size-4" aria-hidden /> Grand Tour
-      </button>
-      <button type="button" onClick={() => s().setView('brain')} className="inline-flex items-center gap-2 rounded-xl border border-hairline-strong px-4 py-2 text-[14px] text-ink hover:bg-surface-sunken">
-        <Network className="size-4" aria-hidden /> Brain view
       </button>
     </>
   );
