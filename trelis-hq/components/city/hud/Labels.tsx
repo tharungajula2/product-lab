@@ -1,11 +1,12 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { useCity, useCityApi } from '../store';
+import { activeDistrict, useCity, useCityApi } from '../store';
 import { inkOn } from './bits';
 
-// Name pills over the 3D city. The scene positions them every frame (LabelProjector); here they
-// are real buttons, so district pills are reachable with Tab and open their district.
+// Name pills over the 3D city. The scene positions them (LabelProjector); here they are real
+// buttons, so district pills are reachable with Tab and open their district. Only the pills
+// that can show are in the DOM: 12 districts plus a handful of buildings.
 
 function register(api: ReturnType<typeof useCityApi>, id: string) {
   return (el: HTMLElement | null) => {
@@ -19,6 +20,10 @@ export function Labels() {
   const api = useCityApi();
   const districts = useCity((s) => s.city.districts);
   const read = useCity((s) => s.progress.read);
+  // Building pills exist only for the open district, the hovered building and the nearest few.
+  const ad = useCity((s) => activeDistrict(s));
+  const hovered = useCity((s) => s.hovered);
+  const near = useCity((s) => s.nearLabels);
   return (
     <div className="city-labels pointer-events-none absolute inset-0 z-[5] overflow-hidden">
       {districts.map((d) => {
@@ -47,7 +52,7 @@ export function Labels() {
         );
       })}
       {districts.flatMap((d) =>
-        d.buildings.map((b) => (
+        d.buildings.filter((b) => b.districtId === ad || b.key === hovered || near.includes(b.key)).map((b) => (
           <button
             key={b.key}
             type="button"

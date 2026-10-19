@@ -75,7 +75,7 @@ export function Traffic() {
       m.raycast = noRaycast;
       m.frustumCulled = false;
     }
-    body.castShadow = !lite;
+    // Cars cast no shadow: the shadow map is static (drawn once).
     return { body, cabin, lights };
   }, [cars, lite]);
   useEffect(

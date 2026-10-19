@@ -175,39 +175,93 @@ function LinkArcs() {
 }
 
 const PILL_H = 26;
+const NEAR_MAX = 12;
 
 /**
- * Moves the HTML name pills over their anchors every frame (no React). District pills always
- * show and nudge to a free spot when they would overlap. Building pills show for the hovered or
- * focused building, for the whole focused district once zoomed in, and everywhere when close;
- * a building pill that would overlap simply waits.
+ * Moves the HTML name pills over their anchors (no React). Only a few pills exist in the DOM:
+ * the 12 district pills, plus building pills for the open district, the hovered building and
+ * the buildings nearest the camera's centre once zoomed in (chosen here, a few times a second).
+ * District pills nudge to a free spot when they would overlap; a building pill that would
+ * overlap waits. Building pills fade with distance from the centre of view. When neither the
+ * camera nor what is shown has changed, nothing is recomputed or written.
  */
 function LabelProjector() {
   const api = useCityApi();
   const v = useMemo(() => new THREE.Vector3(), []);
-  const scratch = useRef({ placed: [] as [number, number, number, number][] });
-  useFrame(({ camera, size }) => {
+  const scratch = useRef({
+    placed: [] as [number, number, number, number][],
+    sig: new Float64Array(20),
+    lastLabels: 0,
+    lastKey: '',
+    nextNear: 0,
+    written: new WeakMap<HTMLElement, string>(),
+  });
+  useFrame(({ camera, size, clock, controls }) => {
     const s = api.getState();
     const { runtime, layout, hovered, focus } = s;
+    const sc = scratch.current;
     const zoom = (camera as THREE.OrthographicCamera).zoom;
     const near = zoom / env.fit;
+    const target = (controls as unknown as { target?: THREE.Vector3 } | null)?.target;
+
+    // Nearby buildings, refreshed a few times a second (they change the DOM, so not every frame).
+    if (clock.elapsedTime >= sc.nextNear) {
+      sc.nextNear = clock.elapsedTime + 0.35;
+      let next: string[] = [];
+      if (near > 2.6 && target) {
+        const range = Math.min(size.width, size.height) / zoom / 1.6;
+        next = Object.values(layout.buildings)
+          .map((b) => ({ k: b.key, d: Math.hypot(b.x - target.x, b.z - target.z) }))
+          .filter((x) => x.d < range)
+          .sort((a, b) => a.d - b.d)
+          .slice(0, NEAR_MAX)
+          .map((x) => x.k);
+      }
+      const cur = s.nearLabels;
+      if (next.length !== cur.length || next.some((k, i) => k !== cur[i])) api.setState({ nearLabels: next });
+    }
+
+    // Skip the whole pass when the view and the shown pills are unchanged.
+    const m = camera.matrixWorld.elements, pm = camera.projectionMatrix.elements;
+    const sig = [m[0], m[2], m[8], m[10], m[12], m[13], m[14], pm[0], pm[5], pm[12], pm[13], size.width, size.height, zoom];
+    let same = runtime.labels.size === sc.lastLabels;
+    for (let i = 0; i < sig.length; i++) {
+      if (sc.sig[i] !== sig[i]) same = false;
+      sc.sig[i] = sig[i];
+    }
+    const key = `${hovered}|${focus?.kind === 'building' ? focus.key : focus?.kind === 'district' ? focus.id : ''}|${s.nearLabels.join(',')}`;
+    if (key !== sc.lastKey) same = false;
+    if (same) return;
+    sc.lastKey = key;
+    sc.lastLabels = runtime.labels.size;
+
     const ad = activeDistrict(s);
     const fkey = focus?.kind === 'building' ? focus.key : null;
     const fdis = focus?.kind === 'district' ? focus.id : null;
-    const placed = scratch.current.placed;
+    const placed = sc.placed;
     placed.length = 0;
     const free = (b: [number, number, number, number]) => {
       for (const o of placed) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return false;
       return true;
     };
-    const items: { id: string; el: HTMLElement; x: number; y: number; w: number; pri: number; building: boolean }[] = [];
+    const write = (el: HTMLElement, vis: boolean, transform?: string, opacity?: string, active?: boolean) => {
+      const val = vis ? `${transform}|${opacity}|${active}` : 'hidden';
+      if (sc.written.get(el) === val) return;
+      sc.written.set(el, val);
+      el.style.visibility = vis ? 'visible' : 'hidden';
+      if (!vis) return;
+      el.style.transform = transform!;
+      el.style.opacity = opacity!;
+      el.dataset.active = String(active);
+    };
+    const fade = Math.min(size.width, size.height) / zoom;
+    const items: { id: string; el: HTMLElement; x: number; y: number; w: number; pri: number; building: boolean; op: number }[] = [];
     for (const [id, el] of runtime.labels) {
       const building = id.includes('/');
       const b = building ? layout.buildings[id] : null;
-      let want = true;
-      if (b) want = id === hovered || id === fkey || (b.districtId === ad && near > 1.7) || near > 3.4;
-      if (!want) {
-        if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden';
+      const active = id === hovered || id === fkey || id === fdis;
+      if (b && !active && b.districtId === ad && near < 1.5 && !s.nearLabels.includes(id)) {
+        write(el, false);
         continue;
       }
       const a = labelAnchor(layout, id);
@@ -215,11 +269,15 @@ function LabelProjector() {
       const x = (v.x * 0.5 + 0.5) * size.width;
       const y = (-v.y * 0.5 + 0.5) * size.height;
       if (x < -60 || x > size.width + 60 || y < -30 || y > size.height + 30 || v.z > 1) {
-        el.style.visibility = 'hidden';
+        write(el, false);
         continue;
       }
-      const active = id === hovered || id === fkey || id === fdis;
-      items.push({ id, el, x, y, w: Number(el.dataset.nw ?? 120), pri: active ? 0 : building ? (b!.districtId === ad ? 2 : 3) : 1, building });
+      let op = 1;
+      if (b && !active && target) {
+        const d = Math.hypot(b.x - target.x, b.z - target.z);
+        op = THREE.MathUtils.clamp(1 - (d - fade * 0.28) / (fade * 0.4), 0.35, 1);
+      }
+      items.push({ id, el, x, y, w: Number(el.dataset.nw ?? 120), pri: active ? 0 : building ? (b!.districtId === ad ? 2 : 3) : 1, building, op });
     }
     items.sort((p, q) => p.pri - q.pri || q.y - p.y);
     for (const it of items) {
@@ -237,13 +295,11 @@ function LabelProjector() {
         }
       }
       if (!hit && it.building) {
-        it.el.style.visibility = 'hidden';
+        write(it.el, false);
         continue;
       }
       placed.push(hit ?? [it.x - hw, it.y - PILL_H, it.x + hw, it.y]);
-      it.el.style.visibility = 'visible';
-      it.el.style.transform = `translate3d(${(it.x + ox).toFixed(1)}px, ${(it.y + oy).toFixed(1)}px, 0) translate(-50%, -100%)`;
-      it.el.dataset.active = String(it.pri === 0);
+      write(it.el, true, `translate3d(${Math.round(it.x + ox)}px, ${Math.round(it.y + oy)}px, 0) translate(-50%, -100%)`, it.op.toFixed(2), it.pri === 0);
     }
   });
   return null;
@@ -262,7 +318,7 @@ function ReadySignal() {
   return null;
 }
 
-/** Re-render on any store change when the frame loop is on demand (reduced motion). */
+/** Re-render on any store change (hover, focus, camera commands), since the loop is on demand. */
 function DemandBridge() {
   const api = useCityApi();
   const invalidate = useThree((s) => s.invalidate);
@@ -270,8 +326,102 @@ function DemandBridge() {
   return null;
 }
 
-function useFrameloop(api: CityStoreApi): 'always' | 'demand' | 'never' {
-  const reduced = useStore(api, (s) => s.reducedMotion);
+/**
+ * The frame loop runs on demand: the camera, damping, hover and moves ask for frames as they
+ * need them. Between those, a low tick keeps the ambient life moving (12 fps when nothing is
+ * selected, 24 fps while a building or district is open). The tick pauses while the pointer or
+ * keyboard focus is in the note panel (reading), when the tab is hidden, and with reduced motion.
+ */
+function AmbientTick() {
+  const api = useCityApi();
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    let reading = false;
+    const inPanel = (el: EventTarget | null) => el instanceof Element && !!el.closest('.city-panel');
+    const onOver = (e: PointerEvent) => {
+      reading = inPanel(e.target);
+    };
+    const onFocus = (e: FocusEvent) => {
+      reading = inPanel(e.target);
+    };
+    document.addEventListener('pointerover', onOver, true);
+    document.addEventListener('focusin', onFocus, true);
+    let timer = 0;
+    const loop = () => {
+      const s = api.getState();
+      const busy = !!s.focus && s.focus.kind !== 'welcome';
+      if (!s.reducedMotion && !reading && !document.hidden && s.view === 'city') invalidate();
+      timer = window.setTimeout(loop, busy ? 1000 / 24 : 1000 / 12);
+    };
+    loop();
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('pointerover', onOver, true);
+      document.removeEventListener('focusin', onFocus, true);
+    };
+  }, [api, invalidate]);
+  return null;
+}
+
+/** Shadows are drawn once into a static shadow map, and again only when the light moves (theme change). */
+function StaticShadows() {
+  const gl = useThree((s) => s.gl);
+  const frames = useRef(0);
+  const lastN = useRef(-1);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+  }, [gl]);
+  useFrame(() => {
+    // The first few frames (everything mounted), then whenever day and night ease.
+    if (frames.current < 4) {
+      frames.current += 1;
+      gl.shadowMap.needsUpdate = true;
+    }
+    if (env.night !== lastN.current) {
+      lastN.current = env.night;
+      gl.shadowMap.needsUpdate = true;
+    }
+  });
+  return null;
+}
+
+/** Pixel ratio capped at 1.5; steps down when frames run slow, and back up when there is headroom. */
+const DPR_MAX = 1.5;
+const DPR_MIN = 1;
+function AdaptiveDpr() {
+  const setDpr = useThree((s) => s.setDpr);
+  const dpr = useThree((s) => s.viewport.dpr);
+  const sample = useRef({ last: 0, sum: 0, n: 0, good: 0 });
+  const cap = useMemo(() => (typeof window === 'undefined' ? 1 : Math.min(DPR_MAX, window.devicePixelRatio || 1)), []);
+  useFrame(() => {
+    const now = performance.now();
+    const s = sample.current;
+    const dt = now - s.last;
+    s.last = now;
+    // Only continuous frames say anything about speed (on-demand gaps are not slowness).
+    if (dt <= 0 || dt > 70) return;
+    s.sum += dt;
+    s.n += 1;
+    if (s.n < 45) return;
+    const avg = s.sum / s.n;
+    s.sum = 0;
+    s.n = 0;
+    if (avg > 25 && dpr > DPR_MIN) {
+      s.good = 0;
+      setDpr(Math.max(DPR_MIN, Math.round((dpr - 0.25) * 4) / 4));
+    } else if (avg < 15 && dpr < cap) {
+      s.good += 1;
+      if (s.good >= 4) {
+        s.good = 0;
+        setDpr(Math.min(cap, dpr + 0.25));
+      }
+    } else s.good = 0;
+  });
+  return null;
+}
+
+function useFrameloop(api: CityStoreApi): 'demand' | 'never' {
   const shown = useStore(api, (s) => s.view === 'city');
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
@@ -279,8 +429,7 @@ function useFrameloop(api: CityStoreApi): 'always' | 'demand' | 'never' {
     document.addEventListener('visibilitychange', on);
     return () => document.removeEventListener('visibilitychange', on);
   }, []);
-  if (hidden || !shown) return 'never';
-  return reduced ? 'demand' : 'always';
+  return hidden || !shown ? 'never' : 'demand';
 }
 
 export default function World() {
@@ -288,7 +437,7 @@ export default function World() {
   const lite = useCity((s) => s.lite);
   const name = useCity((s) => s.city.name);
   const frameloop = useFrameloop(api);
-  const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? 1.5 : 2, window.devicePixelRatio || 1)));
+  const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? 1.25 : DPR_MAX, window.devicePixelRatio || 1)));
   return (
     <Canvas
       orthographic
@@ -315,6 +464,9 @@ export default function World() {
       <CameraRig />
       <ReadySignal />
       <DemandBridge />
+      <AmbientTick />
+      <AdaptiveDpr />
+      {lite ? null : <StaticShadows />}
     </Canvas>
   );
 }

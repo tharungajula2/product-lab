@@ -11,6 +11,9 @@ import { env } from './env';
 // The built city: every landmark and building as instanced meshes, generated from the layout.
 // Hover lightens a building, selection tints it with its district colour (instance colours, no
 // extra meshes). At night the windows light up and a few flicker on and off.
+// Pointer picking runs against one instanced mesh of invisible hit-boxes (one per building or
+// landmark), never against the detailed parts. All moving landmark pieces share one set of
+// instanced meshes whose matrices are updated per frame.
 
 const WHITE = new THREE.Color('#ffffff');
 const WIN_DAY = new THREE.Color('#8DA2AC');
@@ -28,7 +31,7 @@ export function CityModel() {
   const lite = useCity((s) => s.lite);
 
   const parts = useMemo(() => buildCityParts(layout, lite), [layout, lite]);
-  const solid = useMemo(() => buildBatches(parts.solid, { shadows: !lite, raycast: true }), [parts, lite]);
+  const solid = useMemo(() => buildBatches(parts.solid, { shadows: !lite, raycast: false }), [parts, lite]);
   const decor = useMemo(() => buildBatches(parts.decor, { shadows: !lite, raycast: false }), [parts, lite]);
   useEffect(
     () => () => {
@@ -151,33 +154,67 @@ export function CityModel() {
     }
   });
 
-  const idOf = (e: { object: THREE.Object3D; instanceId?: number }): string | null => {
-    const b = solid.find((x) => x.mesh === e.object);
-    if (!b || e.instanceId === undefined) return null;
-    const o = b.owners[e.instanceId];
-    const id = o >= 0 ? parts.owners[o] : null;
+  // One simple box per clickable thing: what the pointer is tested against.
+  const hits = useMemo(() => {
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+    geo.translate(0, 0.5, 0);
+    const mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 });
+    const mesh = new THREE.InstancedMesh(geo, mat, parts.owners.length);
+    const dummy = new THREE.Object3D();
+    parts.owners.forEach((o, i) => {
+      if (o.startsWith('d:')) {
+        const d = layout.districts[o.slice(2)];
+        const w = d.landmark.r * 2.6;
+        dummy.position.set(d.x, 0, d.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(w, d.landmark.h, w);
+      } else {
+        const b = layout.buildings[o];
+        dummy.position.set(b.x, 0, b.z);
+        dummy.rotation.set(0, b.rot, 0);
+        dummy.scale.set(b.w + 0.6, b.h + 2.2, b.d + 0.6);
+      }
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.computeBoundingSphere();
+    return { mesh, geo, mat };
+  }, [parts, layout]);
+  useEffect(
+    () => () => {
+      hits.mesh.dispose();
+      hits.geo.dispose();
+      hits.mat.dispose();
+    },
+    [hits],
+  );
+
+  const idOf = (e: { instanceId?: number }): string | null => {
+    if (e.instanceId === undefined) return null;
+    const id = parts.owners[e.instanceId];
     if (!id) return null;
     return id.startsWith('d:') ? id.slice(2) : id;
   };
 
   return (
     <>
-      <group
-        onPointerMove={(e) => {
+      <primitive
+        object={hits.mesh}
+        onPointerMove={(e: { stopPropagation: () => void; instanceId?: number }) => {
           e.stopPropagation();
           const id = idOf(e);
           api.getState().hover(id);
           document.body.style.cursor = id ? 'pointer' : '';
         }}
-        onPointerOut={(e) => {
+        onPointerOut={(e: { instanceId?: number }) => {
           const id = idOf(e);
           if (api.getState().hovered === id) {
             api.getState().hover(null);
             document.body.style.cursor = '';
           }
         }}
-        onClick={(e) => {
-          if (e.delta > 6) return; // a pan that ends on a building is not a tap
+        onClick={(e: { delta: number; stopPropagation: () => void; instanceId?: number }) => {
+          if (e.delta > 6) return; // a drag that ends on a building is not a tap
           e.stopPropagation();
           const id = idOf(e);
           if (!id) return;
@@ -185,7 +222,8 @@ export function CityModel() {
           if (id.includes('/')) s.openBuilding(id);
           else s.openDistrict(id);
         }}
-      >
+      />
+      <group>
         {solid.map((b, i) => (
           <primitive key={`s${i}`} object={b.mesh} />
         ))}
@@ -195,54 +233,107 @@ export function CityModel() {
           <primitive key={`d${i}`} object={b.mesh} />
         ))}
       </group>
-      {parts.anims.map((g, i) => (
-        <Anim key={i} group={g} />
-      ))}
+      <AnimSet groups={parts.anims} />
     </>
   );
 }
 
-/** A small moving piece of a landmark: the Lab's spiral, the scale, boats, flags, the lighthouse beam. */
-function Anim({ group }: { group: AnimGroup }) {
+/**
+ * The moving pieces of the landmarks (the Lab's spiral, the scale, boats, flags, the lighthouse
+ * beam, clock hands, blinking lights) in one shared set of instanced meshes: each instance keeps
+ * its local matrix and the index of its group, and the group transform is applied per frame.
+ */
+function AnimSet({ groups }: { groups: AnimGroup[] }) {
   const api = useCityApi();
-  const inner = useRef<THREE.Group>(null);
-  const batches = useMemo(() => buildBatches(group.parts, { shadows: false, raycast: false }), [group]);
+  const batches = useMemo(() => {
+    // The owner slot carries the group index for these parts.
+    const all = groups.flatMap((g, gi) => g.parts.map((p) => ({ ...p, o: gi })));
+    const b = buildBatches(all, { shadows: false, raycast: false });
+    for (const x of b) {
+      x.mesh.frustumCulled = false;
+      x.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    }
+    return b;
+  }, [groups]);
+  const local = useMemo(
+    () =>
+      batches.map((b) =>
+        Array.from({ length: b.owners.length }, (_, i) => {
+          const m = new THREE.Matrix4();
+          b.mesh.getMatrixAt(i, m);
+          return m;
+        }),
+      ),
+    [batches],
+  );
   useEffect(() => () => disposeBatches(batches), [batches]);
   const glow = useMemo(() => batches.filter((b) => b.mat === 'glow'), [batches]);
+  const tmp = useMemo(
+    () => ({
+      g: groups.map(() => new THREE.Matrix4()),
+      m: new THREE.Matrix4(),
+      o: new THREE.Object3D(),
+      inner: new THREE.Object3D(),
+      zero: new THREE.Matrix4().makeScale(0, 0, 0),
+      hidden: groups.map(() => false),
+    }),
+    [groups],
+  );
   const lastN = useRef(-1);
+  const lastT = useRef(-1);
   useFrame(({ clock }) => {
-    const g = inner.current;
-    if (!g) return;
     const n = env.night;
     if (n !== lastN.current) {
       lastN.current = n;
       const c = new THREE.Color();
+      const d = new THREE.Color();
       for (const b of glow) {
+        const nb = b.night!;
         for (let i = 0; i < b.owners.length; i++) {
-          const nb = b.night!;
-          c.setRGB(b.base[i * 3], b.base[i * 3 + 1], b.base[i * 3 + 2]).lerp(new THREE.Color(nb[i * 3], nb[i * 3 + 1], nb[i * 3 + 2]), n);
+          c.setRGB(b.base[i * 3], b.base[i * 3 + 1], b.base[i * 3 + 2]).lerp(d.setRGB(nb[i * 3], nb[i * 3 + 1], nb[i * 3 + 2]), n);
           b.mesh.setColorAt(i, c);
         }
         if (b.mesh.instanceColor) b.mesh.instanceColor.needsUpdate = true;
       }
     }
-    if (api.getState().reducedMotion) return;
-    const t = clock.elapsedTime * group.speed + group.phase;
-    if (group.kind === 'spin') g.rotation.y = t;
-    else if (group.kind === 'wheel') g.rotation.z = -t;
-    else if (group.kind === 'rock') g.rotation.z = Math.sin(t) * group.amp;
-    else if (group.kind === 'bob') {
-      g.position.y = Math.sin(t) * group.amp * 2;
-      g.rotation.z = Math.sin(t * 0.8) * group.amp * 0.4;
-    } else if (group.kind === 'blink') g.visible = Math.sin(t * Math.PI) > -0.2;
+    const reduced = api.getState().reducedMotion;
+    const now = reduced ? 0 : clock.elapsedTime;
+    if (now === lastT.current) return;
+    lastT.current = now;
+    const { o, inner } = tmp;
+    groups.forEach((g, gi) => {
+      const t = now * g.speed + g.phase;
+      o.position.set(g.x, g.y, g.z);
+      o.rotation.set(0, g.yaw, 0);
+      o.updateMatrix();
+      inner.position.set(0, 0, 0);
+      inner.rotation.set(0, 0, 0);
+      if (!reduced) {
+        if (g.kind === 'spin') inner.rotation.y = t;
+        else if (g.kind === 'wheel') inner.rotation.z = -t;
+        else if (g.kind === 'rock') inner.rotation.z = Math.sin(t) * g.amp;
+        else if (g.kind === 'bob') {
+          inner.position.y = Math.sin(t) * g.amp * 2;
+          inner.rotation.z = Math.sin(t * 0.8) * g.amp * 0.4;
+        }
+      }
+      inner.updateMatrix();
+      tmp.g[gi].multiplyMatrices(o.matrix, inner.matrix);
+      tmp.hidden[gi] = g.kind === 'blink' && !reduced && Math.sin(t * Math.PI) <= -0.2;
+    });
+    batches.forEach((b, bi) => {
+      for (let i = 0; i < b.owners.length; i++) {
+        const gi = b.owners[i];
+        b.mesh.setMatrixAt(i, tmp.hidden[gi] ? tmp.zero : tmp.m.multiplyMatrices(tmp.g[gi], local[bi][i]));
+      }
+      b.mesh.instanceMatrix.needsUpdate = true;
+    });
   });
   return (
-    <group position={[group.x, group.y, group.z]} rotation={[0, group.yaw, 0]}>
-      <group ref={inner}>
-        {batches.map((b, i) => (
-          <primitive key={i} object={b.mesh} />
-        ))}
-      </group>
-    </group>
+    <>
+      {batches.map((b, i) => (
+        <primitive key={i} object={b.mesh} />
+      ))}
+    </>
   );
 }
