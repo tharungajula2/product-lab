@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 export interface TocHeading {
   id: string;
   text: string;
+  /** 2 for sections, 3 for sub-sections (read from the rendered article). */
+  level?: number;
 }
 
 interface Saved {
@@ -49,11 +51,55 @@ function scrollToId(id: string) {
   window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - headerOffset(), behavior: 'smooth' });
 }
 
+/** Headings as rendered (h2 and h3 with their real ids), read from the article once it is on screen. */
+function readDomHeadings(root: HTMLElement | null): TocHeading[] {
+  if (!root) return [];
+  return Array.from(root.querySelectorAll<HTMLElement>('article h2[id], article h3[id]')).map((el) => {
+    const copy = el.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('.heading-anchor').forEach((a) => a.remove());
+    return { id: el.id, text: (copy.textContent ?? '').trim(), level: el.tagName === 'H3' ? 3 : 2 };
+  });
+}
+
+/** The h2 that owns each heading (an h3 belongs to the h2 above it). */
+function sectionOf(headings: TocHeading[]): Record<string, string> {
+  const owner: Record<string, string> = {};
+  let current = '';
+  for (const h of headings) {
+    if ((h.level ?? 2) === 2) current = h.id;
+    owner[h.id] = current || h.id;
+  }
+  return owner;
+}
+
 function TocList({ headings, activeId, onPick, large }: { headings: TocHeading[]; activeId: string; onPick: (id: string) => void; large?: boolean }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const owner = sectionOf(headings);
+  const openSection = owner[activeId] ?? '';
+  const first = useRef(true);
+
+  // Keep the active item in view inside the list's own scroll box (never scrolls the page).
+  useEffect(() => {
+    const list = listRef.current;
+    const box = list?.closest<HTMLElement>('[data-toc-scroll]');
+    const item = list?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!box || !item) return;
+    const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    const bottom = top + item.offsetHeight;
+    if (top < box.scrollTop + 24 || bottom > box.scrollTop + box.clientHeight - 24) {
+      box.scrollTo({ top: Math.max(0, top - box.clientHeight / 3), behavior: first.current ? 'auto' : 'smooth' });
+    }
+    first.current = false;
+  }, [activeId]);
+
   return (
-    <ol className="flex flex-col">
+    <ol ref={listRef} className="flex flex-col">
       {headings.map((h) => {
+        const sub = (h.level ?? 2) === 3;
+        // h3s show only under the section being read, so the list stays short and readable.
+        if (sub && owner[h.id] !== openSection) return null;
         const active = h.id === activeId;
+        const inSection = !sub && h.id === openSection && !active;
         return (
           <li key={h.id}>
             <a
@@ -64,9 +110,14 @@ function TocList({ headings, activeId, onPick, large }: { headings: TocHeading[]
                 onPick(h.id);
               }}
               className={cn(
-                'relative block border-l py-1.5 pl-4 leading-snug transition-colors',
-                large ? 'py-2.5 text-[15px]' : 'text-[13px]',
-                active ? 'border-gold-mark font-medium text-ink' : 'border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink',
+                'relative block border-l leading-snug transition-colors',
+                sub ? 'pl-7' : 'pl-4',
+                sub ? (large ? 'py-2 text-[14px]' : 'py-1 text-[12.5px]') : large ? 'py-2.5 text-[15px]' : 'py-1.5 text-[13px]',
+                active
+                  ? 'border-gold-mark font-medium text-ink'
+                  : inSection
+                    ? 'border-hairline-strong text-ink'
+                    : 'border-hairline text-ink-muted hover:border-hairline-strong hover:text-ink',
               )}
             >
               {h.text}
@@ -78,15 +129,23 @@ function TocList({ headings, activeId, onPick, large }: { headings: TocHeading[]
   );
 }
 
-export function ReaderChrome({ slug, title, headings, children }: { slug: string; title: string; headings: TocHeading[]; children: React.ReactNode }) {
+export function ReaderChrome({ slug, title, headings: serverHeadings, children }: { slug: string; title: string; headings: TocHeading[]; children: React.ReactNode }) {
   const barRef = useRef<HTMLDivElement>(null);
   const mobileBarRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [headings, setHeadings] = useState<TocHeading[]>(serverHeadings);
   const [activeId, setActiveId] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [resume, setResume] = useState<Saved | null>(null);
   const [toast, setToast] = useState('');
   const activeRef = useRef('');
-  const hasToc = headings.length >= 2;
+  const hasToc = serverHeadings.length >= 2;
+
+  // Pick up h3s (and their exact rendered ids) from the article.
+  useEffect(() => {
+    const found = readDomHeadings(contentRef.current);
+    if (found.length >= serverHeadings.length) setHeadings(found);
+  }, [serverHeadings]);
 
   // Progress bar (direct style writes, no re-render per frame) + remembered position.
   useEffect(() => {
@@ -127,23 +186,36 @@ export function ReaderChrome({ slug, title, headings, children }: { slug: string
     return () => window.clearTimeout(t);
   }, [slug]);
 
-  // Active section for the contents list.
+  // Current section: the last heading that has passed under the header (works scrolling up or down).
   useEffect(() => {
     if (!hasToc) return;
     const els = headings.map((h) => document.getElementById(h.id)).filter((el): el is HTMLElement => !!el);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            activeRef.current = entry.target.id;
-            setActiveId(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: '-72px 0px -70% 0px' },
-    );
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    if (!els.length) return;
+    let frame = 0;
+    const update = () => {
+      const line = headerOffset() + 16;
+      let current = els[0].id;
+      for (const el of els) {
+        if (el.getBoundingClientRect().top <= line) current = el.id;
+        else break;
+      }
+      if (current !== activeRef.current) {
+        activeRef.current = current;
+        setActiveId(current);
+      }
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [headings, hasToc]);
 
   // Heading anchors: copy the section link.
@@ -218,17 +290,6 @@ export function ReaderChrome({ slug, title, headings, children }: { slug: string
           >
             {title}
           </button>
-          {hasToc ? (
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              aria-haspopup="dialog"
-              aria-label={activeLabel ? `Contents, now reading ${activeLabel}` : 'Contents'}
-              className="-mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink"
-            >
-              <ListTree aria-hidden className="size-5 text-gold" />
-            </button>
-          ) : null}
         </div>
         <div aria-hidden className="absolute inset-x-0 -bottom-px h-[2px]">
           <div ref={mobileBarRef} className="h-full origin-left scale-x-0 bg-gold-mark" />
@@ -237,8 +298,12 @@ export function ReaderChrome({ slug, title, headings, children }: { slug: string
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-16">
         {hasToc ? (
-          <aside aria-label="Contents" className="hidden lg:block">
-            <div className="no-scrollbar sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto pt-16 pb-8">
+          <aside aria-label="Contents" className="hidden pt-16 lg:block">
+            {/* Sticky under the header, as tall as the window, with its own scroll. */}
+            <div
+              data-toc-scroll
+              className="no-scrollbar sticky top-[calc(var(--header-height)+1.25rem)] max-h-[calc(100dvh-var(--header-height)-2.5rem)] overflow-y-auto overscroll-contain pb-8"
+            >
               <p className="mb-3 pl-4 text-[12px] font-medium tracking-[0.08em] text-ink-faint uppercase">Contents</p>
               <TocList headings={headings} activeId={activeId} onPick={pick} />
             </div>
@@ -246,8 +311,22 @@ export function ReaderChrome({ slug, title, headings, children }: { slug: string
         ) : (
           <div className="hidden lg:block" />
         )}
-        <div className="min-w-0">{children}</div>
+        <div ref={contentRef} className="min-w-0">{children}</div>
       </div>
+
+      {/* Phones: a small floating Contents button opens the list as a sheet. */}
+      {hasToc && !sheetOpen && !resume ? (
+        <button
+          type="button"
+          onClick={() => setSheetOpen(true)}
+          aria-haspopup="dialog"
+          aria-label={activeLabel ? `Contents, now reading ${activeLabel}` : 'Contents'}
+          className="tg-fade-up fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 inline-flex h-11 items-center gap-2 rounded-full border border-hairline-strong bg-surface-raised/95 pr-4 pl-3.5 text-[14px] font-medium text-ink shadow-float backdrop-blur-md lg:hidden"
+        >
+          <ListTree aria-hidden className="size-4 text-gold" />
+          Contents
+        </button>
+      ) : null}
 
       {sheetOpen ? (
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Contents">
@@ -259,7 +338,7 @@ export function ReaderChrome({ slug, title, headings, children }: { slug: string
                 <X aria-hidden className="size-5" />
               </button>
             </div>
-            <nav className="overflow-y-auto px-5 pb-6">
+            <nav data-toc-scroll className="overflow-y-auto overscroll-contain px-5 pb-6">
               <TocList headings={headings} activeId={activeId} onPick={pick} large />
             </nav>
           </div>
