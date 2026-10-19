@@ -3,13 +3,13 @@ import { getPublicDocumentsData } from '@/lib/notes/markdown';
 import { Library } from '@/components/notes/Library';
 import { SITE_NAME } from '@/lib/site';
 
-const description = 'Cheatsheets, learned the hard way. AI first, then finance, health and life, each taught from zero.';
+const description = 'Writing on health, fitness, wellness and what I learn along the way.';
 
 export const metadata: Metadata = {
-  title: 'Notes',
+  title: 'Writing',
   description,
   alternates: { canonical: '/notes' },
-  openGraph: { type: 'website', url: '/notes', title: `Notes · ${SITE_NAME}`, description },
+  openGraph: { type: 'website', url: '/notes', title: `Writing · ${SITE_NAME}`, description },
 };
 
 export default function NotesPage() {

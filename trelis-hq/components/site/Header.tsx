@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Menu, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { NAV, NOTES_NAV, SITE_NAME, WRITING_NAV, type NavItem } from '@/lib/site';
+import { NAV, POSTS_NAV, SITE_NAME, WRITING_NAV, type NavItem } from '@/lib/site';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 import { usePalette } from './palette-store';
@@ -20,7 +20,7 @@ export function SearchButton({ className }: { className?: string }) {
     <button
       type="button"
       onClick={() => setOpen(true)}
-      aria-label="Search pages, notes and headings"
+      aria-label="Search pages, writing and headings"
       aria-keyshortcuts="Control+K Meta+K"
       className={cn(
         'inline-flex h-9 items-center gap-2 rounded-full border border-hairline bg-surface-raised/60 pr-2 pl-3 text-sm text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink',
@@ -39,7 +39,7 @@ export function SearchButton({ className }: { className?: string }) {
 export function Header({ showNotes, showWriting }: { showNotes: boolean; showWriting: boolean }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const nav: NavItem[] = [...NAV, ...(showNotes ? [NOTES_NAV] : []), ...(showWriting ? [WRITING_NAV] : [])];
+  const nav: NavItem[] = [...NAV, ...(showNotes ? [WRITING_NAV] : showWriting ? [POSTS_NAV] : [])];
 
   // Close the mobile menu on navigation and on Escape.
   const [lastPath, setLastPath] = useState(pathname);

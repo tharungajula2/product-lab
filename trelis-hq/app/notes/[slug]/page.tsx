@@ -17,7 +17,7 @@ export async function generateStaticParams() {
   }));
 }
 
-const DEFAULT_DESCRIPTION = 'Cheatsheets, learned the hard way. AI first, then finance, health and life, each taught from zero.';
+const DEFAULT_DESCRIPTION = 'Writing on health, fitness, wellness and what I learn along the way.';
 
 function truncateDescription(desc: string, maxLen = 155): string {
   if (!desc || !desc.trim()) {

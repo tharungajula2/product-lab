@@ -18,7 +18,6 @@ export function Hero() {
           <p className="mt-5 font-display text-[clamp(1.375rem,1.1rem+1.1vw,2rem)] leading-snug text-ink-muted italic">
             {hero.positioning}
           </p>
-          <p className="mt-6 max-w-[54ch] text-lede text-ink-muted">{hero.intro}</p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
               href={hero.primary.href}
