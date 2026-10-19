@@ -1,7 +1,7 @@
 // Small service worker. Pages are network-first (never stale); built assets are cache-first
 // because their file names change on every deploy. Bump VERSION to drop old caches.
-const VERSION = 'tg-v2-1';
-const OFFLINE_URLS = ['/', '/notes', '/lab'];
+const VERSION = 'trelis-v1';
+const OFFLINE_URLS = ['/', '/notes'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
