@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useCity, useCityApi } from '../store';
 import { mix } from './parts';
-import { env, tone } from './env';
+import { env, LOOK_TONES, tone } from './env';
 import { flatPlane, geometries, glowTexture, noRaycast } from './kit';
 
 // Light, sky and ground. Light theme = a warm day; dark theme = night with lit windows.
@@ -125,7 +125,7 @@ export function Ground() {
       dummy.scale.set(d.r * 2, 0.05, d.r * 2);
       dummy.updateMatrix();
       pads.setMatrixAt(i, dummy.matrix);
-      pads.setColorAt(i, col.set(mix('#ECE5D4', d.colour, d.hub ? 0.08 : 0.17)));
+      pads.setColorAt(i, col.set(mix(LOOK_TONES[layout.look].ground[0], d.colour, d.hub ? 0.08 : 0.17)));
     });
     // The plaza ring's inner paving
     const hub = layout.districts[layout.hubId];
@@ -133,7 +133,7 @@ export function Ground() {
     dummy.scale.set((hub?.r ?? 10) * 1.7, 0.05, (hub?.r ?? 10) * 1.7);
     dummy.updateMatrix();
     pads.setMatrixAt(layout.order.length, dummy.matrix);
-    pads.setColorAt(layout.order.length, col.set('#F4EEE1'));
+    pads.setColorAt(layout.order.length, col.set(LOOK_TONES[layout.look].plaza[0]));
     pads.receiveShadow = true;
     pads.raycast = noRaycast;
 

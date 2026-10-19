@@ -1,4 +1,5 @@
 import type { ArchStyle, CityLayout, LandmarkKind, LayoutBuilding, LayoutDistrict } from '@/lib/cities/layout';
+import type { CityLook } from '@/lib/cities/types';
 
 // The procedural architecture kit, as plain data (no three.js here). Every building, landmark,
 // tree and lamp becomes a list of "parts": a unit geometry, a material family, a transform and a
@@ -209,13 +210,18 @@ const WALLS: Record<ArchStyle, string[]> = {
   studio: ['#F7F4EE', '#EFEBE3', '#F4F1EA'],
   maritime: ['#E6DCCB', '#CFC2AB', '#DDD2BF', '#D6CAB4'],
   modern: ['#EDEAE3', '#DCD7CD', '#E6E2DA'],
+  cottage: ['#F6F3EC', '#F1EBDD', '#FFFDF8', '#EFE7D6'],
 };
 
-function palette(style: ArchStyle, accent: string): Palette {
+const CREAM = '#F6F3EC';
+
+function palette(style: ArchStyle, accent: string, look: CityLook): Palette {
+  // The garden town washes every wall toward Trelis cream.
+  const walls = look === 'garden' ? WALLS[style].map((w) => mix(w, CREAM, 0.4)) : WALLS[style];
   return {
-    walls: WALLS[style],
+    walls,
     roof: style === 'garden' ? '#6E9A68' : style === 'archive' ? '#5E666D' : mix(accent, '#2A2620', 0.35),
-    trim: mix(WALLS[style][0], '#2A2620', 0.12),
+    trim: mix(walls[0], '#2A2620', 0.12),
     accent,
     accentDark: mix(accent, '#1F2A24', 0.4),
     accentLight: mix(accent, '#FFFFFF', 0.55),
@@ -225,6 +231,7 @@ function palette(style: ArchStyle, accent: string): Palette {
 const STONE = '#D9D3C7';
 const GREENS = ['#6E9A68', '#5E8C61', '#7FAE73', '#4F7F56', '#88B27A'];
 const DOOR = '#4A3D30';
+const FLOWERS = ['#E9A6B5', '#F2D06B', '#B9A6E9', '#F4A261', '#FFFDF8'];
 
 // ─── ordinary buildings, one generator per style ────────────────────────────
 
@@ -423,8 +430,38 @@ const modern: BuildingGen = (s, { w, d, h, v }, P, r) => {
   windows(s, r, w, d, 0.4, h * 0.6, { step: 1.6 });
 };
 
+const cottage: BuildingGen = (s, { w, d, h, v }, P, r) => {
+  const wall = r.pick(P.walls);
+  s.add('box', 0, 0, 0, w + 0.3, 0.3, d + 0.3, '#D8D0BE');
+  s.add('rbox', 0, 0.3, 0, w, h, d, wall);
+  s.add('gable', 0, h + 0.3, 0, w * 1.12, Math.min(2.6, 1.2 + w * 0.25), d * 1.16, P.roof);
+  s.add('box', w * 0.28, h + 0.3, d * 0.18, 0.5, 2.0, 0.5, shade(wall, -0.18));
+  // Door under a little porch roof
+  s.add('box', 0, 0.3, -d / 2 + 0.02, 0.9, 1.55, 0.1, P.accentDark);
+  s.add('box', 0, 2.0, -d / 2 - 0.4, 1.6, 0.14, 0.9, P.roof);
+  // Windows with flower boxes
+  const wy = 0.3 + Math.max(0.6, h * 0.42);
+  for (const f of [-1, 1]) {
+    s.add('box', f * w * 0.3, wy, -d / 2 - 0.03, 0.7, 0.75, 0.08, WIN_DAY, { m: 'glow', n: nightWindow(r) });
+    s.add('box', f * w * 0.3, wy - 0.2, -d / 2 - 0.18, 0.84, 0.18, 0.3, '#8B6B4A');
+    s.add('sphere', f * w * 0.3, wy - 0.1, -d / 2 - 0.2, 0.8, 0.32, 0.32, r.pick(FLOWERS));
+  }
+  // A low hedge round the front garden, open at the path
+  for (const f of [-1, 1]) {
+    s.add('rbox', f * (w / 4 + 0.4), 0, -d / 2 - 1.7, w / 2 - 0.5, 0.75, 0.55, r.pick(GREENS));
+    s.add('rbox', f * (w / 2 + 0.1), 0, -d / 2 - 0.95, 0.55, 0.75, 1.5, r.pick(GREENS));
+  }
+  if (v > 0.55) {
+    // A trellis on the side wall with a flowering vine
+    const x = w / 2 + 0.35;
+    for (const z of [-d * 0.3, d * 0.3]) s.add('cyl', x, 0.3, z, 0.12, h * 0.85, 0.12, CREAM);
+    for (let i = 1; i <= 3; i++) s.add('box', x, 0.3 + (h * 0.85 * i) / 3.4, 0, 0.08, 0.08, d * 0.66, CREAM);
+    for (let i = 0; i < 5; i++) s.add('sphere', x + 0.1, 0.5 + i * (h * 0.17), -d * 0.25 + (i % 2) * d * 0.4, 0.75, 0.75, 0.75, i === 4 ? r.pick(FLOWERS) : r.pick(GREENS));
+  }
+};
+
 const BUILDINGS: Record<ArchStyle, BuildingGen> = {
-  gateway, garden, glass, apothecary, souk, clinic, industrial, treasury, archive, civic, studio, maritime, modern,
+  gateway, garden, glass, apothecary, souk, clinic, industrial, treasury, archive, civic, studio, maritime, modern, cottage,
 };
 
 // ─── landmarks: one hero per kind ───────────────────────────────────────────
@@ -435,6 +472,7 @@ interface LandmarkCtx {
   P: Palette;
   r: Rng;
   lite: boolean;
+  look: CityLook;
   anim: (kind: AnimKind, lx: number, ly: number, lz: number, o?: { speed?: number; amp?: number; phase?: number; nightOnly?: boolean }) => Sink;
 }
 
@@ -445,10 +483,11 @@ function plazaPaving(s: Sink, rad: number, c: string) {
 
 const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
   // A tall arch, lit like a lantern, over a paved plaza with a fountain.
-  arch: ({ s, d, P, anim }) => {
+  arch: ({ s, d, P, r, anim, look }) => {
     const H = d.landmark.h, R = d.landmark.r;
-    plazaPaving(s, R + 3.5, '#EFE7D6');
-    const sand = '#E8D8B6';
+    const garden = look === 'garden';
+    plazaPaving(s, R + 3.5, garden ? '#EFEBDD' : '#EFE7D6');
+    const sand = garden ? '#F1EADA' : '#E8D8B6';
     s.add('arch', 0, 0.12, 0, R * 1.9, H * 0.8, 2.6, sand);
     s.add('rbox', 0, 0.12 + H * 0.8, 0, R * 2.1, H * 0.14, 3.0, shade(sand, -0.04));
     for (let i = 0; i < 7; i++) s.add('box', -R * 0.95 + i * ((R * 1.9) / 6), 0.12 + H * 0.94, -1.3, 0.55, 0.6, 0.4, shade(sand, -0.04));
@@ -463,6 +502,19 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
     s.add('cyl', 0, 0.12, R + 1.5, 3.4, 0.45, 3.4, '#E2D6BE');
     s.add('cyl', 0, 0.5, R + 1.5, 3.0, 0.1, 3.0, '#7FB6C8', { m: 'water' });
     s.add('cyl', 0, 0.5, R + 1.5, 0.35, 1.4, 0.35, '#E2D6BE');
+    if (garden) {
+      // A young vine climbing the posts and starting across the top
+      for (const f of [-1, 1]) {
+        for (let i = 0; i < 9; i++) {
+          const a = i * 1.3 + (f > 0 ? 0.6 : 0);
+          s.add('sphere', f * R * 1.05 + Math.cos(a) * 0.55, 0.6 + i * (H * 0.1), Math.sin(a) * 0.55, 0.9, 0.8, 0.9, GREENS[i % GREENS.length]);
+        }
+        s.add('sphere', f * R * 0.7, 0.12 + H * 0.94, -1.0, 1.0, 0.8, 1.0, '#7FAE73');
+        s.add('sphere', f * R * 1.05, 0.5 + H * 0.82, 0.6, 0.6, 0.6, 0.6, r.pick(FLOWERS));
+      }
+      // Garden beds either side of the fountain
+      for (const f of [-1, 1]) s.add('rbox', f * (R + 0.5), 0.12, R + 1.5, 2.6, 0.5, 2.0, '#6E9A68');
+    }
   },
 
   // A park of gardens, one bed per body system, round a domed pavilion and a pond.
@@ -512,7 +564,8 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
   },
 
   // An old-style pharmacy hall with tall shelves of glowing jars.
-  hall: ({ s, d, P, r }) => {
+  hall: ({ s, d, P, r, look }) => {
+    const books = look === 'garden';
     const R = d.landmark.r, H = d.landmark.h;
     const w = R * 2.3, dp = R * 1.5;
     plazaPaving(s, R + 2.5, '#EDE5D8');
@@ -530,10 +583,17 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
       s.add('box', 0, y - 0.1, -dp / 2 - 0.22, w * 0.84, 0.08, 0.3, '#8B6B4A');
       for (let j = 0; j < cols; j++) {
         const c = r.pick(['#9B5DE5', '#E3A33B', '#4CC9A4', '#E07A8F', '#7FB6E8']);
-        s.add('cyl', -w * 0.4 + (j * w * 0.8) / (cols - 1), y, -dp / 2 - 0.22, 0.42, 0.62, 0.42, mix(c, '#ffffff', 0.4), { m: 'glow', n: c });
+        const x = -w * 0.4 + (j * w * 0.8) / (cols - 1);
+        if (books) s.add('box', x, y, -dp / 2 - 0.22, 0.7, 0.5 + r.next() * 0.25, 0.3, mix(c, '#ffffff', 0.2), { m: 'glow', n: mix(c, '#FFE2A0', 0.4) });
+        else s.add('cyl', x, y, -dp / 2 - 0.22, 0.42, 0.62, 0.42, mix(c, '#ffffff', 0.4), { m: 'glow', n: c });
       }
     }
     s.add('arch', 0, 0.12, -dp / 2 - 0.1, 2.4, 3.2, 0.3, P.accentDark);
+    if (books) {
+      // The red emergency lantern by the door
+      s.add('cyl', 1.9, 0.12, -dp / 2 - 1.0, 0.14, 3.0, 0.14, '#4A3D30');
+      s.add('cone4', 1.9, 2.5, -dp / 2 - 1.0, 0.7, 0.8, 0.7, '#E5533C', { m: 'glow', n: '#FF4A3A' });
+    }
   },
 
   // A covered souk: tented stalls by food group round a small dome.
@@ -595,7 +655,7 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
   },
 
   // A dispatch tower over a busy depot of vans and scooters, with a live map wall.
-  depot: ({ s, d, P, r, anim }) => {
+  depot: ({ s, d, P, r, anim, look }) => {
     const R = d.landmark.r, H = d.landmark.h;
     plazaPaving(s, R + 3, '#DCD8D0');
     // Depot shed
@@ -617,8 +677,13 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
       s.add('box', x, 0.72, z - 1.22, 1.1, 0.4, 0.04, '#5E7480', { m: 'glass' });
     }
     for (let i = 0; i < 4; i++) s.add('rbox', R * 0.3 + i * 1.1, 0.12, -R * 0.55 - 2.4, 0.45, 0.6, 1.0, r.pick([P.accent, '#2F5A3C', '#F2D06B']));
-    const beacon = anim('spin', -R * 0.55, 0.12 + H * 0.78 + 5.2, -1.8, { speed: 1.6 });
-    beacon.add('sphere', 0.4, 0, 0, 0.36, 0.36, 0.36, '#FF6B5E', { m: 'glow', n: '#FF4A3A' });
+    if (look === 'garden') {
+      // One big green "all good" light on the tower
+      s.add('sphere', -R * 0.55, 0.47 + H * 0.78 + 2.6, -1.8, 1.4, 1.4, 1.4, '#6BD08A', { m: 'glow', n: '#5CF08A' });
+    } else {
+      const beacon = anim('spin', -R * 0.55, 0.12 + H * 0.78 + 5.2, -1.8, { speed: 1.6 });
+      beacon.add('sphere', 0.4, 0, 0, 0.36, 0.36, 0.36, '#FF6B5E', { m: 'glow', n: '#FF4A3A' });
+    }
   },
 
   // A domed counting house with a great brass scale at its centre.
@@ -648,7 +713,7 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
   },
 
   // A stone archive with a clock tower that strikes at every filing deadline.
-  clock: ({ s, d, P, anim }) => {
+  clock: ({ s, d, P, anim, look }) => {
     const R = d.landmark.r, H = d.landmark.h;
     plazaPaving(s, R + 2.5, '#E3E0DA');
     s.add('rbox', 0, 0.12, 1.5, R * 2.3, 4.6, R * 1.2, '#CFCBC4');
@@ -659,7 +724,18 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
     s.add('rbox', tx, 0.12, tz, 3.2, H * 0.78, 3.2, '#D6D2CA');
     s.add('box', tx, 0.12 + H * 0.78, tz, 3.7, 0.4, 3.7, '#B9B4AA');
     s.add('rbox', tx, 0.52 + H * 0.78, tz, 3.0, 3.0, 3.0, '#D6D2CA');
-    s.add('cone4', tx, 3.52 + H * 0.78, tz, 3.6, 3.8, 3.6, '#5E666D');
+    if (look === 'garden') {
+      // An open belfry above the clock: four posts, a bell that swings softly, a roof in the district colour
+      const by = 3.52 + H * 0.78;
+      for (const fx of [-1, 1]) for (const fz of [-1, 1]) s.add('box', tx + fx * 1.25, by, tz + fz * 1.25, 0.4, 2.6, 0.4, '#D6D2CA');
+      const bell = anim('rock', tx, by + 2.4, tz, { speed: 0.8, amp: 0.16 });
+      bell.add('cyl', 0, -0.4, 0, 0.1, 0.4, 0.1, '#5A4A36');
+      bell.add('cone', 0, -1.7, 0, 1.5, 1.4, 1.5, '#C89B3C', { m: 'metal' });
+      bell.add('sphere', 0, -1.85, 0, 0.3, 0.3, 0.3, '#8D6A28', { m: 'metal' });
+      s.add('cone4', tx, by + 2.6, tz, 3.8, 3.4, 3.8, P.accentDark);
+    } else {
+      s.add('cone4', tx, 3.52 + H * 0.78, tz, 3.6, 3.8, 3.6, '#5E666D');
+    }
     const cy = 2.0 + H * 0.78;
     // Clock faces: discs turned to face out of each side of the tower
     s.add('cyl', tx, cy, tz - 1.5, 2.2, 0.08, 2.2, '#FFF8E8', { m: 'glow', n: '#FFE9B8', rx: Math.PI / 2 });
@@ -672,7 +748,6 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
     hand2.add('box', 0, 0, 0, 0.12, 0.95, 0.06, '#2C2A26');
     s.add('box', tx, cy, tz - 1.62, 0.12, 0.7, 0.05, '#2C2A26', { rz: 1.1 });
     s.add('box', tx, cy, tz + 1.62, 0.12, 0.7, 0.05, '#2C2A26', { rz: -1.1 });
-    void P;
   },
 
   // A columned courthouse with a flag for each country on its steps.
@@ -702,7 +777,7 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
   },
 
   // A glass workshop with whiteboards for walls and a roadmap mural.
-  studio: ({ s, d, P, r }) => {
+  studio: ({ s, d, P, r, anim, look }) => {
     const R = d.landmark.r, H = d.landmark.h;
     plazaPaving(s, R + 2.5, '#F1EDE5');
     const w = R * 2.3, dp = R * 1.6;
@@ -723,6 +798,20 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
         const len = 1.2 + r.next() * 2.4;
         s.add('box', -w * 0.4 + k * (w * 0.3) + len / 2, 1.0 + lane * (H * 0.1), dp / 2 + 0.16, len, 0.42, 0.05, [P.accent, '#2A9D8F', '#E9C46A', '#264653'][lane], { m: 'glow', n: [P.accentLight, '#7FE0D4', '#FFE7A0', '#9FC4E6'][lane] });
       }
+    if (look === 'garden') {
+      // Gears turning quietly behind the glass front
+      const gears: [number, number, number][] = [[-w * 0.18, 2.2, 0.5], [w * 0.16, 1.5, -0.75]];
+      gears.forEach(([gx, rad, speed], i) => {
+        const c = i ? '#C89B3C' : P.accent;
+        const g = anim('wheel', gx, 0.6 + H * 0.3, -dp / 2 + 0.6, { speed, phase: i });
+        g.add('cyl', 0, 0, -0.1, rad * 2, 0.2, rad * 2, c, { m: 'metal', rx: Math.PI / 2 });
+        const teeth = Math.round(rad * 5);
+        for (let k = 0; k < teeth; k++) {
+          const a = (k / teeth) * Math.PI * 2;
+          g.add('box', Math.cos(a) * rad, Math.sin(a) * rad - 0.25, -0.1, 0.5, 0.5, 0.2, c, { m: 'metal', rz: a });
+        }
+      });
+    }
   },
 
   // A harbour with ships setting sail to each country, and the founder's lighthouse above it.
@@ -762,6 +851,83 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
     beam.add('cone', 14, 0, 0, 3.4, 14, 3.4, '#FFF2C0', { m: 'beam', rz: Math.PI / 2 });
   },
 
+  // A courtyard house: a room for each family member, each with its own door, round a shared garden.
+  courtyard: ({ s, d, P, r }) => {
+    const R = d.landmark.r + 1.5, H = d.landmark.h;
+    plazaPaving(s, R + 2.5, '#EFEBDD');
+    const t = 2.8, rh = H * 0.42;
+    const wall = mix(r.pick(P.walls), CREAM, 0.3);
+    const doors = [P.accent, '#3E7B4F', '#D4A24C', '#8A6BBE'];
+    for (let i = 0; i < 4; i++) {
+      const f = s.frame(0, 0, (i * Math.PI) / 2);
+      const z = R - t / 2;
+      if (i === 2) {
+        // The front wing opens onto the street through a gateway
+        for (const fx of [-1, 1]) {
+          f.add('rbox', fx * (R * 0.55 + 0.4), 0.12, z, R * 0.9 - 0.8, rh, t, wall);
+          f.add('gable', fx * (R * 0.55 + 0.4), 0.12 + rh, z, R * 0.9 - 0.6, 1.6, t * 1.15, P.roof);
+        }
+        f.add('arch', 0, 0.12, z, 2.6, rh + 0.6, t * 0.9, P.accentDark);
+      } else {
+        f.add('rbox', 0, 0.12, z, R * 2, rh, t, wall);
+        f.add('gable', 0, 0.12 + rh, z, R * 2.08, 1.8, t * 1.18, P.roof);
+        // Its room's door and window face the shared garden
+        f.add('box', 0, 0.12, z - t / 2 - 0.03, 0.9, 1.6, 0.08, doors[i]);
+        f.add('box', R * 0.45, 1.0, z - t / 2 - 0.03, 0.8, 0.8, 0.08, WIN_DAY, { m: 'glow', n: r.pick(WIN_LIT) });
+        f.add('box', -R * 0.45, 1.0, z - t / 2 - 0.03, 0.8, 0.8, 0.08, WIN_DAY, { m: 'glow', n: r.pick(WIN_LIT) });
+      }
+    }
+    // The shared garden: lawn, four flower beds, a tree in the middle and a bench
+    const inner = R - t;
+    s.add('cyl', 0, 0.12, 0, inner * 2, 0.12, inner * 2, '#9DBE8C');
+    for (let i = 0; i < 4; i++) {
+      const a = Math.PI / 4 + (i * Math.PI) / 2;
+      s.add('sphere', Math.cos(a) * inner * 0.65, 0.2, Math.sin(a) * inner * 0.65, 1.2, 0.6, 1.2, FLOWERS[i]);
+    }
+    s.add('cyl', 0, 0.24, 0, 0.4, 2.4, 0.4, '#8B6B4A');
+    s.add('sphere', 0, 2.2, 0, 3.0, 2.6, 3.0, '#5E8C61');
+    s.add('box', 0, 0.24, -inner * 0.6, 1.8, 0.45, 0.5, '#A88A64');
+  },
+
+  // A sunny playground: a giant puzzle-piece fountain, swings, a slide and a vine-covered pergola.
+  playground: ({ s, d, P, r, anim }) => {
+    const R = d.landmark.r + 1;
+    plazaPaving(s, R + 3, '#F1E6CC');
+    s.add('cyl', 0, 0.12, 0, R * 2, 0.08, R * 2, mix(P.accent, '#FFFFFF', 0.7));
+    // The fountain: four puzzle pieces, slowly turning, over a pool
+    s.add('cyl', 0, 0.12, 0, 6.4, 0.5, 6.4, '#E2D6BE');
+    s.add('cyl', 0, 0.55, 0, 5.8, 0.1, 5.8, '#7FB6C8', { m: 'water' });
+    const puzzle = anim('spin', 0, 1.0, 0, { speed: 0.2 });
+    const cols = [P.accent, '#3E7B4F', '#D4A24C', '#4A6FA5'];
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      const cx = Math.cos(a + Math.PI / 4) * 1.15, cz = Math.sin(a + Math.PI / 4) * 1.15;
+      puzzle.add('box', cx, 0, cz, 1.6, 1.6, 1.6, cols[i]);
+      // The knob that locks into the next piece
+      puzzle.add('cyl', cx + Math.cos(a + Math.PI / 2 + Math.PI / 4) * 0.9 * 0.7, 0.4, cz + Math.sin(a + Math.PI / 2 + Math.PI / 4) * 0.9 * 0.7, 0.7, 0.8, 0.7, cols[i]);
+    }
+    puzzle.add('cyl', 0, 1.6, 0, 0.3, 1.4, 0.3, '#BFE3EE', { m: 'glow', n: '#9BD1FF' });
+    // Pergola along the back, covered in vine
+    const pz = R * 0.75;
+    for (let i = 0; i < 4; i++) for (const f of [-1, 1]) s.add('cyl', -R * 0.6 + i * (R * 0.4), 0.12, pz + f * 1.3, 0.24, 3.4, 0.24, CREAM);
+    for (let i = 0; i < 7; i++) s.add('box', -R * 0.65 + i * (R * 0.217), 3.5, pz, 0.18, 0.18, 3.2, CREAM);
+    for (let i = 0; i < 9; i++) s.add('sphere', -R * 0.62 + i * (R * 0.155), 3.6, pz + (i % 2 ? 0.6 : -0.6), 1.1, 0.7, 1.1, i % 3 === 2 ? r.pick(FLOWERS) : r.pick(GREENS));
+    // Swings, swaying
+    const sx = -R * 0.7;
+    for (const f of [-1, 1]) s.add('cyl', sx + f * 1.6, 0.12, -R * 0.2, 0.18, 3.4, 0.18, '#5A4A36');
+    s.add('box', sx, 3.5, -R * 0.2, 3.6, 0.18, 0.18, '#5A4A36');
+    const swing = anim('rock', sx, 3.5, -R * 0.2, { speed: 0.9, amp: 0.25 });
+    for (const f of [-0.7, 0.7]) {
+      swing.add('box', f, -2.6, 0, 0.05, 2.6, 0.05, '#5A4A36');
+      swing.add('box', f, -2.6, 0, 0.7, 0.1, 0.4, cols[f > 0 ? 2 : 0]);
+    }
+    // A slide on the other side
+    const lx = R * 0.7;
+    s.add('box', lx, 0.12, -R * 0.15, 1.4, 2.6, 1.4, '#D4A24C');
+    s.add('box', lx, 2.72, -R * 0.15, 1.6, 0.18, 1.6, CREAM);
+    s.add('box', lx, 1.3, -R * 0.15 - 1.9, 1.0, 0.14, 3.6, P.accent, { rx: 0.62 });
+  },
+
   // Fallback hero: a slender modern spire.
   spire: ({ s, d, P }) => {
     const R = d.landmark.r, H = d.landmark.h;
@@ -774,7 +940,7 @@ const LANDMARKS: Record<LandmarkKind, (c: LandmarkCtx) => void> = {
 
 // ─── scenery ────────────────────────────────────────────────────────────────
 
-function tree(out: Part[], x: number, z: number, k: number, r: Rng) {
+function tree(out: Part[], x: number, z: number, k: number, r: Rng, look: CityLook) {
   const s = new Sink(out, -1, x, z, r.next() * Math.PI);
   const trunk = '#8B6B4A';
   const kind = r.next();
@@ -782,6 +948,11 @@ function tree(out: Part[], x: number, z: number, k: number, r: Rng) {
     // Rounded broadleaf
     s.add('cyl', 0, 0, 0, 0.3 * k, 1.3 * k, 0.3 * k, trunk);
     s.add('sphere', 0, 1.0 * k, 0, 2.0 * k, 1.9 * k, 2.0 * k, r.pick(GREENS));
+  } else if (kind < 0.8 && look === 'garden') {
+    // Blossom tree
+    s.add('cyl', 0, 0, 0, 0.26 * k, 1.5 * k, 0.26 * k, trunk);
+    s.add('sphere', 0, 1.1 * k, 0, 2.1 * k, 1.8 * k, 2.1 * k, r.pick(GREENS));
+    s.add('sphere', 0.5 * k, 2.0 * k, 0.3 * k, 1.1 * k, 0.9 * k, 1.1 * k, r.pick(['#F2C4CE', '#FFFDF8', '#F6D7A7']));
   } else if (kind < 0.8) {
     // Date palm
     s.add('cyl', 0, 0, 0, 0.26 * k, 3.4 * k, 0.26 * k, '#9C7A55', { rz: 0.06 });
@@ -810,7 +981,7 @@ export function buildCityParts(layout: CityLayout, lite: boolean): CityParts {
 
   for (const id of layout.order) {
     const d = layout.districts[id];
-    const P = palette(d.style, d.colour);
+    const P = palette(d.style, d.colour, layout.look);
     // Landmark faces the hub (the hub's faces the default camera).
     const yaw = d.hub ? -0.75 * Math.PI : Math.PI / 2 - d.angle;
     const owner = owners.push(`d:${id}`) - 1;
@@ -834,12 +1005,12 @@ export function buildCityParts(layout: CityLayout, lite: boolean): CityParts {
       anims.push(g);
       return new Sink(g.parts, -1, 0, 0, 0);
     };
-    LANDMARKS[d.kind]({ s, d, P, r, lite, anim });
+    LANDMARKS[d.kind]({ s, d, P, r, lite, look: layout.look, anim });
   }
 
   for (const b of Object.values(layout.buildings)) {
     const d = layout.districts[b.districtId];
-    const P = palette(d.style, d.colour);
+    const P = palette(d.style, d.colour, layout.look);
     const owner = owners.push(b.key) - 1;
     const s = new Sink(solid, owner, b.x, b.z, b.rot);
     BUILDINGS[d.style](s, b, P, seeded(b.key), lite);
@@ -847,7 +1018,16 @@ export function buildCityParts(layout: CityLayout, lite: boolean): CityParts {
 
   const tr = seeded('trees');
   const trees = lite ? layout.trees.slice(0, Math.round(layout.trees.length * 0.55)) : layout.trees;
-  for (const [x, z, k] of trees) tree(decor, x, z, k, tr);
+  for (const [x, z, k] of trees) tree(decor, x, z, k, tr, layout.look);
+  if (layout.look === 'garden') {
+    // Clumps of flowers under every third tree
+    const fr = seeded('flowers');
+    trees.forEach(([x, z], i) => {
+      if (i % 3) return;
+      const a = fr.next() * Math.PI * 2;
+      for (let k = 0; k < 3; k++) decor.push({ g: 'sphere', m: 'solid', x: x + Math.cos(a + k) * 1.6, y: 0, z: z + Math.sin(a + k) * 1.6, sx: 0.7, sy: 0.45, sz: 0.7, rx: 0, ry: 0, rz: 0, c: fr.pick(FLOWERS), o: -1 });
+    });
+  }
   for (const [x, z] of lite ? layout.lamps.filter((_, i) => i % 2 === 0) : layout.lamps) lamp(decor, x, z);
 
   return { owners, solid, decor, anims };

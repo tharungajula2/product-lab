@@ -523,6 +523,8 @@ export default function World() {
   const api = useCityApi();
   const lite = useCity((s) => s.lite);
   const name = useCity((s) => s.city.name);
+  // Scenery tones follow the city's look; set before any frame reads them.
+  env.look = useCity((s) => s.layout.look);
   const frameloop = useFrameloop(api);
   const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? 1.25 : DPR_MAX, window.devicePixelRatio || 1)));
   return (
