@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { cityData, getCityIds, loadCity, resolveCityPath } from '@/lib/cities/load';
 import { renderCityNotes } from '@/lib/cities/render';
 import { CityReading } from '@/components/city/reading/CityReading';
+import { OpenInCity, ReadActions } from '@/components/city/reading/ReadActions';
+import { CityApp } from '@/components/city/CityApp';
 import { SITE_NAME } from '@/lib/site';
 
 // Shared by /builds/<city> and /builds/<city>/<district>[/<building>]: one experience,
@@ -54,5 +56,19 @@ export async function CityPage({ cityId, parts }: { cityId: string; parts?: stri
   const at = resolveCityPath(city, parts);
   if (!at) notFound();
   const notes = await renderCityNotes(src);
-  return <CityReading city={city} notes={notes} />;
+  const initial = at.building
+    ? ({ kind: 'building', key: at.building.key } as const)
+    : at.district
+      ? ({ kind: 'district', id: at.district.id } as const)
+      : null;
+  // Reading mode is rendered here on the server; the same note nodes feed the HUD panel.
+  const reading = (
+    <CityReading
+      city={city}
+      notes={notes}
+      actions={<ReadActions />}
+      openIn={(key) => <OpenInCity cityId={city.id} buildingKey={key} />}
+    />
+  );
+  return <CityApp city={city} notes={notes} initial={initial} reading={reading} />;
 }
