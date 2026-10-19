@@ -70,7 +70,7 @@ export function ViewSwitch({ compact }: { compact?: boolean }) {
           )}
         >
           <Icon className="size-4" aria-hidden />
-          <span className={cn(compact && 'sr-only')}>{label}</span>
+          <span className={cn(compact ? 'sr-only' : 'sr-only xl:not-sr-only')}>{label}</span>
         </button>
       ))}
     </div>
@@ -126,12 +126,16 @@ export function TopBar() {
       <Link href="/builds" className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-sunken hover:text-ink" aria-label="Back to Builds" title="Back to Builds">
         <ArrowLeft className="size-4" />
       </Link>
-      <button type="button" onClick={() => api.getState().openWelcome()} className="min-w-0 rounded-lg px-1 text-left" title="About this city">
-        <h1 className="truncate font-display text-[17px] leading-tight font-medium text-ink">{city.name}</h1>
+      <div className="min-w-0 px-1">
+        <h1 className="truncate font-display text-[17px] leading-tight font-medium text-ink">
+          <button type="button" onClick={() => api.getState().openWelcome()} className="max-w-full truncate text-left hover:text-gold" title="About this city">
+            {city.name}
+          </button>
+        </h1>
         <p className="hidden truncate text-[11.5px] text-ink-muted tabular lg:block">
           {read} of {city.buildingCount} buildings read
         </p>
-      </button>
+      </div>
       <span aria-hidden className="mx-0.5 hidden h-6 w-px bg-hairline sm:block" />
       <ViewSwitch compact={phone} />
       {phone ? (

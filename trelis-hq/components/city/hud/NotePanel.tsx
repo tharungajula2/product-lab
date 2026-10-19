@@ -318,11 +318,19 @@ export function NotePanel({ docked }: { docked?: boolean }) {
   const byKey = useCity((s) => s.byKey);
   const byDistrict = useCity((s) => s.byDistrict);
   const phone = usePhone();
-  const [snap, setSnap] = useState<Snap>('half');
+  const [snap, setSnap] = useState<Snap>(() => (focus?.kind === 'welcome' && typeof window !== 'undefined' && window.matchMedia(PHONE).matches ? 'peek' : 'half'));
   const [dragH, setDragH] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; h: number; t: number; moved: boolean } | null>(null);
   const fk = focus ? (focus.kind === 'building' ? focus.key : focus.kind === 'district' ? `d:${focus.id}` : 'welcome') : null;
+
+  // The welcome opens low on phones, so the city stays in view.
+  const [lastFk, setLastFk] = useState(fk);
+  if (lastFk !== fk) {
+    setLastFk(fk);
+    if (fk === 'welcome' && phone) setSnap('peek');
+    else if (!lastFk) setSnap('half');
+  }
 
   // A new note opens at its top; keyboard users land on its title.
   useEffect(() => {
@@ -397,7 +405,7 @@ export function NotePanel({ docked }: { docked?: boolean }) {
         docked ? 'bg-surface-raised' : 'city-glass',
         phone
           ? cn('fixed inset-x-0 bottom-0 z-30 rounded-t-3xl border-x-0 border-b-0', dragH === null && 'transition-[height] duration-300 ease-out motion-reduce:transition-none')
-          : 'absolute top-3 right-3 bottom-3 z-30 w-[min(30rem,42vw)] min-w-[22rem] rounded-3xl',
+          : 'absolute top-[4.6rem] right-3 bottom-3 z-30 w-[min(30rem,42vw)] min-w-[22rem] rounded-3xl',
       )}
     >
       <header onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className={cn('shrink-0', phone && 'touch-none select-none')}>
