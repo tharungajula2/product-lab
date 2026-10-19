@@ -1,13 +1,15 @@
 import { notFound } from 'next/navigation';
-import { getDocumentData, getSortedDocumentsData } from '@/lib/notes/markdown';
+import { getDocumentData, getPublicDocumentsData, getSortedDocumentsData } from '@/lib/notes/markdown';
 import { extractHeadings, renderMarkdown, stripLeadingDescription } from '@/lib/notes/render';
 import { subjectNeighbours } from '@/lib/notes/library';
 import { SUBJECT_MAP } from '@/lib/notes/subjects';
 import { ReaderChrome } from '@/components/notes/reader/ReaderChrome';
 import { ReaderHeader, ReaderPager } from '@/components/notes/reader/ReaderParts';
 import { Metadata } from 'next';
+import { SITE_NAME } from '@/lib/site';
 import 'katex/dist/katex.min.css';
 
+// Every live note renders at its URL, whatever its visibility; only public ones are listed or indexed.
 export async function generateStaticParams() {
   const documents = getSortedDocumentsData();
   return documents.map((doc) => ({
@@ -43,12 +45,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: doc.title,
     description,
+    ...(doc.visibility !== 'public' && { robots: { index: false, follow: false } }),
     alternates: {
       canonical: `/notes/${resolvedParams.slug}`,
     },
     openGraph: {
       type: 'article',
-      siteName: 'Tharun Gajula',
+      siteName: SITE_NAME,
       url: `/notes/${resolvedParams.slug}`,
       title: doc.title,
       description,
@@ -99,7 +102,8 @@ export default async function NotePage({ params }: { params: Promise<{ slug: str
   }
 
   const headings = extractHeadings(doc.content);
-  const { prev, next } = subjectNeighbours(getSortedDocumentsData(), doc.slug);
+  // Related links come from public notes only; an unlisted note gets none.
+  const { prev, next } = subjectNeighbours(getPublicDocumentsData(), doc.slug);
   const { content, ...meta } = doc;
 
   const body =
