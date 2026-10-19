@@ -5,6 +5,7 @@ subject: finance
 format: masterclass
 order: 1
 status: live
+visibility: shelf
 updated: 2026-09-29
 verified: false
 tags:

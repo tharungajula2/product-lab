@@ -5,6 +5,7 @@ subject: ai
 format: masterclass
 order: 1
 status: live
+visibility: shelf
 updated: 2026-09-30
 verified: false
 tags:
