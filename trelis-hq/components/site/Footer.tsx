@@ -19,6 +19,7 @@ export function Footer() {
             <li><a className={linkClass} href={`mailto:${LINKS.email}`}>Email</a></li>
             <li><a className={linkClass} href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
             <li><a className={linkClass} href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><Link className={linkClass} href={LINKS.myWork}>My work</Link></li>
           </ul>
           <p className="text-ink-faint">
             Bengaluru · Built with{' '}
