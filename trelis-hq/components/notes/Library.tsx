@@ -1,5 +1,5 @@
 import type { DocumentMeta } from '@/lib/notes/markdown';
-import { SUBJECT_MAP, TOPIC_ORDER } from '@/lib/notes/subjects';
+import { SUBJECT_MAP, TOPIC_ORDER, UNLISTED_SUBJECTS } from '@/lib/notes/subjects';
 import { groupBySubject } from '@/lib/notes/library';
 import { FeaturedNoteCard, NoteCard } from './NoteCard';
 import { SubjectRows } from './SubjectRows';
@@ -7,7 +7,7 @@ import { SubjectRows } from './SubjectRows';
 // The Writing library (route /notes). Public notes only; a subject shows once it has one.
 export function Library({ docs }: { docs: DocumentMeta[] }) {
   const groups = groupBySubject(docs);
-  const subjects = TOPIC_ORDER.filter((t) => groups[t].length > 0);
+  const subjects = TOPIC_ORDER.filter((t) => !UNLISTED_SUBJECTS.includes(t) && groups[t].length > 0);
   const [lead, ...others] = subjects;
   const [featured, ...moreLead] = lead ? groups[lead] : [];
   const words = docs.reduce((sum, d) => sum + d.wordCount, 0);

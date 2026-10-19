@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getPublicDocumentsData } from '@/lib/notes/markdown';
+import { getLibraryDocumentsData } from '@/lib/notes/markdown';
 import { Library } from '@/components/notes/Library';
 import { SITE_NAME } from '@/lib/site';
 
@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function NotesPage() {
-  return <Library docs={getPublicDocumentsData()} />;
+  return <Library docs={getLibraryDocumentsData()} />;
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getPublicDocumentsData } from '@/lib/notes/markdown';
+import { getLibraryDocumentsData } from '@/lib/notes/markdown';
 import { SITE_DESCRIPTION } from '@/lib/site';
 import { Hero } from '@/components/home/Hero';
 import { AboutSection, ContactSection, GarageSection, ProductSection, WhySection, WritingSection } from '@/components/home/HomeSections';
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const docs = getPublicDocumentsData();
+  const docs = getLibraryDocumentsData();
   return (
     <div className="flex flex-col gap-16 pb-8 md:gap-24">
       <Hero />
