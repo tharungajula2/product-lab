@@ -7,7 +7,7 @@ import { useStore } from 'zustand';
 import { activeDistrict, useCity, useCityApi, type CityStoreApi } from '../store';
 import { labelAnchor } from './parts';
 import { env } from './env';
-import { fadeTexture, flatPlane, glowTexture, noRaycast } from './kit';
+import { flatPlane, glowTexture, noRaycast } from './kit';
 import { CameraRig, Controls, DIST } from './rig';
 import { Atmosphere, Ground, Halos } from './scene';
 import { CityModel } from './CityModel';
@@ -16,44 +16,85 @@ import { Clouds, Fireflies, Traffic } from './Life';
 // The 3D city. Loaded only on city pages, through a dynamic import, so three.js never reaches
 // any other page of the site.
 
-/** Soft glow under what is hovered or focused, and a beacon of light over the focused building. */
+/**
+ * Hover and selection.
+ * Hover (subtle): a soft glow under the building plus a light tint (CityModel).
+ * Selection (unmistakable, calm): the building takes its district tint, a solid ring in the
+ * district colour hugs its footprint with a slow ripple going out from it, the district gets a
+ * thin outline, and a map pin in the district colour with a contrasting rim floats above the
+ * roof. The pin keeps the same size on screen at every zoom and draws over the city, so it reads
+ * from any angle. Everything uses normal (not additive) blending, so it shows on the light sand
+ * by day as well as at night. Reduced motion: no ripple, no bob, no pulse.
+ */
+const INK = new THREE.Color('#1F2A24');
+const WHITE = new THREE.Color('#FFFFFF');
+
 function Highlights() {
   const api = useCityApi();
   const glow = useRef<THREE.Mesh>(null);
-  const beacon = useRef<THREE.Mesh>(null);
-  const area = useRef<THREE.Mesh>(null);
-  const mats = useMemo(
-    () => ({
-      glow: new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-      area: new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-      beacon: new THREE.MeshBasicMaterial({ map: fadeTexture(), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }),
-    }),
-    [],
-  );
-  const beaconGeo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(1, 1, 1, 24, 1, true);
-    g.translate(0, 0.5, 0);
-    return g;
+  const ring = useRef<THREE.Group>(null);
+  const ripple = useRef<THREE.Mesh>(null);
+  const area = useRef<THREE.Group>(null);
+  const pin = useRef<THREE.Group>(null);
+
+  const geo = useMemo(() => {
+    const flat = <T extends THREE.BufferGeometry>(g: T) => {
+      g.rotateX(-Math.PI / 2);
+      return g;
+    };
+    const head = new THREE.SphereGeometry(1, 28, 18);
+    head.translate(0, 2.55, 0);
+    const tip = new THREE.ConeGeometry(0.66, 1.9, 28);
+    tip.rotateX(Math.PI);
+    tip.translate(0, 1.05, 0);
+    return {
+      band: flat(new THREE.RingGeometry(0.84, 1, 96)),
+      edge: flat(new THREE.RingGeometry(1, 1.07, 96)),
+      fill: flat(new THREE.CircleGeometry(0.84, 64)),
+      thin: flat(new THREE.RingGeometry(0.985, 1, 160)),
+      head,
+      tip,
+    };
   }, []);
+
+  const mats = useMemo(() => {
+    const flatMat = (o: number) =>
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: o, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    return {
+      glow: new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+      band: flatMat(0.95),
+      edge: flatMat(0.4),
+      fill: flatMat(0.16),
+      ripple: flatMat(0),
+      area: flatMat(0.5),
+      pin: new THREE.MeshBasicMaterial({ toneMapped: false, depthTest: false, depthWrite: false, transparent: true }),
+      rim: new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide, toneMapped: false, depthTest: false, depthWrite: false, transparent: true }),
+    };
+  }, []);
+
   useEffect(
     () => () => {
       Object.values(mats).forEach((m) => m.dispose());
-      beaconGeo.dispose();
+      Object.values(geo).forEach((g) => g.dispose());
     },
-    [mats, beaconGeo],
+    [mats, geo],
   );
-  useFrame(({ clock }) => {
+
+  useFrame(({ clock, camera }) => {
     const s = api.getState();
     const { layout } = s;
-    const pulse = s.reducedMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 2.2) * 0.05;
     const n = env.night;
-    // Hover glow
+    const still = s.reducedMotion;
+    const t = clock.elapsedTime;
+
+    // Hover: a soft glow, deliberately quieter than selection.
     const g = glow.current;
     if (g) {
       const h = s.hovered;
       const b = h && layout.buildings[h];
       const d = h && !b ? layout.districts[h] : null;
       g.visible = !!(b || d);
+      const pulse = still ? 1 : 1 + Math.sin(t * 2.2) * 0.05;
       if (b) {
         g.position.set(b.x, 0.12, b.z);
         g.scale.setScalar(Math.max(b.w, b.d) * 2.6 * pulse);
@@ -65,38 +106,84 @@ function Highlights() {
       }
       mats.glow.opacity = 0.55 + 0.35 * n;
     }
-    // Focus: a beacon over the building, a wash over the district
+
     const f = s.focus;
     const fb = f?.kind === 'building' ? layout.buildings[f.key] : null;
     const did = activeDistrict(s);
     const fd = did ? layout.districts[did] : null;
-    const bc = beacon.current;
-    if (bc) {
-      bc.visible = !!fb;
-      if (fb) {
-        bc.position.set(fb.x, 0, fb.z);
-        const r = Math.max(fb.w, fb.d) * 0.62;
-        bc.scale.set(r, fb.h + 22, r);
-        mats.beacon.color.set(layout.districts[fb.districtId].colour);
-        mats.beacon.opacity = (0.32 + 0.3 * n) * (s.reducedMotion ? 1 : 0.85 + Math.sin(clock.elapsedTime * 1.6) * 0.15);
+    const colour = fd?.colour ?? '#2F5A3C';
+    for (const m of [mats.band, mats.fill, mats.ripple, mats.area, mats.pin]) m.color.set(colour);
+    // The rim and the ring's outer edge: dark ink by day, white at night, for contrast either way.
+    mats.edge.color.copy(INK).lerp(WHITE, n);
+    mats.edge.opacity = THREE.MathUtils.lerp(0.32, 0.75, n);
+    mats.rim.color.copy(WHITE);
+
+    // Footprint ring and ripple under the selected building (or round the selected landmark).
+    const r = ring.current, rp = ripple.current;
+    const target = fb ? { x: fb.x, z: fb.z, rr: Math.max(fb.w, fb.d) * 0.74 + 1, top: fb.h } : f?.kind === 'district' && fd ? { x: fd.x, z: fd.z, rr: fd.landmark.r * 1.9 + 1.5, top: fd.landmark.h } : null;
+    if (r) {
+      r.visible = !!target;
+      if (target) {
+        r.position.set(target.x, 0.16, target.z);
+        r.scale.setScalar(target.rr);
+        mats.fill.opacity = THREE.MathUtils.lerp(0.16, 0.24, n);
       }
     }
-    const ar = area.current;
-    if (ar) {
-      ar.visible = !!fd;
+    if (rp) {
+      rp.visible = !!target && !still;
+      if (target && !still) {
+        const k = (t % 2.6) / 2.6;
+        rp.position.set(target.x, 0.17, target.z);
+        rp.scale.setScalar(target.rr * (1 + 0.9 * k));
+        mats.ripple.opacity = 0.6 * Math.pow(1 - k, 1.6);
+      }
+    }
+
+    // The district's outline: thin, full strength when the district is open, quieter for a building.
+    const a = area.current;
+    if (a) {
+      a.visible = !!fd;
       if (fd) {
-        ar.position.set(fd.x, 0.07, fd.z);
-        ar.scale.setScalar(fd.r * 2.7);
-        mats.area.color.set(fd.colour);
-        mats.area.opacity = 0.16 + 0.22 * n;
+        a.position.set(fd.x, 0.15, fd.z);
+        a.scale.setScalar(fd.r + 1.2);
+        mats.area.opacity = f?.kind === 'district' ? 0.85 : 0.45;
+      }
+    }
+
+    // The pin: constant size on screen, floating just above the roof.
+    const p = pin.current;
+    if (p) {
+      p.visible = !!target;
+      if (target) {
+        const zoom = (camera as THREE.OrthographicCamera).zoom;
+        const sc = THREE.MathUtils.clamp(9.5 / zoom, 0.35, 8);
+        const bob = still ? 0 : Math.sin(t * 2) * 0.35 * sc;
+        p.position.set(target.x, target.top + 0.9 + bob, target.z);
+        p.scale.setScalar(sc);
       }
     }
   });
+
   return (
     <>
-      <mesh ref={area} geometry={flatPlane()} material={mats.area} raycast={noRaycast} renderOrder={3} visible={false} />
+      <group ref={area} visible={false}>
+        <mesh geometry={geo.thin} material={mats.area} raycast={noRaycast} renderOrder={3} />
+      </group>
       <mesh ref={glow} geometry={flatPlane()} material={mats.glow} raycast={noRaycast} renderOrder={4} visible={false} />
-      <mesh ref={beacon} geometry={beaconGeo} material={mats.beacon} raycast={noRaycast} renderOrder={5} visible={false} />
+      <group ref={ring} visible={false}>
+        <mesh geometry={geo.fill} material={mats.fill} raycast={noRaycast} renderOrder={5} />
+        <mesh geometry={geo.band} material={mats.band} raycast={noRaycast} renderOrder={6} />
+        <mesh geometry={geo.edge} material={mats.edge} raycast={noRaycast} renderOrder={6} />
+      </group>
+      <mesh ref={ripple} geometry={geo.band} material={mats.ripple} raycast={noRaycast} renderOrder={6} visible={false} />
+      <group ref={pin} visible={false}>
+        <group scale={1.16} position={[0, -0.32, 0]}>
+          <mesh geometry={geo.head} material={mats.rim} raycast={noRaycast} renderOrder={30} />
+          <mesh geometry={geo.tip} material={mats.rim} raycast={noRaycast} renderOrder={30} />
+        </group>
+        <mesh geometry={geo.head} material={mats.pin} raycast={noRaycast} renderOrder={31} />
+        <mesh geometry={geo.tip} material={mats.pin} raycast={noRaycast} renderOrder={31} />
+      </group>
     </>
   );
 }
