@@ -23,13 +23,13 @@ export async function generateMetadata({ params }: WritingPostPageProps): Promis
   }
 
   return {
-    title: `${post.title} — Tharun Gajula`,
+    title: post.title,
     description: post.description || post.title,
     alternates: { canonical: `/writing/${slug}` },
     openGraph: {
       title: post.title,
       description: post.description || post.title,
-      url: `https://tharungajula.vercel.app/writing/${slug}`,
+      url: `/writing/${slug}`,
     },
   };
 }

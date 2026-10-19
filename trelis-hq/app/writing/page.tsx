@@ -4,12 +4,12 @@ import { getWritingPosts } from '@/lib/writing/posts';
 
 export const metadata: Metadata = {
   title: 'Writing',
-  description: 'Articles, essays and long-form writing by Tharun Gajula.',
+  description: 'Writing on health, fitness, wellness and learning.',
   alternates: { canonical: '/writing' },
   openGraph: {
-    title: 'Writing — Tharun Gajula',
-    description: 'Articles, essays and long-form writing by Tharun Gajula.',
-    url: 'https://tharungajula.vercel.app/writing',
+    title: 'Writing · Trelis',
+    description: 'Writing on health, fitness, wellness and learning.',
+    url: '/writing',
   },
 };
 
@@ -35,7 +35,7 @@ export default function WritingPage() {
           Writing
         </h1>
         <p className="text-sm sm:text-base text-muted">
-          Articles, essays and notes on building, reading and learning.
+          Health, fitness, wellness, and what I am learning along the way.
         </p>
       </header>
 

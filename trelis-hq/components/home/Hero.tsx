@@ -16,10 +16,7 @@ export function Hero() {
             {hero.name}
           </h1>
           <p className="mt-5 font-display text-[clamp(1.375rem,1.1rem+1.1vw,2rem)] leading-snug text-ink-muted italic">
-            {hero.positioning} —{' '}
-            <span className="not-italic text-ink">
-              HI <span className="text-ink-faint">+</span> <span className="text-gold">AI</span>
-            </span>
+            {hero.positioning}
           </p>
           <p className="mt-6 max-w-[54ch] text-lede text-ink-muted">{hero.intro}</p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
