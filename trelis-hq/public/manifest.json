@@ -1,7 +1,7 @@
 {
   "name": "Trelis",
   "short_name": "Trelis",
-  "description": "A long-term vision for family health and wellness.",
+  "description": "Building the support a family leans on for health.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

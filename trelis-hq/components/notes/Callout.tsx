@@ -26,7 +26,7 @@ const CALLOUT_STYLES: Record<CalloutType, string> = {
   'permanent-rule': 'border-gold-mark bg-accent-glow',
   'never-confuse': 'border-warn bg-surface-sunken/60',
   'trap': 'border-bad bg-surface-sunken/60',
-  'mental-model': 'border-city-ai bg-surface-sunken/60',
+  'mental-model': 'border-accent-violet bg-surface-sunken/60',
   'key-insight': 'border-ok bg-surface-sunken/60',
 };
 

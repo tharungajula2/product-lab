@@ -54,7 +54,7 @@ const ResponsivePre = (props: React.ComponentPropsWithoutRef<'pre'> & { 'data-la
 // sets each author SVG's own max-width. SVGs are passed through untouched here, so KaTeX's
 // internal SVGs (roots, long arrows) keep KaTeX's own sizing.
 
-// h2/h3 keep their github-slugger id (cities deep-link to them) and gain a copy-link anchor.
+// h2/h3 keep their github-slugger id (stable deep links) and gain a copy-link anchor.
 // The reader handles the click (copies the URL); without JS it is a plain #link.
 function anchoredHeading(Tag: 'h2' | 'h3') {
   return function AnchoredHeading({ id, children, ...rest }: React.ComponentPropsWithoutRef<'h2'>) {
