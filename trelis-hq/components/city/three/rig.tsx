@@ -7,15 +7,20 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { useCityApi, type CameraCmd } from '../store';
 import { env } from './env';
 
-// Camera: an orthographic, isometric-leaning view over a city model. Orbit controls for free
-// roam (drag pans, right-drag or two-finger twist turns, wheel or pinch zooms) and a queue of
-// short eased moves for everything else: building and district focus and the tour. The city
-// opens straight into its normal view. Framing measures the HUD panels so the subject sits in
-// the free space.
+// Camera: an orthographic view over a city model with a free orbit camera.
+// Mouse: left-drag rotates (around the city centre, or the open building), right- or
+// shift-drag pans, wheel zooms. Touch: one finger rotates, two fingers pan and pinch.
+// Keys arrive as camera commands from the city (arrows pan, Q/E rotate, +/- zoom).
+// Short eased moves handle building and district focus, the tour and Reset view.
+// The HUD panels are kept clear with a camera view offset, so the orbit centre stays on the
+// subject while the subject sits in the free space beside the panel.
 
 export const ISO_EL = Math.atan(1 / Math.SQRT2);
 export const HOME_AZ = Math.PI / 4;
 export const DIST = 420;
+/** Vertical angle limits: never below the ground, never straight overhead (about 20°–75°). */
+const MIN_EL = THREE.MathUtils.degToRad(20);
+const MAX_EL = THREE.MathUtils.degToRad(75);
 
 interface Pose {
   target: THREE.Vector3;
@@ -38,7 +43,8 @@ function readPose(camera: THREE.OrthographicCamera, controls: OrbitControls): Po
 }
 
 function applyPose(p: Pose, camera: THREE.OrthographicCamera, controls: OrbitControls) {
-  const off = new THREE.Vector3(Math.sin(p.az) * Math.cos(p.el), Math.sin(p.el), Math.cos(p.az) * Math.cos(p.el)).multiplyScalar(DIST);
+  const el = THREE.MathUtils.clamp(p.el, MIN_EL, MAX_EL);
+  const off = new THREE.Vector3(Math.sin(p.az) * Math.cos(el), Math.sin(el), Math.cos(p.az) * Math.cos(el)).multiplyScalar(DIST);
   controls.target.copy(p.target);
   camera.position.copy(p.target).add(off);
   camera.zoom = p.zoom;
@@ -72,21 +78,9 @@ function measureInsets(canvas: HTMLElement): Insets {
   return out;
 }
 
-/** The target that puts world point `c` in the middle of the free area between the panels. */
-function framed(c: THREE.Vector3, zoom: number, az: number, el: number, ins: Insets): THREE.Vector3 {
-  const dx = (ins.l - ins.r) / 2;
-  const dy = (ins.t - ins.b) / 2;
-  const right = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az));
-  const away = new THREE.Vector3(-Math.sin(az), 0, -Math.cos(az));
-  return c
-    .clone()
-    .addScaledVector(right, -dx / zoom)
-    .addScaledVector(away, dy / (zoom * Math.max(0.2, Math.sin(el))));
-}
-
-function fitZoom(radius: number, w: number, h: number, ins: Insets, full = false) {
-  const fw = Math.max(160, w - (full ? 0 : ins.l + ins.r));
-  const fh = Math.max(160, h - (full ? 0 : ins.t + ins.b));
+function fitZoom(radius: number, w: number, h: number, ins: Insets) {
+  const fw = Math.max(160, w - ins.l - ins.r);
+  const fh = Math.max(160, h - ins.t - ins.b);
   const byW = fw / (radius * 2.04);
   const byH = fh / (radius * 2 * Math.sin(ISO_EL) + 34 * Math.cos(ISO_EL));
   // Portrait phones: crop the sides rather than shrink the city to a strip (panning reaches them).
@@ -103,13 +97,17 @@ export function Controls() {
   const controls = useMemo(() => {
     const c = new OrbitControls(camera, gl.domElement);
     c.enableDamping = true;
-    c.dampingFactor = 0.1;
+    c.dampingFactor = 0.08;
+    c.rotateSpeed = 0.7;
+    c.panSpeed = 0.9;
+    c.zoomSpeed = 1.05;
     c.screenSpacePanning = false;
-    c.minPolarAngle = 0.22;
-    c.maxPolarAngle = 1.25;
-    c.zoomSpeed = 1.1;
-    c.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
-    c.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+    // Polar angle is measured from straight down: 90° − elevation.
+    c.minPolarAngle = Math.PI / 2 - MAX_EL;
+    c.maxPolarAngle = Math.PI / 2 - MIN_EL;
+    // Left rotates (shift/ctrl + left pans, built in), right pans, wheel or middle zooms.
+    c.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+    c.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
     return c;
   }, [camera, gl]);
   useEffect(() => {
@@ -122,7 +120,10 @@ export function Controls() {
       set({ controls: null });
     };
   }, [controls, set, invalidate]);
-  useFrame(() => controls.update(), -1);
+  useFrame(() => {
+    // update() returns true while damping is still settling: keep frames coming until it stops.
+    if (controls.update()) invalidate();
+  }, -1);
   return null;
 }
 
@@ -131,11 +132,10 @@ export function CameraRig() {
   const controls = useThree((s) => s.controls) as OrbitControls | null;
   const invalidate = useThree((s) => s.invalidate);
   const size = useThree((s) => s.size);
-  const gl = useThree((s) => s.gl);
-  const camera = useThree((s) => s.camera) as THREE.OrthographicCamera;
   const queue = useRef<CameraCmd[]>([]);
   const started = useRef(false);
   const insets = useRef<Insets | null>(null);
+  const offset = useRef('');
   const fly = useRef<{ from: Pose; to: Pose; t: number; dur: number } | null>(null);
   const radius = api.getState().layout.radius;
 
@@ -149,7 +149,7 @@ export function CameraRig() {
     [api, invalidate],
   );
 
-  // Any drag or wheel cancels a flight in progress.
+  // Any drag or wheel cancels a move in progress.
   useEffect(() => {
     if (!controls) return;
     const cancel = () => {
@@ -159,42 +159,7 @@ export function CameraRig() {
     return () => controls.removeEventListener('start', cancel);
   }, [controls]);
 
-  // Two-finger twist turns the city.
-  useEffect(() => {
-    if (!controls) return;
-    const el = gl.domElement;
-    let last: number | null = null;
-    const angle = (e: TouchEvent) => Math.atan2(e.touches[1].clientY - e.touches[0].clientY, e.touches[1].clientX - e.touches[0].clientX);
-    const onStart = (e: TouchEvent) => {
-      last = e.touches.length === 2 ? angle(e) : null;
-    };
-    const onMove = (e: TouchEvent) => {
-      if (e.touches.length !== 2 || last === null) return;
-      const a = angle(e);
-      const d = wrap(a - last);
-      last = a;
-      if (Math.abs(d) < 0.002) return;
-      const off = camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), d);
-      camera.position.copy(controls.target).add(off);
-      controls.update();
-      invalidate();
-    };
-    const onEnd = (e: TouchEvent) => {
-      last = e.touches.length === 2 ? angle(e) : null;
-    };
-    el.addEventListener('touchstart', onStart, { passive: true });
-    el.addEventListener('touchmove', onMove, { passive: true });
-    el.addEventListener('touchend', onEnd, { passive: true });
-    el.addEventListener('touchcancel', onEnd, { passive: true });
-    return () => {
-      el.removeEventListener('touchstart', onStart);
-      el.removeEventListener('touchmove', onMove);
-      el.removeEventListener('touchend', onEnd);
-      el.removeEventListener('touchcancel', onEnd);
-    };
-  }, [controls, gl, camera, invalidate]);
-
-  // Re-frame after the stage changes size, unless something else owns the camera.
+  // Re-frame after the stage changes size.
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
@@ -204,8 +169,8 @@ export function CameraRig() {
     const t = window.setTimeout(() => {
       insets.current = null;
       const s = api.getState();
-      if (s.mode === 'roam' && !s.focus) queue.current.push({ kind: 'home' });
-      else if (s.focus?.kind === 'building') queue.current.push({ kind: 'building', key: s.focus.key });
+      if (s.focus?.kind === 'building') queue.current.push({ kind: 'building', key: s.focus.key });
+      else if (!s.focus || s.focus.kind === 'welcome') queue.current.push({ kind: 'home' });
       invalidate();
     }, 160);
     return () => window.clearTimeout(t);
@@ -219,36 +184,50 @@ export function CameraRig() {
     const { reducedMotion, layout } = s;
     if (queue.current.length || !insets.current) insets.current = measureInsets(state.gl.domElement);
     const ins = insets.current;
-    const fit = fitZoom(radius, state.size.width, state.size.height, ins);
+    const { width: W, height: H } = state.size;
+    const fit = fitZoom(radius, W, H, ins);
     env.fit = fit;
-    const homeTarget = framed(new THREE.Vector3(0, 0, 0), fit, HOME_AZ, ISO_EL, ins);
-    c.minZoom = fit * 0.55;
+    c.minZoom = fit * 0.6;
     c.maxZoom = fit * 9;
+
+    // Shift the picture so the orbit centre sits in the middle of the free space.
+    const ox = Math.round((ins.r - ins.l) / 2), oy = Math.round((ins.b - ins.t) / 2);
+    const key = `${W}|${H}|${ox}|${oy}`;
+    if (key !== offset.current) {
+      offset.current = key;
+      if (ox || oy) cam.setViewOffset(W, H, ox, oy, W, H);
+      else cam.clearViewOffset();
+    }
 
     // Keep the target over the city.
     const t = c.target;
     const len = Math.hypot(t.x, t.z);
-    if (len > radius) {
-      const k = radius / len;
+    if (len > radius * 0.92) {
+      const k = (radius * 0.92) / len;
       cam.position.x += t.x * k - t.x;
       cam.position.z += t.z * k - t.z;
       t.set(t.x * k, t.y, t.z * k);
     }
 
-    const home: Pose = { target: homeTarget, zoom: fit, az: HOME_AZ, el: ISO_EL };
+    const home: Pose = { target: new THREE.Vector3(0, 0, 0), zoom: fit, az: HOME_AZ, el: ISO_EL };
+    const buildingPose = (k: string, from: Pose): Partial<Pose> | null => {
+      const b = layout.buildings[k];
+      if (!b) return null;
+      const z = THREE.MathUtils.clamp(from.zoom < fit * 3 ? fit * 3.8 : from.zoom, fit * 3, fit * 7);
+      return { target: new THREE.Vector3(b.x, b.h * 0.4, b.z), zoom: z, el: THREE.MathUtils.clamp(from.el, 0.5, 0.8) };
+    };
+    const districtPose = (id: string, from: Pose): Partial<Pose> | null => {
+      const d = layout.districts[id];
+      if (!d) return null;
+      return { target: new THREE.Vector3(d.x, 2, d.z), zoom: fit * (d.hub ? 2.0 : 2.4), el: THREE.MathUtils.clamp(from.el, 0.5, 0.85) };
+    };
 
+    // The city opens straight into its normal view, or at the deep-linked place.
     if (!started.current) {
       started.current = true;
       const f = s.focus;
-      const b = f?.kind === 'building' ? layout.buildings[f.key] : null;
-      const d = f?.kind === 'district' ? layout.districts[f.id] : null;
-      if (b) {
-        const z = fit * 3.8;
-        applyPose({ ...home, target: framed(new THREE.Vector3(b.x, b.h * 0.4, b.z), z, HOME_AZ, 0.62, ins), zoom: z, el: 0.62 }, cam, c);
-      } else if (d) {
-        const z = fit * (d.hub ? 2.0 : 2.4);
-        applyPose({ ...home, target: framed(new THREE.Vector3(d.x, 2, d.z), z, HOME_AZ, ISO_EL, ins), zoom: z }, cam, c);
-      } else applyPose(home, cam, c);
+      const dest = (f?.kind === 'building' && buildingPose(f.key, home)) || (f?.kind === 'district' && districtPose(f.id, home)) || {};
+      applyPose({ ...home, ...dest }, cam, c);
     }
 
     for (const cmd of queue.current.splice(0)) {
@@ -256,36 +235,30 @@ export function CameraRig() {
       const go = (to: Partial<Pose>, dur: number) => {
         fly.current = { from: readPose(cam, c), to: { ...base, ...to }, t: 0, dur: reducedMotion ? 0.001 : dur };
       };
-      const buildingPose = (key: string, from: Pose): Partial<Pose> | null => {
-        const b = layout.buildings[key];
-        if (!b) return null;
-        const z = THREE.MathUtils.clamp(from.zoom < fit * 3 ? fit * 3.8 : from.zoom, fit * 3, fit * 7);
-        const el = THREE.MathUtils.clamp(from.el, 0.5, 0.8);
-        return { target: framed(new THREE.Vector3(b.x, b.h * 0.4, b.z), z, from.az, el, ins), zoom: z, el };
-      };
-      const districtPose = (id: string, from: Pose): Partial<Pose> | null => {
-        const d = layout.districts[id];
-        if (!d) return null;
-        const z = fit * (d.hub ? 2.0 : 2.4);
-        const el = THREE.MathUtils.clamp(from.el, 0.5, 0.85);
-        return { target: framed(new THREE.Vector3(d.x, 2, d.z), z, from.az, el, ins), zoom: z, el };
-      };
-      const travel = (to: Partial<Pose>, from: Pose) => {
-        const d = to.target ? to.target.distanceTo(from.target) : 0;
+      const travel = (to: Partial<Pose>) => {
+        const d = to.target ? to.target.distanceTo(base.target) : 0;
         return THREE.MathUtils.clamp(0.55 + d / 220, 0.6, 1.1);
       };
-
-      if (cmd.kind === 'home') go({ target: homeTarget, zoom: fit, az: HOME_AZ, el: ISO_EL }, 0.9);
-      else if (cmd.kind === 'zoomIn') go({ zoom: Math.min(fit * 9, base.zoom * 1.4) }, 0.45);
-      else if (cmd.kind === 'zoomOut') go({ zoom: Math.max(fit * 0.55, base.zoom / 1.4) }, 0.45);
-      else if (cmd.kind === 'rotateLeft') go({ az: base.az + Math.PI / 4 }, 0.8);
-      else if (cmd.kind === 'rotateRight') go({ az: base.az - Math.PI / 4 }, 0.8);
-      else if (cmd.kind === 'building') {
+      if (cmd.kind === 'home') go(home, 0.9);
+      else if (cmd.kind === 'zoomIn') go({ zoom: Math.min(fit * 9, base.zoom * 1.4) }, 0.4);
+      else if (cmd.kind === 'zoomOut') go({ zoom: Math.max(fit * 0.6, base.zoom / 1.4) }, 0.4);
+      else if (cmd.kind === 'rotateLeft') go({ az: base.az + Math.PI / 8 }, 0.45);
+      else if (cmd.kind === 'rotateRight') go({ az: base.az - Math.PI / 8 }, 0.45);
+      else if (cmd.kind === 'pan') {
+        // Screen-relative pan on the ground: a fixed number of pixels whatever the zoom.
+        const step = 90 / base.zoom;
+        const right = new THREE.Vector3(Math.cos(base.az), 0, -Math.sin(base.az));
+        const away = new THREE.Vector3(-Math.sin(base.az), 0, -Math.cos(base.az));
+        const target = base.target.clone().addScaledVector(right, cmd.dx * step).addScaledVector(away, cmd.dy * step);
+        const l = Math.hypot(target.x, target.z);
+        if (l > radius * 0.92) target.multiplyScalar((radius * 0.92) / l);
+        go({ target }, 0.3);
+      } else if (cmd.kind === 'building') {
         const to = buildingPose(cmd.key, base);
-        if (to) go(to, travel(to, base));
+        if (to) go(to, travel(to));
       } else if (cmd.kind === 'district') {
         const to = districtPose(cmd.id, base);
-        if (to) go(to, travel(to, base));
+        if (to) go(to, travel(to));
       }
     }
 

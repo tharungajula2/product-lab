@@ -201,7 +201,7 @@ function WelcomeBody() {
       ) : null}
       {notes.welcome ? <div className="prose city-prose mt-6">{notes.welcome}</div> : null}
       {!can3d ? null : (
-        <p className="mt-6 text-[13px] text-ink-muted">Drag to move, scroll or pinch to zoom, right-drag or twist to turn. Tap any building to open its note.</p>
+        <p className="mt-6 text-[13px] text-ink-muted">Drag to rotate, right-drag or two fingers to pan, scroll or pinch to zoom. Tap any building to open its note.</p>
       )}
     </>
   );

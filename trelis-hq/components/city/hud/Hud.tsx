@@ -169,9 +169,9 @@ export function CameraRail() {
     <div data-hud={phone ? undefined : 'bottom'} className={cn('city-glass pointer-events-auto flex gap-0.5 rounded-2xl p-1', phone ? 'flex-col' : 'items-center')}>
       <GlassButton label="Zoom in (+)" onClick={() => cam({ kind: 'zoomIn' })}><Plus className="size-4" /></GlassButton>
       <GlassButton label="Zoom out (−)" onClick={() => cam({ kind: 'zoomOut' })}><Minus className="size-4" /></GlassButton>
-      <GlassButton label="Turn left (Q)" onClick={() => cam({ kind: 'rotateLeft' })}><RotateCcw className="size-4" /></GlassButton>
-      <GlassButton label="Turn right (E)" onClick={() => cam({ kind: 'rotateRight' })}><RotateCw className="size-4" /></GlassButton>
-      <GlassButton label="Whole city (H)" onClick={() => cam({ kind: 'home' })}><Home className="size-4" /></GlassButton>
+      <GlassButton label="Rotate left (Q)" onClick={() => cam({ kind: 'rotateLeft' })}><RotateCcw className="size-4" /></GlassButton>
+      <GlassButton label="Rotate right (E)" onClick={() => cam({ kind: 'rotateRight' })}><RotateCw className="size-4" /></GlassButton>
+      <GlassButton label="Reset view (H)" onClick={() => cam({ kind: 'home' })}><Home className="size-4" /></GlassButton>
     </div>
   );
 }
@@ -252,14 +252,15 @@ export function HelpDialog() {
   }, [open]);
   if (!open) return null;
   const keys: [string, string][] = [
-    ['← →', 'Previous / next building'],
+    ['← →', 'Previous / next building (while a note is open)'],
+    ['Arrows', 'Pan the camera'],
     ['Space', 'Play or pause the tour'],
     ['T', 'Grand Tour (resumes where you left off)'],
     ['G · R', 'City · Reading mode'],
     ['L', 'Directory of every building'],
     ['+ −', 'Zoom'],
-    ['Q E', 'Turn the city'],
-    ['H', 'Whole city'],
+    ['Q E', 'Rotate'],
+    ['H', 'Reset view'],
     ['F', 'Full screen'],
     ['Esc', 'Close the panel or leave a mode'],
   ];
@@ -280,7 +281,7 @@ export function HelpDialog() {
           ))}
         </dl>
         <p className="mt-5 border-t border-hairline pt-4 text-[13px] leading-relaxed text-ink-muted">
-          Mouse: drag to move, scroll to zoom, right-drag to turn. Touch: drag to move, pinch to zoom, twist with two fingers to turn. Tap any building to open its note.
+          Mouse: drag to rotate, right-drag or shift-drag to pan, scroll to zoom. Touch: one finger rotates, two fingers pan and pinch to zoom. Tap any building to open its note.
         </p>
       </div>
     </div>
@@ -308,7 +309,7 @@ export function Hint() {
   if (!ready || gone || (focus && focus.kind !== 'welcome')) return null;
   return (
     <p className="city-glass tg-fade-up pointer-events-none rounded-full px-4 py-2 text-[12.5px] text-ink-muted">
-      {touch ? 'Drag to move · pinch to zoom · twist to turn · tap a building' : 'Drag to move · scroll to zoom · right-drag to turn · click a building'}
+      {touch ? 'Drag to rotate · two fingers to pan and zoom · tap a building' : 'Drag to rotate · right-drag to pan · scroll to zoom · click a building'}
     </p>
   );
 }
