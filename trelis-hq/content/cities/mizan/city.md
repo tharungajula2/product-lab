@@ -6,6 +6,7 @@ tagline: "A home health and wellness company, from the first blood test to the l
 summary: "Mizan Health is a mock company: a technology-led home health and wellness platform headquartered in Dubai, serving the UAE, Saudi Arabia, Qatar and Kuwait, with its technology and operations team in Bengaluru. Walk the city to learn how such a company works, from the human body to the tax return."
 status: baseline
 updated: 2026-10-19
+theme: desert-city
 districts:
   - the-gate
   - body-quarter

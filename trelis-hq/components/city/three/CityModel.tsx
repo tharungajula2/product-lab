@@ -4,7 +4,8 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useCity, useCityApi } from '../store';
-import { buildCityParts, type AnimGroup } from './parts';
+import type { AnimGroup } from './parts';
+import { worldTheme } from './themes';
 import { buildBatches, disposeBatches, materials, type Batch } from './kit';
 import { env } from './env';
 
@@ -30,7 +31,7 @@ export function CityModel() {
   const layout = useCity((s) => s.layout);
   const lite = useCity((s) => s.lite);
 
-  const parts = useMemo(() => buildCityParts(layout, lite), [layout, lite]);
+  const parts = useMemo(() => worldTheme(layout.theme).buildParts(layout, lite), [layout, lite]);
   const solid = useMemo(() => buildBatches(parts.solid, { shadows: !lite, raycast: false }), [parts, lite]);
   const decor = useMemo(() => buildBatches(parts.decor, { shadows: !lite, raycast: false }), [parts, lite]);
   useEffect(
@@ -165,12 +166,12 @@ export function CityModel() {
       if (o.startsWith('d:')) {
         const d = layout.districts[o.slice(2)];
         const w = d.landmark.r * 2.6;
-        dummy.position.set(d.x, 0, d.z);
+        dummy.position.set(d.x, d.y, d.z);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(w, d.landmark.h, w);
       } else {
         const b = layout.buildings[o];
-        dummy.position.set(b.x, 0, b.z);
+        dummy.position.set(b.x, b.y, b.z);
         dummy.rotation.set(0, b.rot, 0);
         dummy.scale.set(b.w + 0.6, b.h + 2.2, b.d + 0.6);
       }

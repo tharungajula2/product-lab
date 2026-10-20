@@ -9,9 +9,10 @@ import { labelAnchor } from './parts';
 import { env } from './env';
 import { flatPlane, glowTexture, noRaycast } from './kit';
 import { CameraRig, Controls, DIST } from './rig';
-import { Atmosphere, Ground, Halos } from './scene';
+import { Atmosphere, Halos } from './scene';
 import { CityModel } from './CityModel';
-import { Clouds, Fireflies, Traffic } from './Life';
+import { Clouds, Fireflies } from './Life';
+import { worldTheme } from './themes';
 
 // The 3D city. Loaded only on city pages, through a dynamic import, so three.js never reaches
 // any other page of the site.
@@ -96,11 +97,11 @@ function Highlights() {
       g.visible = !!(b || d);
       const pulse = still ? 1 : 1 + Math.sin(t * 2.2) * 0.05;
       if (b) {
-        g.position.set(b.x, 0.12, b.z);
+        g.position.set(b.x, b.y + 0.12, b.z);
         g.scale.setScalar(Math.max(b.w, b.d) * 2.6 * pulse);
         mats.glow.color.set(layout.districts[b.districtId].colour);
       } else if (d) {
-        g.position.set(d.x, 0.12, d.z);
+        g.position.set(d.x, d.y + 0.12, d.z);
         g.scale.setScalar(d.landmark.r * 4.5 * pulse);
         mats.glow.color.set(d.colour);
       }
@@ -120,11 +121,11 @@ function Highlights() {
 
     // Footprint ring and ripple under the selected building (or round the selected landmark).
     const r = ring.current, rp = ripple.current;
-    const target = fb ? { x: fb.x, z: fb.z, rr: Math.max(fb.w, fb.d) * 0.74 + 1, top: fb.h } : f?.kind === 'district' && fd ? { x: fd.x, z: fd.z, rr: fd.landmark.r * 1.9 + 1.5, top: fd.landmark.h } : null;
+    const target = fb ? { x: fb.x, y: fb.y, z: fb.z, rr: Math.max(fb.w, fb.d) * 0.74 + 1, top: fb.y + fb.h } : f?.kind === 'district' && fd ? { x: fd.x, y: fd.y, z: fd.z, rr: fd.landmark.r * 1.9 + 1.5, top: fd.y + fd.landmark.h } : null;
     if (r) {
       r.visible = !!target;
       if (target) {
-        r.position.set(target.x, 0.16, target.z);
+        r.position.set(target.x, target.y + 0.16, target.z);
         r.scale.setScalar(target.rr);
         mats.fill.opacity = THREE.MathUtils.lerp(0.16, 0.24, n);
       }
@@ -133,7 +134,7 @@ function Highlights() {
       rp.visible = !!target && !still;
       if (target && !still) {
         const k = (t % 2.6) / 2.6;
-        rp.position.set(target.x, 0.17, target.z);
+        rp.position.set(target.x, target.y + 0.17, target.z);
         rp.scale.setScalar(target.rr * (1 + 0.9 * k));
         mats.ripple.opacity = 0.6 * Math.pow(1 - k, 1.6);
       }
@@ -144,7 +145,7 @@ function Highlights() {
     if (a) {
       a.visible = !!fd;
       if (fd) {
-        a.position.set(fd.x, 0.15, fd.z);
+        a.position.set(fd.x, fd.y + 0.15, fd.z);
         a.scale.setScalar(fd.r + 1.2);
         mats.area.opacity = f?.kind === 'district' ? 0.85 : 0.45;
       }
@@ -202,8 +203,8 @@ function LinkArcs() {
       .filter(Boolean)
       .map((b) => {
         const dist = Math.hypot(b.x - a.x, b.z - a.z);
-        const p0 = new THREE.Vector3(a.x, a.landmark.h * 0.7, a.z);
-        const p2 = new THREE.Vector3(b.x, b.landmark.h * 0.7, b.z);
+        const p0 = new THREE.Vector3(a.x, a.y + a.landmark.h * 0.7, a.z);
+        const p2 = new THREE.Vector3(b.x, b.y + b.landmark.h * 0.7, b.z);
         const p1 = p0.clone().lerp(p2, 0.5).setY(Math.max(p0.y, p2.y) + 10 + dist * 0.18);
         const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
         const geo = new THREE.TubeGeometry(curve, 48, 0.28, 6, false);
@@ -523,8 +524,10 @@ export default function World() {
   const api = useCityApi();
   const lite = useCity((s) => s.lite);
   const name = useCity((s) => s.city.name);
-  // Scenery tones follow the city's look; set before any frame reads them.
-  env.look = useCity((s) => s.layout.look);
+  const theme = worldTheme(useCity((s) => s.layout.theme));
+  // The scenery tones are the theme's; set before any frame reads them.
+  env.tones = theme.tones;
+  const { Ground, Life } = theme;
   const frameloop = useFrameloop(api);
   const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? 1.25 : DPR_MAX, window.devicePixelRatio || 1)));
   return (
@@ -543,7 +546,7 @@ export default function World() {
       <Ground />
       <Halos />
       <CityModel />
-      <Traffic />
+      <Life />
       <Clouds />
       <Fireflies />
       <Highlights />

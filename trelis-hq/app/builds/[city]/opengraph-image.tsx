@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { cityData, getCityIds, loadCity } from '@/lib/cities/load';
-import { layoutCity } from '@/lib/cities/layout';
+import { lanePath, layoutCity, outlinePath } from '@/lib/cities/layout';
 import { MARK_FULL } from '@/components/site/mark-paths';
 
 // Link preview for each city: its name and tagline beside its generated plan. Built at build time.
@@ -75,7 +75,14 @@ export default async function Image({ params }: { params: Promise<{ city: string
         </div>
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingRight: 40 }}>
           <svg width={500} height={500} viewBox={`${-R} ${-R} ${R * 2} ${R * 2}`}>
-            <circle cx={0} cy={0} r={R - 2} fill="#FFFDF8" stroke="#D0C8B7" strokeWidth={1.4} />
+            {outlinePath(L) ? (
+              <path d={outlinePath(L)!} fill="#FFFDF8" stroke="#D0C8B7" strokeWidth={1.4} />
+            ) : (
+              <circle cx={0} cy={0} r={R - 2} fill="#FFFDF8" stroke="#D0C8B7" strokeWidth={1.4} />
+            )}
+            {L.lanes.map((l, i) => (
+              <path key={i} d={lanePath(l)} fill="none" stroke="#D0C8B7" strokeWidth={l.w} strokeLinecap="round" strokeLinejoin="round" />
+            ))}
             {L.roads.rings.map((r) => (
               <circle key={r.r} cx={0} cy={0} r={r.r} fill="none" stroke="#D0C8B7" strokeWidth={r.w} />
             ))}

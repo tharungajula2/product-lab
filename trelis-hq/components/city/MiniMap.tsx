@@ -1,5 +1,5 @@
 import type { CityData } from '@/lib/cities/types';
-import { layoutCity } from '@/lib/cities/layout';
+import { lanePath, layoutCity, outlinePath } from '@/lib/cities/layout';
 import { cn } from '@/lib/utils';
 
 // A small plan of a city, drawn from its generated layout: districts as tinted discs on their
@@ -8,9 +8,17 @@ export function MiniMap({ city, className }: { city: CityData; className?: strin
   const L = layoutCity(city);
   const R = L.radius;
   const vb = `${-R} ${-R} ${R * 2} ${R * 2}`;
+  const outline = outlinePath(L);
   return (
     <svg viewBox={vb} className={cn('h-auto w-full', className)} role="img" aria-label={`Plan of ${city.name}: ${city.districts.length} districts around a central plaza`}>
-      <circle r={R - 2} fill="var(--surface-raised)" stroke="var(--hairline-strong)" strokeWidth={1.2} />
+      {outline ? (
+        <path d={outline} fill="var(--surface-raised)" stroke="var(--hairline-strong)" strokeWidth={1.2} />
+      ) : (
+        <circle r={R - 2} fill="var(--surface-raised)" stroke="var(--hairline-strong)" strokeWidth={1.2} />
+      )}
+      {L.lanes.map((l, i) => (
+        <path key={i} d={lanePath(l)} fill="none" stroke="var(--hairline-strong)" strokeWidth={l.w} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
+      ))}
       {L.roads.rings.map((r) => (
         <circle key={r.r} r={r.r} fill="none" stroke="var(--hairline-strong)" strokeWidth={r.w} opacity={0.8} />
       ))}

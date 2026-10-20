@@ -214,12 +214,12 @@ export function CameraRig() {
       const b = layout.buildings[k];
       if (!b) return null;
       const z = THREE.MathUtils.clamp(from.zoom < fit * 3 ? fit * 3.8 : from.zoom, fit * 3, fit * 7);
-      return { target: new THREE.Vector3(b.x, b.h * 0.4, b.z), zoom: z, el: THREE.MathUtils.clamp(from.el, 0.5, 0.8) };
+      return { target: new THREE.Vector3(b.x, b.y + b.h * 0.4, b.z), zoom: z, el: THREE.MathUtils.clamp(from.el, 0.5, 0.8) };
     };
     const districtPose = (id: string, from: Pose): Partial<Pose> | null => {
       const d = layout.districts[id];
       if (!d) return null;
-      return { target: new THREE.Vector3(d.x, 2, d.z), zoom: fit * (d.hub ? 2.0 : 2.4), el: THREE.MathUtils.clamp(from.el, 0.5, 0.85) };
+      return { target: new THREE.Vector3(d.x, d.y + 2, d.z), zoom: fit * (d.hub ? 2.0 : 2.4), el: THREE.MathUtils.clamp(from.el, 0.5, 0.85) };
     };
 
     // The city opens straight into its normal view, or at the deep-linked place.
