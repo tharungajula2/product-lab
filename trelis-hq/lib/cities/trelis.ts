@@ -80,7 +80,14 @@ function resolveFloor(f: FloorConfig, where: string, deps: TrelisDeps, problems:
       return null;
     }
     const anchor = new Slugger().slug(hit.title);
-    return { title: f.title ?? hit.title, markdown: hit.body, lede: deps.ledeOf(hit.body), source: { href: `${href}#${anchor}`, label: doc.title } };
+    // The first few prose paragraphs, so the panel can pass over a meta line ("All counts in this section…").
+    const lede = hit.body
+      .split(/\n\s*\n/)
+      .map((p) => deps.ledeOf(p))
+      .filter(Boolean)
+      .slice(0, 3)
+      .join('\n');
+    return { title: f.title ?? hit.title, markdown: hit.body, lede, source: { href: `${href}#${anchor}`, label: doc.title } };
   }
   let city: CitySource;
   try {

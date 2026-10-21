@@ -144,6 +144,29 @@ function Connected({ d }: { d: CityDistrict }) {
   );
 }
 
+/** Sentences that talk about the note rather than its subject: counts, sources, dates, "this section". */
+const META = [
+  /\b(this|the) (section|note|part|chapter|page|floor)\b/i,
+  /\ball (counts|numbers|figures|data)\b/i,
+  /\bcounted from\b/i,
+  /\b(are|is) (real|illustrative)\b/i,
+  /\bsources?\b/i,
+  /\b(updated|last checked|as of)\b/i,
+  /·.*\b(19|20)\d{2}\b/,
+  /^(about|note|disclaimer)\b/i,
+];
+
+/** A building's preview: its first real content sentence, skipping meta and disclaimer lines and fragments. */
+export function previewLine(text: string): string {
+  const sentences = text
+    .split(/\n+|(?<=[.!?])\s+(?=["“(]?[A-Z0-9₹])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const real = sentences.find((s) => s.split(/\s+/).length >= 4 && !META.some((re) => re.test(s)));
+  const line = real ?? sentences[0] ?? text;
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
 function BuildingList({ d }: { d: CityDistrict }) {
   const api = useCityApi();
   const read = useCity((s) => s.progress.read);
@@ -160,7 +183,7 @@ function BuildingList({ d }: { d: CityDistrict }) {
                 {b.title}
                 {read.includes(b.key) ? <Check aria-label="read" className="size-3.5 shrink-0 text-gold" strokeWidth={3} /> : null}
               </span>
-              {b.lede ? <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-ink-muted">{b.lede}</span> : null}
+              {b.lede ? <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-ink-muted">{previewLine(b.lede)}</span> : null}
             </span>
           </button>
         </li>
