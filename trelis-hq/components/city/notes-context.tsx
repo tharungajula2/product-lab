@@ -2,13 +2,13 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 
-// Server-rendered notes handed to the client city: the welcome, each building and district intros.
+// What the server rendered for the HUD: the welcome note, and the floor page the address bar is on
+// (the floor's own page, shown in the panel). Floors load one at a time, as their pages.
 export interface CityNotesValue {
   welcome: ReactNode;
-  buildings: Record<string, ReactNode>;
-  intros: Record<string, ReactNode>;
+  floor: { key: string; node: ReactNode } | null;
 }
 
-export const CityNotesContext = createContext<CityNotesValue>({ welcome: null, buildings: {}, intros: {} });
+export const CityNotesContext = createContext<CityNotesValue>({ welcome: null, floor: null });
 
 export const useCityNotes = () => useContext(CityNotesContext);

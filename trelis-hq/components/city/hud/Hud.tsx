@@ -117,7 +117,7 @@ function MoreMenu() {
 export function TopBar() {
   const api = useCityApi();
   const city = useCity((s) => s.city);
-  const read = useCity((s) => s.progress.read.length);
+  const read = useCity((s) => s.progress.read.filter((k) => s.byKey[k] && s.byKey[k].kind !== 'cheatsheet').length);
   const view = useCity((s) => s.view);
   const terms = useTerms();
   const phone = usePhone();
@@ -259,7 +259,7 @@ export function HelpDialog() {
     ['Arrows', 'Pan the camera'],
     ['Space', 'Play or pause the tour'],
     ['T', 'Grand Tour (resumes where you left off)'],
-    ['G · R', 'City · Reading mode'],
+    ['G · R', 'City · Library'],
     ['L', `Directory of every ${terms.building}`],
     ['+ −', 'Zoom'],
     ['Q E', 'Rotate'],

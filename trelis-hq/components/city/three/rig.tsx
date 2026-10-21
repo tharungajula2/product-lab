@@ -143,7 +143,7 @@ export function CameraRig() {
     () =>
       api.subscribe((s, prev) => {
         if (s.camera && s.camera !== prev.camera) queue.current.push(s.camera.cmd);
-        if (s.focus !== prev.focus || s.mode !== prev.mode) insets.current = null;
+        if (s.focus !== prev.focus || s.mode !== prev.mode || s.hudWidth !== prev.hudWidth) insets.current = null;
         invalidate();
       }),
     [api, invalidate],

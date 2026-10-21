@@ -1,17 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { BookOpen, Check, ChevronLeft, ChevronRight, Clock, Network, Pause, Play, Route, X } from 'lucide-react';
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { BookOpen, Check, ChevronLeft, ChevronRight, Clock, Columns2, FileText, Network, NotebookPen, Pause, Play, Route, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CityBuilding, CityDistrict } from '@/lib/cities/types';
-import { readingTime } from '@/lib/cities/format';
+import { previewLine, readingTime } from '@/lib/cities/format';
+import { buildingHref, floorHref, floorLabel } from '@/lib/cities/nav';
 import { cap, tourStops, useCity, useCityApi, useTerms, type CityStore } from '../store';
 import { useCityNotes } from '../notes-context';
+import { useTrelisShell } from '../shell-context';
+import { useStackedTables } from '../tables';
 import { Dot, GlassButton, inkOn } from './bits';
 
-// The note panel: the HUD's reading surface. Desktop: a glass side panel. Phones: a bottom sheet
-// you drag between peek, half and full. It shows the welcome, a district, or a building's note,
-// with district › building crumbs, previous / next, "Connected to" and, on the tour, its controls.
+export { previewLine };
+
+// The note panel: the HUD's reading surface. Desktop: a glass side panel you can widen (drag its
+// left edge, or "Wide"); the width is remembered. Phones: a bottom sheet you drag between peek,
+// half and full. It shows the welcome, a building (its floors and cheatsheet) or a floor, whose
+// text is that floor's own page (the same one "Open full page" shows).
 
 type Snap = 'peek' | 'half' | 'full';
 const SNAP: Record<Snap, number> = { peek: 0.36, half: 0.62, full: 0.93 };
@@ -24,6 +31,39 @@ function subscribePhone(cb: () => void) {
   return () => mq.removeEventListener('change', cb);
 }
 export const usePhone = () => useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE).matches, () => false);
+
+function subscribeResize(cb: () => void) {
+  window.addEventListener('resize', cb);
+  return () => window.removeEventListener('resize', cb);
+}
+const useViewportWidth = () => useSyncExternalStore(subscribeResize, () => window.innerWidth, () => 1280);
+
+// ─── width (desktop) ────────────────────────────────────────────────────────
+
+const WIDTH_KEY = 'tg-city:hud';
+const DEFAULT_W = 480;
+const MIN_W = 420;
+
+function loadWidth(): { w: number; wide: boolean } {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(WIDTH_KEY) ?? 'null') as { w?: unknown; wide?: unknown } | null;
+    return { w: typeof v?.w === 'number' && Number.isFinite(v.w) ? v.w : DEFAULT_W, wide: v?.wide === true };
+  } catch {
+    return { w: DEFAULT_W, wide: false };
+  }
+}
+
+function saveWidth(v: { w: number; wide: boolean }) {
+  try {
+    window.localStorage.setItem(WIDTH_KEY, JSON.stringify(v));
+  } catch {
+    /* storage blocked: the panel just won't remember its width */
+  }
+}
+
+const clampW = (w: number, vw: number) => Math.round(Math.max(Math.min(MIN_W, vw - 24), Math.min(w, vw * 0.75)));
+
+// ─── the Grand Tour ─────────────────────────────────────────────────────────
 
 /** Seconds the tour waits on a stop before moving on: about the time it takes to read it. */
 function dwell(s: CityStore): number {
@@ -113,6 +153,8 @@ function TourStrip() {
   );
 }
 
+// ─── bodies ─────────────────────────────────────────────────────────────────
+
 function Connected({ d }: { d: CityDistrict }) {
   const api = useCityApi();
   const byDistrict = useCity((s) => s.byDistrict);
@@ -144,27 +186,25 @@ function Connected({ d }: { d: CityDistrict }) {
   );
 }
 
-/** Sentences that talk about the note rather than its subject: counts, sources, dates, "this section". */
-const META = [
-  /\b(this|the) (section|note|part|chapter|page|floor)\b/i,
-  /\ball (counts|numbers|figures|data)\b/i,
-  /\bcounted from\b/i,
-  /\b(are|is) (real|illustrative)\b/i,
-  /\bsources?\b/i,
-  /\b(updated|last checked|as of)\b/i,
-  /·.*\b(19|20)\d{2}\b/,
-  /^(about|note|disclaimer)\b/i,
-];
-
-/** A building's preview: its first real content sentence, skipping meta and disclaimer lines and fragments. */
-export function previewLine(text: string): string {
-  const sentences = text
-    .split(/\n+|(?<=[.!?])\s+(?=["“(]?[A-Z0-9₹])/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const real = sentences.find((s) => s.split(/\s+/).length >= 4 && !META.some((re) => re.test(s)));
-  const line = real ?? sentences[0] ?? text;
-  return line.charAt(0).toUpperCase() + line.slice(1);
+/** "Short on time? Read the cheatsheet": the building's one cheatsheet, at the top of its panel. */
+function CheatsheetButton({ d }: { d: CityDistrict }) {
+  const api = useCityApi();
+  const sheet = d.cheatsheet;
+  if (!sheet) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => api.getState().openBuilding(sheet.key)}
+      className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-gold/40 bg-gold-soft px-3.5 py-2.5 text-left transition-colors hover:border-gold"
+    >
+      <NotebookPen className="size-4 shrink-0 text-gold" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] font-medium text-ink">Cheatsheet</span>
+        <span className="block text-[12.5px] text-ink-muted">Short on time? Read the cheatsheet · {sheet.minutes} min</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />
+    </button>
+  );
 }
 
 function BuildingList({ d }: { d: CityDistrict }) {
@@ -206,8 +246,6 @@ function WelcomeBody() {
       <h2 id="city-panel-title" tabIndex={-1} className="mt-1 font-display text-[2rem] leading-tight font-medium text-ink outline-none">
         {city.name}
       </h2>
-      <p className="mt-2 text-[16px] leading-snug text-ink">{city.tagline}</p>
-      <p className="mt-3 text-[14px] leading-relaxed text-ink-muted">{city.summary}</p>
       <p className="mt-3 text-[13px] text-ink-faint tabular">
         {city.districts.length} {terms.districts} · {city.buildingCount} {terms.buildings} · about {readingTime(city.words)}
       </p>
@@ -218,11 +256,11 @@ function WelcomeBody() {
             {resume > 0 && resume < city.buildingCount ? `Resume the tour · ${resume} of ${city.buildingCount}` : 'Start the Grand Tour'}
           </button>
           <button type="button" onClick={() => api.getState().setView('read')} className="inline-flex items-center gap-2 rounded-xl border border-hairline-strong px-3.5 py-2 text-[14px] text-ink hover:bg-surface-sunken">
-            <BookOpen className="size-4" aria-hidden /> Read it all
+            <BookOpen className="size-4" aria-hidden /> Open the library
           </button>
         </div>
       ) : null}
-      {notes.welcome ? <div className="prose city-prose mt-6">{notes.welcome}</div> : null}
+      {notes.welcome ? <div className="prose city-prose floor-tables mt-6">{notes.welcome}</div> : null}
       {!can3d ? null : (
         <p className="mt-6 text-[13px] text-ink-muted">Drag to rotate, right-drag or two fingers to pan, scroll or pinch to zoom. Tap any building to open its note.</p>
       )}
@@ -232,13 +270,12 @@ function WelcomeBody() {
 
 function DistrictBody({ d }: { d: CityDistrict }) {
   const total = useCity((s) => s.city.districts.length);
-  const notes = useCityNotes();
   const terms = useTerms();
   const words = d.buildings.reduce((a, b) => a + b.words, 0);
   return (
     <>
       <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-ink-muted uppercase">
-        <Dot colour={d.colour} /> {cap(terms.district)} {d.order} of {total}
+        <Dot colour={d.colour} /> {d.quarterName ?? `${cap(terms.district)} ${d.order} of ${total}`}
       </p>
       <h2 id="city-panel-title" tabIndex={-1} className="mt-1 font-display text-[1.9rem] leading-tight font-medium text-ink outline-none">
         {d.name}
@@ -246,41 +283,60 @@ function DistrictBody({ d }: { d: CityDistrict }) {
       <p className="mt-2 border-l-2 pl-3 text-[15px] leading-snug font-medium text-ink" style={{ borderColor: d.colour }}>
         {d.summary}
       </p>
-      <p className="mt-3 text-[13px] text-ink-muted italic">{d.landmark}</p>
-      <p className="mt-2 text-[13px] text-ink-faint tabular">
+      <p className="mt-3 text-[13px] text-ink-faint tabular">
         {d.buildings.length} {d.buildings.length === 1 ? terms.building : terms.buildings} · about {readingTime(words)}
       </p>
-      {notes.intros[d.id] ? <div className="prose city-prose mt-5">{notes.intros[d.id]}</div> : null}
+      <CheatsheetButton d={d} />
       <BuildingList d={d} />
       <Connected d={d} />
     </>
   );
 }
 
+function FloorText({ b }: { b: CityBuilding }) {
+  const notes = useCityNotes();
+  if (notes.floor?.key === b.key) return <>{notes.floor.node}</>;
+  return (
+    <div role="status" aria-label="Opening the floor" className="animate-pulse space-y-3 pt-2 motion-reduce:animate-none">
+      {[92, 100, 84, 96, 70].map((w, i) => (
+        <div key={i} className="h-3.5 rounded-full bg-hairline" style={{ width: `${w}%` }} />
+      ))}
+    </div>
+  );
+}
+
 function BuildingBody({ b, d }: { b: CityBuilding; d: CityDistrict }) {
   const api = useCityApi();
   const total = useCity((s) => s.city.buildingCount);
-  const notes = useCityNotes();
   const terms = useTerms();
+  const sheet = b.kind === 'cheatsheet';
   return (
     <>
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-ink-muted">
+      <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] text-ink-muted">
+        {d.quarterName ? (
+          <>
+            <span className="truncate">{d.quarterName}</span>
+            <span aria-hidden className="text-ink-faint">›</span>
+          </>
+        ) : null}
         <button type="button" onClick={() => api.getState().openDistrict(d.id)} className="inline-flex min-w-0 items-center gap-1.5 hover:text-ink">
           <Dot colour={d.colour} className="size-2" />
           <span className="truncate">{d.name}</span>
         </button>
         <span aria-hidden className="text-ink-faint">›</span>
-        <span className="truncate text-ink" aria-current="page">{b.title}</span>
+        <span className="truncate text-ink" aria-current="page">{floorLabel(b)}</span>
       </nav>
       <h2 id="city-panel-title" tabIndex={-1} className="mt-2 font-display text-[1.75rem] leading-tight font-medium text-balance text-ink outline-none">
         {b.title}
       </h2>
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink-muted tabular">
-        <span>{cap(terms.building)} {b.index + 1} of {d.buildings.length} in {d.name}</span>
+        <span>{sheet ? `The whole of ${d.name}, short` : `${cap(terms.building)} ${b.index + 1} of ${d.buildings.length}`}</span>
         <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden />{b.minutes} min</span>
-        <span className="text-ink-faint">#{b.tourIndex + 1} of {total}</span>
+        {sheet ? null : <span className="text-ink-faint">#{b.tourIndex + 1} of {total}</span>}
       </p>
-      <div className="prose city-prose mt-4" style={{ ['--district' as string]: b.accent ?? d.colour }}>{notes.buildings[b.key]}</div>
+      <div className="prose city-prose floor-tables mt-4" style={{ ['--district' as string]: b.accent ?? d.colour }}>
+        <FloorText b={b} />
+      </div>
       {b.source ? (
         <p className="mt-8 rounded-2xl border border-hairline bg-surface-sunken/70 px-4 py-3 text-[13.5px] text-ink-muted">
           From the note{' '}
@@ -290,7 +346,6 @@ function BuildingBody({ b, d }: { b: CityBuilding; d: CityDistrict }) {
           . Open it there to read it whole.
         </p>
       ) : null}
-      <Connected d={d} />
     </>
   );
 }
@@ -315,8 +370,14 @@ function Pager() {
     prev = pd ? pd.buildings[pd.buildings.length - 1]?.title ?? null : 'Welcome';
   } else if (f?.kind === 'building') {
     const b = s.byKey[f.key];
-    prev = s.buildings[b.tourIndex - 1]?.title ?? 'Welcome';
-    next = s.buildings[b.tourIndex + 1]?.title ?? null;
+    if (b?.kind === 'cheatsheet') {
+      const d = s.byDistrict[b.districtId];
+      prev = d.name;
+      next = d.buildings[0]?.title ?? null;
+    } else if (b) {
+      prev = s.buildings[b.tourIndex - 1]?.title ?? 'Welcome';
+      next = s.buildings[b.tourIndex + 1]?.title ?? null;
+    }
   }
   return (
     <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-hairline px-2 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] sm:px-3">
@@ -342,18 +403,27 @@ function Pager() {
   );
 }
 
+// ─── the panel ──────────────────────────────────────────────────────────────
+
 export function NotePanel({ docked }: { docked?: boolean }) {
   const api = useCityApi();
   const focus = useCity((s) => s.focus);
   const mode = useCity((s) => s.mode);
   const byKey = useCity((s) => s.byKey);
   const byDistrict = useCity((s) => s.byDistrict);
+  const notes = useCityNotes();
+  const shell = useTrelisShell();
   const phone = usePhone();
+  const vw = useViewportWidth();
   const [snap, setSnap] = useState<Snap>(() => (focus?.kind === 'welcome' && typeof window !== 'undefined' && window.matchMedia(PHONE).matches ? 'peek' : 'half'));
   const [dragH, setDragH] = useState<number | null>(null);
+  const [size, setSize] = useState(loadWidth);
+  const [dragW, setDragW] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; h: number; t: number; moved: boolean } | null>(null);
+  const resize = useRef<{ x: number; w: number } | null>(null);
   const fk = focus ? (focus.kind === 'building' ? focus.key : focus.kind === 'district' ? `d:${focus.id}` : 'welcome') : null;
+  const width = phone ? 0 : dragW ?? (size.wide ? Math.round(vw * 0.6) : clampW(size.w, vw));
 
   // The welcome opens low on phones, so the city stays in view.
   const [lastFk, setLastFk] = useState(fk);
@@ -373,21 +443,38 @@ export function NotePanel({ docked }: { docked?: boolean }) {
     }
   }, [fk]);
 
+  // Tables become label / value cards when the panel is narrow.
+  useStackedTables(scroller, `${fk}|${notes.floor?.key}`);
+
+  // The camera keeps the subject clear of the panel: tell it when the panel's width settles.
+  useEffect(() => {
+    if (dragW === null) api.setState({ hudWidth: width });
+  }, [api, width, dragW]);
+
+  const commitWidth = useCallback((next: { w: number; wide: boolean }) => {
+    setSize(next);
+    saveWidth(next);
+  }, []);
+
   if (!focus) return null;
 
   let body: ReactNode = null;
+  let fullHref: string | null = null;
   if (focus.kind === 'welcome') body = <WelcomeBody />;
   else if (focus.kind === 'district') {
     const d = byDistrict[focus.id];
     if (d) body = <DistrictBody d={d} />;
+    fullHref = buildingHref(focus.id);
   } else {
     const b = byKey[focus.key];
     if (b) body = <BuildingBody b={b} d={byDistrict[b.districtId]} />;
+    fullHref = floorHref(focus.key);
   }
   const close = () => api.getState().closeFocus();
 
+  // Phones: drag the sheet between its snaps.
   const onDown = (e: ReactPointerEvent<HTMLElement>) => {
-    if (!phone || (e.target as HTMLElement).closest('button')) return;
+    if (!phone || (e.target as HTMLElement).closest('button, a')) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { y: e.clientY, h: SNAP[snap] * window.innerHeight, t: performance.now(), moved: false };
   };
@@ -424,7 +511,31 @@ export function NotePanel({ docked }: { docked?: boolean }) {
     setSnap(SNAPS.reduce((best, sn) => (Math.abs(SNAP[sn] - h) < Math.abs(SNAP[best] - h) ? sn : best), 'half' as Snap));
   };
 
-  const style = phone ? { height: dragH ?? `${SNAP[snap] * 100}dvh` } : undefined;
+  // Desktop: drag the left edge to resize (about 420 px to 75% of the window).
+  const onResizeDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    resize.current = { x: e.clientX, w: width };
+    setDragW(width);
+  };
+  const onResizeMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const r = resize.current;
+    if (r) setDragW(clampW(r.w + (r.x - e.clientX), window.innerWidth));
+  };
+  const onResizeUp = () => {
+    if (!resize.current) return;
+    resize.current = null;
+    if (dragW !== null) commitWidth({ w: dragW, wide: false });
+    setDragW(null);
+  };
+  const onResizeKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 96 : 32;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      commitWidth({ w: clampW(width + (e.key === 'ArrowLeft' ? step : -step), window.innerWidth), wide: false });
+    }
+  };
+
+  const style = phone ? { height: dragH ?? `${SNAP[snap] * 100}dvh` } : { width };
 
   return (
     <aside
@@ -436,18 +547,63 @@ export function NotePanel({ docked }: { docked?: boolean }) {
         docked ? 'bg-surface-raised' : 'city-glass',
         phone
           ? cn('fixed inset-x-0 bottom-0 z-30 rounded-t-3xl border-x-0 border-b-0', dragH === null && 'transition-[height] duration-300 ease-out motion-reduce:transition-none')
-          : 'absolute top-[4.6rem] right-3 bottom-3 z-30 w-[min(30rem,42vw)] min-w-[22rem] rounded-3xl',
+          : cn('absolute top-[4.6rem] right-3 bottom-3 z-30 max-w-[calc(100vw-1.5rem)] rounded-3xl', dragW === null && 'transition-[width] duration-200 ease-out motion-reduce:transition-none'),
       )}
     >
+      {phone ? null : (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize the panel"
+          aria-valuemin={MIN_W}
+          aria-valuemax={Math.round(vw * 0.75)}
+          aria-valuenow={width}
+          tabIndex={0}
+          title="Drag to resize"
+          onPointerDown={onResizeDown}
+          onPointerMove={onResizeMove}
+          onPointerUp={onResizeUp}
+          onPointerCancel={onResizeUp}
+          onKeyDown={onResizeKey}
+          className="group absolute inset-y-0 left-0 z-10 flex w-3 cursor-ew-resize touch-none items-center justify-center outline-none"
+        >
+          <span aria-hidden className="h-12 w-1 rounded-full bg-hairline-strong opacity-60 transition-opacity group-hover:opacity-100 group-focus-visible:bg-gold group-focus-visible:opacity-100" />
+        </div>
+      )}
       <header onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} className={cn('shrink-0', phone && 'touch-none select-none')}>
         {phone ? <div aria-hidden className="mx-auto mt-2 h-1 w-10 rounded-full bg-hairline-strong" /> : null}
         {mode === 'tour' ? <TourStrip /> : null}
         <div className="flex h-11 items-center justify-end gap-1 px-2 sm:px-3">
-          {mode !== 'tour' && focus.kind !== 'welcome' ? (
+          {mode !== 'tour' && focus.kind !== 'welcome' && !(focus.kind === 'building' && byKey[focus.key]?.kind === 'cheatsheet') ? (
             <button type="button" onClick={() => api.getState().startTour((focus.kind === 'building' ? (byKey[focus.key]?.tourIndex ?? 0) : (byDistrict[focus.id]?.buildings[0]?.tourIndex ?? 0)) + 1)} className="mr-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12.5px] text-ink-muted hover:bg-surface-sunken hover:text-ink">
               <Route className="size-3.5" aria-hidden /> Tour from here
             </button>
+          ) : (
+            <span className="mr-auto" />
+          )}
+          {fullHref ? (
+            <Link
+              href={fullHref}
+              scroll
+              onClick={() => shell?.exitCity()}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12.5px] text-ink-muted hover:bg-surface-sunken hover:text-ink"
+              title="Open full page"
+            >
+              <FileText className="size-3.5" aria-hidden />
+              <span className="sr-only sm:not-sr-only">Open full page</span>
+            </Link>
           ) : null}
+          {phone ? null : (
+            <GlassButton
+              label={size.wide ? 'Narrow panel' : 'Wide panel'}
+              active={size.wide}
+              onClick={() => commitWidth({ w: size.w, wide: !size.wide })}
+              className="h-8 w-auto gap-1.5 px-2 text-[12.5px]"
+            >
+              <Columns2 className="size-3.5" aria-hidden />
+              <span>Wide</span>
+            </GlassButton>
+          )}
           <GlassButton label="Close (Esc)" onClick={close} className="size-8">
             <X className="size-4" />
           </GlassButton>

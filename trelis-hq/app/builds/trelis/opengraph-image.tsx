@@ -1,18 +1,13 @@
 import { ImageResponse } from 'next/og';
-import { cityData, getCityIds, loadCity } from '@/lib/cities/load';
+import { cityData, loadCity } from '@/lib/cities/load';
 import { lanePath, layoutCity, outlinePath } from '@/lib/cities/layout';
 import { MARK_FULL } from '@/components/site/mark-paths';
 import { DEFAULT_TERMS } from '@/lib/cities/types';
 
-// Link preview for each city: its name and tagline beside its generated plan. Built at build time.
+// Link preview for Trelis (its pages share it): name and tagline beside its generated plan. Built at build time.
 export const alt = 'A Trelis learning city';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return getCityIds().map((city) => ({ city }));
-}
 
 const PAPER = '#F6F3EC';
 const INK = '#1F2A24';
@@ -31,9 +26,8 @@ async function loadFont(family: string, text: string): Promise<ArrayBuffer | nul
   }
 }
 
-export default async function Image({ params }: { params: Promise<{ city: string }> }) {
-  const { city: id } = await params;
-  const city = cityData(loadCity(id));
+export default async function Image() {
+  const city = cityData(loadCity());
   const L = layoutCity(city);
   const R = L.radius;
   const kicker = 'TRELIS · BUILDS';
