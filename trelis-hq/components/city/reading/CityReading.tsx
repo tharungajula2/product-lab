@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import type { CityData } from '@/lib/cities/types';
+import { DEFAULT_TERMS, type CityData } from '@/lib/cities/types';
 import type { CityNotes } from '@/lib/cities/render';
-import { buildingAnchor, readingTime } from '@/lib/cities/format';
+import { buildingAnchor, cap, readingTime } from '@/lib/cities/format';
 import { formatDate } from '@/lib/notes/library';
 import { ReaderChrome, type TocHeading } from '@/components/notes/reader/ReaderChrome';
 
@@ -30,6 +30,7 @@ export function CityReading({
   actions?: ReactNode;
   openIn?: (key: string) => ReactNode;
 }) {
+  const terms = city.terms ?? DEFAULT_TERMS;
   const headings: TocHeading[] = [];
   if (notes.welcome) headings.push({ id: 'welcome', text: 'Welcome', level: 2 });
   for (const d of city.districts) {
@@ -51,8 +52,8 @@ export function CityReading({
           </h1>
           <p className="mt-5 text-lede text-pretty text-ink-muted">{city.tagline}</p>
           <dl className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-ink-muted tabular">
-            <div className="flex gap-1.5"><dt className="text-ink-faint">Districts</dt><dd>{city.districts.length}</dd></div>
-            <div className="flex gap-1.5"><dt className="text-ink-faint">Buildings</dt><dd>{city.buildingCount}</dd></div>
+            <div className="flex gap-1.5"><dt className="text-ink-faint">{cap(terms.districts)}</dt><dd>{city.districts.length}</dd></div>
+            <div className="flex gap-1.5"><dt className="text-ink-faint">{cap(terms.buildings)}</dt><dd>{city.buildingCount}</dd></div>
             <div className="flex gap-1.5"><dt className="text-ink-faint">Read</dt><dd>{readingTime(city.words)}</dd></div>
             {city.updated ? (
               <div className="flex gap-1.5"><dt className="text-ink-faint">Updated</dt><dd><time dateTime={city.updated}>{formatDate(city.updated)}</time></dd></div>
@@ -78,7 +79,7 @@ export function CityReading({
               </h2>
               <p className="city-read-kicker">
                 <span aria-hidden className="city-read-dot" />
-                District {d.order} of {city.districts.length} · {d.buildings.length} buildings
+                {cap(terms.district)} {d.order} of {city.districts.length} · {d.buildings.length} {d.buildings.length === 1 ? terms.building : terms.buildings}
               </p>
               <p><em>{d.summary}</em></p>
               {notes.intros[d.id] ?? null}

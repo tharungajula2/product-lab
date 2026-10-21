@@ -187,7 +187,7 @@ export function windows(s: Sink, r: Rng, w: number, d: number, y0: number, y1: n
 /** Where a name pill floats: above a building's roof or a landmark's top. */
 export function labelAnchor(layout: CityLayout, id: string): [number, number, number] {
   const b = layout.buildings[id];
-  if (b) return [b.x, b.y + b.h + 2.4, b.z];
+  if (b) return b.label ?? [b.x, b.y + b.h + 2.4, b.z];
   const d = layout.districts[id];
   return d ? [d.x, d.y + d.landmark.h + 4, d.z] : [0, 0, 0];
 }

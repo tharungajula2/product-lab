@@ -1,3 +1,6 @@
+/** First letter upper-case: "floor" → "Floor". */
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** Heading id of a building in Reading mode: `<district>--<building>`. */
 export function buildingAnchor(key: string): string {
   return key.replace('/', '--');

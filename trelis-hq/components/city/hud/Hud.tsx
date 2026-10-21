@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { SearchButton } from '@/components/site/Header';
 import { ThemeToggle } from '@/components/site/ThemeToggle';
 import { usePalette } from '@/components/site/palette-store';
-import { useCity, useCityApi, type View } from '../store';
+import { useCity, useCityApi, useTerms, type View } from '../store';
 import { GlassButton, Kbd, inkOn } from './bits';
 import { usePhone } from './NotePanel';
 
@@ -119,6 +119,7 @@ export function TopBar() {
   const city = useCity((s) => s.city);
   const read = useCity((s) => s.progress.read.length);
   const view = useCity((s) => s.view);
+  const terms = useTerms();
   const phone = usePhone();
   return (
     <div data-hud="top" className="city-glass pointer-events-auto flex max-w-[calc(100vw-1.5rem)] items-center gap-1.5 rounded-2xl p-1.5 sm:gap-2">
@@ -132,7 +133,7 @@ export function TopBar() {
           </button>
         </h1>
         <p className="hidden truncate text-[11.5px] text-ink-muted tabular lg:block">
-          {read} of {city.buildingCount} buildings read
+          {read} of {city.buildingCount} {terms.buildings} read
         </p>
       </div>
       <span aria-hidden className="mx-0.5 hidden h-6 w-px bg-hairline sm:block" />
@@ -182,6 +183,7 @@ export function Directory() {
   const districts = useCity((s) => s.city.districts);
   const read = useCity((s) => s.progress.read);
   const focus = useCity((s) => s.focus);
+  const terms = useTerms();
   const [q, setQ] = useState('');
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -197,7 +199,7 @@ export function Directory() {
   if (!open) return null;
   const current = focus?.kind === 'building' ? focus.key : null;
   return (
-    <nav aria-label="Directory of every building" data-hud="left" className="city-glass pointer-events-auto absolute top-[4.5rem] bottom-3 left-3 z-40 flex w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl tg-fade-up">
+    <nav aria-label={`Directory of every ${terms.building}`} data-hud="left" className="city-glass pointer-events-auto absolute top-[4.5rem] bottom-3 left-3 z-40 flex w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl tg-fade-up">
       <div className="flex items-center gap-2 border-b border-hairline p-2 pl-4">
         <p className="flex-1 text-[13px] font-medium text-ink">Directory</p>
         <GlassButton label="Close directory" onClick={() => api.getState().setDirectoryOpen(false)} className="size-8">
@@ -207,7 +209,7 @@ export function Directory() {
       <div className="px-3 pt-3">
         <label className="flex items-center gap-2 rounded-xl border border-hairline bg-surface-raised px-3">
           <Search className="size-4 text-ink-faint" aria-hidden />
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a building" aria-label="Find a building" className="h-9 w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-faint" />
+          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Find a ${terms.building}`} aria-label={`Find a ${terms.building}`} className="h-9 w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-faint" />
         </label>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-2 pb-4">
@@ -237,7 +239,7 @@ export function Directory() {
             </ul>
           </div>
         ))}
-        {!filtered.length ? <p className="px-3 py-6 text-center text-[13px] text-ink-muted">No building matches “{q}”.</p> : null}
+        {!filtered.length ? <p className="px-3 py-6 text-center text-[13px] text-ink-muted">No {terms.building} matches “{q}”.</p> : null}
       </div>
     </nav>
   );
@@ -247,17 +249,18 @@ export function HelpDialog() {
   const api = useCityApi();
   const open = useCity((s) => s.helpOpen);
   const ref = useRef<HTMLButtonElement>(null);
+  const terms = useTerms();
   useEffect(() => {
     if (open) ref.current?.focus();
   }, [open]);
   if (!open) return null;
   const keys: [string, string][] = [
-    ['← →', 'Previous / next building (while a note is open)'],
+    ['← →', `Previous / next ${terms.building} (while a note is open)`],
     ['Arrows', 'Pan the camera'],
     ['Space', 'Play or pause the tour'],
     ['T', 'Grand Tour (resumes where you left off)'],
     ['G · R', 'City · Reading mode'],
-    ['L', 'Directory of every building'],
+    ['L', `Directory of every ${terms.building}`],
     ['+ −', 'Zoom'],
     ['Q E', 'Rotate'],
     ['H', 'Reset view'],

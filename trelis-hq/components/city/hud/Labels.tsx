@@ -1,7 +1,7 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { activeDistrict, useCity, useCityApi } from '../store';
+import { activeDistrict, cap, useCity, useCityApi, useTerms } from '../store';
 import { inkOn } from './bits';
 
 // Name pills over the 3D city. The scene positions them (LabelProjector); here they are real
@@ -24,6 +24,7 @@ export function Labels() {
   const ad = useCity((s) => activeDistrict(s));
   const hovered = useCity((s) => s.hovered);
   const near = useCity((s) => s.nearLabels);
+  const terms = useTerms();
   return (
     <div className="city-labels pointer-events-none absolute inset-0 z-[5] overflow-hidden">
       {districts.map((d) => {
@@ -39,7 +40,7 @@ export function Labels() {
             onFocus={() => api.getState().hover(d.id)}
             onBlur={() => api.getState().hover(null)}
             data-nw={Math.round(40 + d.name.length * 7.2 + (done ? 18 : 0))}
-            aria-label={`District ${d.order}: ${d.name}`}
+            aria-label={`${cap(terms.district)} ${d.order}: ${d.name}`}
             className="city-label city-glass pointer-events-auto flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-1 text-[12.5px] font-medium whitespace-nowrap text-ink"
             style={{ visibility: 'hidden', ['--pill' as string]: d.colour }}
           >

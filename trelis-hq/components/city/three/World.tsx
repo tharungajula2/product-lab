@@ -474,14 +474,15 @@ function StaticShadows() {
   return null;
 }
 
-/** Pixel ratio capped at 1.5; steps down when frames run slow, and back up when there is headroom. */
-const DPR_MAX = 1.5;
+/** Pixel ratio capped at 2 (1.5 on phones); steps down when frames run slow, and back up when there is headroom. */
+const DPR_MAX = 2;
+const DPR_MAX_LITE = 1.5;
 const DPR_MIN = 1;
-function AdaptiveDpr() {
+function AdaptiveDpr({ lite }: { lite: boolean }) {
   const setDpr = useThree((s) => s.setDpr);
   const dpr = useThree((s) => s.viewport.dpr);
   const sample = useRef({ last: 0, sum: 0, n: 0, good: 0 });
-  const cap = useMemo(() => (typeof window === 'undefined' ? 1 : Math.min(DPR_MAX, window.devicePixelRatio || 1)), []);
+  const cap = useMemo(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? DPR_MAX_LITE : DPR_MAX, window.devicePixelRatio || 1)), [lite]);
   useFrame(() => {
     const now = performance.now();
     const s = sample.current;
@@ -529,7 +530,7 @@ export default function World() {
   env.tones = theme.tones;
   const { Ground, Life } = theme;
   const frameloop = useFrameloop(api);
-  const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? 1.25 : DPR_MAX, window.devicePixelRatio || 1)));
+  const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? DPR_MAX_LITE : DPR_MAX, window.devicePixelRatio || 1)));
   return (
     <Canvas
       orthographic
@@ -557,7 +558,7 @@ export default function World() {
       <ReadySignal />
       <DemandBridge />
       <AmbientTick />
-      <AdaptiveDpr />
+      <AdaptiveDpr lite={lite} />
       {lite ? null : <StaticShadows />}
     </Canvas>
   );

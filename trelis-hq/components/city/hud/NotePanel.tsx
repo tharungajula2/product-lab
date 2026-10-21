@@ -5,7 +5,7 @@ import { BookOpen, Check, ChevronLeft, ChevronRight, Clock, Network, Pause, Play
 import { cn } from '@/lib/utils';
 import type { CityBuilding, CityDistrict } from '@/lib/cities/types';
 import { readingTime } from '@/lib/cities/format';
-import { tourStops, useCity, useCityApi, type CityStore } from '../store';
+import { cap, tourStops, useCity, useCityApi, useTerms, type CityStore } from '../store';
 import { useCityNotes } from '../notes-context';
 import { Dot, GlassButton, inkOn } from './bits';
 
@@ -37,12 +37,10 @@ function useAutoplay(): number {
   const api = useCityApi();
   const playing = useCity((s) => s.playing && s.mode === 'tour');
   const index = useCity((s) => s.tourIndex);
-  const [p, setP] = useState(0);
+  // Progress is kept with the stop it belongs to, so a new stop (or a pause) reads as 0 at once.
+  const [p, setP] = useState({ stop: -1, p: 0 });
   useEffect(() => {
-    if (!playing) {
-      setP(0);
-      return;
-    }
+    if (!playing) return;
     let elapsed = 0;
     let last = performance.now();
     const total = dwell(api.getState()) * 1000;
@@ -50,7 +48,7 @@ function useAutoplay(): number {
       const now = performance.now();
       if (!document.hidden) elapsed += now - last;
       last = now;
-      setP(Math.min(1, elapsed / total));
+      setP({ stop: index, p: Math.min(1, elapsed / total) });
       if (elapsed >= total) {
         const s = api.getState();
         if (s.tourIndex < tourStops(s.city) - 1) s.goStop(s.tourIndex + 1);
@@ -59,7 +57,7 @@ function useAutoplay(): number {
     }, 200);
     return () => window.clearInterval(id);
   }, [playing, index, api]);
-  return p;
+  return playing && p.stop === index ? p.p : 0;
 }
 
 function TourStrip() {
@@ -67,9 +65,10 @@ function TourStrip() {
   const index = useCity((s) => s.tourIndex);
   const playing = useCity((s) => s.playing);
   const total = useCity((s) => s.city.buildingCount);
+  const terms = useTerms();
   const p = useAutoplay();
   const stops = total + 1;
-  const label = index === 0 ? 'Welcome' : `Building ${index} of ${total}`;
+  const label = index === 0 ? 'Welcome' : `${cap(terms.building)} ${index} of ${total}`;
   return (
     <div className="border-b border-hairline px-3 pt-2.5 pb-2 sm:px-4">
       <div className="flex items-center gap-2">
@@ -177,6 +176,7 @@ function WelcomeBody() {
   const can3d = useCity((s) => s.can3d);
   const resume = useCity((s) => s.progress.tour);
   const notes = useCityNotes();
+  const terms = useTerms();
   return (
     <>
       <p className="font-mono text-[11px] tracking-[0.16em] text-gold uppercase">Welcome to</p>
@@ -186,7 +186,7 @@ function WelcomeBody() {
       <p className="mt-2 text-[16px] leading-snug text-ink">{city.tagline}</p>
       <p className="mt-3 text-[14px] leading-relaxed text-ink-muted">{city.summary}</p>
       <p className="mt-3 text-[13px] text-ink-faint tabular">
-        {city.districts.length} districts · {city.buildingCount} buildings · about {readingTime(city.words)}
+        {city.districts.length} {terms.districts} · {city.buildingCount} {terms.buildings} · about {readingTime(city.words)}
       </p>
       {mode !== 'tour' ? (
         <div className="mt-5 flex flex-wrap gap-2">
@@ -210,11 +210,12 @@ function WelcomeBody() {
 function DistrictBody({ d }: { d: CityDistrict }) {
   const total = useCity((s) => s.city.districts.length);
   const notes = useCityNotes();
+  const terms = useTerms();
   const words = d.buildings.reduce((a, b) => a + b.words, 0);
   return (
     <>
       <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-ink-muted uppercase">
-        <Dot colour={d.colour} /> District {d.order} of {total}
+        <Dot colour={d.colour} /> {cap(terms.district)} {d.order} of {total}
       </p>
       <h2 id="city-panel-title" tabIndex={-1} className="mt-1 font-display text-[1.9rem] leading-tight font-medium text-ink outline-none">
         {d.name}
@@ -224,7 +225,7 @@ function DistrictBody({ d }: { d: CityDistrict }) {
       </p>
       <p className="mt-3 text-[13px] text-ink-muted italic">{d.landmark}</p>
       <p className="mt-2 text-[13px] text-ink-faint tabular">
-        {d.buildings.length} buildings · about {readingTime(words)}
+        {d.buildings.length} {d.buildings.length === 1 ? terms.building : terms.buildings} · about {readingTime(words)}
       </p>
       {notes.intros[d.id] ? <div className="prose city-prose mt-5">{notes.intros[d.id]}</div> : null}
       <BuildingList d={d} />
@@ -237,6 +238,7 @@ function BuildingBody({ b, d }: { b: CityBuilding; d: CityDistrict }) {
   const api = useCityApi();
   const total = useCity((s) => s.city.buildingCount);
   const notes = useCityNotes();
+  const terms = useTerms();
   return (
     <>
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-ink-muted">
@@ -251,11 +253,20 @@ function BuildingBody({ b, d }: { b: CityBuilding; d: CityDistrict }) {
         {b.title}
       </h2>
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink-muted tabular">
-        <span>Building {b.index + 1} of {d.buildings.length} in {d.name}</span>
+        <span>{cap(terms.building)} {b.index + 1} of {d.buildings.length} in {d.name}</span>
         <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden />{b.minutes} min</span>
         <span className="text-ink-faint">#{b.tourIndex + 1} of {total}</span>
       </p>
-      <div className="prose city-prose mt-4" style={{ ['--district' as string]: d.colour }}>{notes.buildings[b.key]}</div>
+      <div className="prose city-prose mt-4" style={{ ['--district' as string]: b.accent ?? d.colour }}>{notes.buildings[b.key]}</div>
+      {b.source ? (
+        <p className="mt-8 rounded-2xl border border-hairline bg-surface-sunken/70 px-4 py-3 text-[13.5px] text-ink-muted">
+          From the note{' '}
+          <a href={b.source.href} className="font-medium text-gold underline-offset-2 hover:underline">
+            {b.source.label}
+          </a>
+          . Open it there to read it whole.
+        </p>
+      ) : null}
       <Connected d={d} />
     </>
   );

@@ -55,6 +55,21 @@ export function CityModel() {
     return m;
   }, [parts, solid]);
 
+  // Owners of each district whose buildings are the floors of its landmark (Trelis): the whole
+  // tower lights up when the building is hovered or open.
+  const towerOwners = useMemo(() => {
+    const m = new Map<string, number[]>();
+    parts.owners.forEach((o, i) => {
+      const b = o.startsWith('d:') ? null : layout.buildings[o];
+      const did = o.startsWith('d:') ? o.slice(2) : b?.districtId;
+      if (!did || !layout.districts[did]?.tower) return;
+      const list = m.get(did);
+      if (list) list.push(i);
+      else m.set(did, [i]);
+    });
+    return m;
+  }, [parts, layout]);
+
   // Highlights: repaint only the owners that change.
   useEffect(() => {
     const painted = new Set<number>();
@@ -77,14 +92,20 @@ export function CityModel() {
       if (focusId) {
         const o = ownerIndex.get(focusId);
         const did = focusId.startsWith('d:') ? focusId.slice(2) : s.byKey[focusId]?.districtId;
-        if (o !== undefined && did) want.set(o, [new THREE.Color(s.byDistrict[did].colour), 0.34]);
+        if (did) {
+          const colour = new THREE.Color(s.byDistrict[did].colour);
+          // A tower: lightly tinted as a whole, the open floor strongly.
+          for (const t of towerOwners.get(did) ?? []) want.set(t, [colour, focusId.startsWith('d:') ? 0.3 : 0.12]);
+          if (o !== undefined) want.set(o, [colour, focusId.startsWith('d:') ? 0.34 : 0.5]);
+        }
       }
       const h = ownerOf(s.hovered);
       if (h) {
-        const o = ownerIndex.get(h);
-        if (o !== undefined) {
+        const hd = h.startsWith('d:') ? h.slice(2) : null;
+        const list = hd && towerOwners.has(hd) ? towerOwners.get(hd)! : [ownerIndex.get(h)].filter((x): x is number => x !== undefined);
+        for (const o of list) {
           const prev = want.get(o);
-          want.set(o, prev ? [tint.copy(prev[0]).lerp(WHITE, 0.4).clone(), 0.42] : [WHITE, 0.3]);
+          want.set(o, prev ? [tint.copy(prev[0]).lerp(WHITE, 0.4).clone(), Math.max(prev[1], 0.42)] : [WHITE, 0.3]);
         }
       }
       for (const o of painted) if (!want.has(o)) paintOwner(o, null, 0);
@@ -98,7 +119,7 @@ export function CityModel() {
     return api.subscribe((s, p) => {
       if (s.focus !== p.focus || s.hovered !== p.hovered) paint();
     });
-  }, [api, byOwner, ownerIndex, solid]);
+  }, [api, byOwner, ownerIndex, solid, towerOwners]);
 
   // Window candidates for the night flicker.
   const flicker = useMemo(() => {
@@ -173,7 +194,9 @@ export function CityModel() {
         const b = layout.buildings[o];
         dummy.position.set(b.x, b.y, b.z);
         dummy.rotation.set(0, b.rot, 0);
-        dummy.scale.set(b.w + 0.6, b.h + 2.2, b.d + 0.6);
+        // A floor is picked through its building (its own hit-box is empty).
+        if (b.pick === false) dummy.scale.set(0, 0, 0);
+        else dummy.scale.set(b.w + 0.6, b.h + 2.2, b.d + 0.6);
       }
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);

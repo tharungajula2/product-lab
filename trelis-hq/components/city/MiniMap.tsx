@@ -1,4 +1,4 @@
-import type { CityData } from '@/lib/cities/types';
+import { DEFAULT_TERMS, type CityData } from '@/lib/cities/types';
 import { lanePath, layoutCity, outlinePath } from '@/lib/cities/layout';
 import { cn } from '@/lib/utils';
 
@@ -9,8 +9,10 @@ export function MiniMap({ city, className }: { city: CityData; className?: strin
   const R = L.radius;
   const vb = `${-R} ${-R} ${R * 2} ${R * 2}`;
   const outline = outlinePath(L);
+  const terms = city.terms ?? DEFAULT_TERMS;
   return (
-    <svg viewBox={vb} className={cn('h-auto w-full', className)} role="img" aria-label={`Plan of ${city.name}: ${city.districts.length} districts around a central plaza`}>
+    <svg viewBox={vb} className={cn('h-auto w-full', className)} role="img" aria-label={`Plan of ${city.name}: ${city.districts.length} ${terms.districts}`}>
+      {L.water ? <circle r={R - 1} fill="#86B9C9" fillOpacity={0.28} stroke="var(--hairline-strong)" strokeWidth={1.2} /> : null}
       {outline ? (
         <path d={outline} fill="var(--surface-raised)" stroke="var(--hairline-strong)" strokeWidth={1.2} />
       ) : (
@@ -18,6 +20,9 @@ export function MiniMap({ city, className }: { city: CityData; className?: strin
       )}
       {L.lanes.map((l, i) => (
         <path key={i} d={lanePath(l)} fill="none" stroke="var(--hairline-strong)" strokeWidth={l.w} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
+      ))}
+      {L.water?.map((w, i) => (
+        <path key={`w${i}`} d={lanePath(w)} fill="none" stroke="#86B9C9" strokeOpacity={0.7} strokeWidth={w.w} strokeLinecap="round" strokeLinejoin="round" />
       ))}
       {L.roads.rings.map((r) => (
         <circle key={r.r} r={r.r} fill="none" stroke="var(--hairline-strong)" strokeWidth={r.w} opacity={0.8} />

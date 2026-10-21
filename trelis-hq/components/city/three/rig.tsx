@@ -170,7 +170,8 @@ export function CameraRig() {
       insets.current = null;
       const s = api.getState();
       if (s.focus?.kind === 'building') queue.current.push({ kind: 'building', key: s.focus.key });
-      else if (!s.focus || s.focus.kind === 'welcome') queue.current.push({ kind: 'home' });
+      else if (!s.focus) queue.current.push({ kind: 'home' });
+      else if (s.focus.kind === 'welcome') queue.current.push({ kind: 'welcome' });
       invalidate();
     }, 160);
     return () => window.clearTimeout(t);
@@ -216,9 +217,16 @@ export function CameraRig() {
       const z = THREE.MathUtils.clamp(from.zoom < fit * 3 ? fit * 3.8 : from.zoom, fit * 3, fit * 7);
       return { target: new THREE.Vector3(b.x, b.y + b.h * 0.4, b.z), zoom: z, el: THREE.MathUtils.clamp(from.el, 0.5, 0.8) };
     };
+    const w = layout.welcome;
+    const welcome: Pose = w ? { target: new THREE.Vector3(w.x, w.y, w.z), zoom: fit * w.zoom, az: HOME_AZ, el: ISO_EL } : home;
     const districtPose = (id: string, from: Pose): Partial<Pose> | null => {
       const d = layout.districts[id];
       if (!d) return null;
+      // A tower is framed whole: aim at its middle, zoom so it fits.
+      if (d.tower) {
+        const z = THREE.MathUtils.clamp((radius * 1.2) / (d.landmark.h + 8), 1.6, 3.6);
+        return { target: new THREE.Vector3(d.x, d.y + d.landmark.h * 0.45, d.z), zoom: fit * z, el: THREE.MathUtils.clamp(from.el, 0.45, 0.75) };
+      }
       return { target: new THREE.Vector3(d.x, d.y + 2, d.z), zoom: fit * (d.hub ? 2.0 : 2.4), el: THREE.MathUtils.clamp(from.el, 0.5, 0.85) };
     };
 
@@ -240,6 +248,7 @@ export function CameraRig() {
         return THREE.MathUtils.clamp(0.55 + d / 220, 0.6, 1.1);
       };
       if (cmd.kind === 'home') go(home, 0.9);
+      else if (cmd.kind === 'welcome') go(welcome, 1.0);
       else if (cmd.kind === 'zoomIn') go({ zoom: Math.min(fit * 9, base.zoom * 1.4) }, 0.4);
       else if (cmd.kind === 'zoomOut') go({ zoom: Math.max(fit * 0.6, base.zoom / 1.4) }, 0.4);
       else if (cmd.kind === 'rotateLeft') go({ az: base.az + Math.PI / 8 }, 0.45);
