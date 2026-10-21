@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LINKS, SITE_NAME, SITE_TAGLINE } from '@/lib/site';
-import { Logo } from './Logo';
+import { HqLogo } from './Logo';
 
 const linkClass = 'text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline';
 
@@ -10,7 +10,7 @@ export function Footer() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-6">
         <div className="flex flex-col gap-3">
           <Link href="/" aria-label={`${SITE_NAME}, home`} className="w-fit text-ink">
-            <Logo className="text-base" />
+            <HqLogo className="text-base" title={SITE_NAME} />
           </Link>
           <p className="max-w-xs text-sm text-ink-muted">{SITE_TAGLINE}</p>
         </div>

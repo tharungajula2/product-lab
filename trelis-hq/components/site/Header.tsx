@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Menu, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NAV, SITE_NAME, WRITING_NAV, type NavItem } from '@/lib/site';
-import { Logo } from './Logo';
+import { HqLogo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 import { usePalette } from './palette-store';
 
@@ -93,7 +93,7 @@ export function Header({ showNotes }: { showNotes: boolean }) {
     >
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" aria-label={`${SITE_NAME}, home`} className="rounded-md text-ink transition-opacity hover:opacity-80">
-          <Logo className="text-[15px] sm:text-base" />
+          <HqLogo className="text-[15px] sm:text-base" title={SITE_NAME} />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">

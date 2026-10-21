@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { HOME } from '@/content/site/home';
-import { LogoMark } from '@/components/site/Logo';
+import { HqMark, HqWordmark } from '@/components/site/Logo';
 
 export function Hero() {
   const { hero } = HOME;
@@ -12,8 +12,10 @@ export function Hero() {
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-12 pb-14 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16 md:pt-20 md:pb-20">
         <div className="tg-fade-up">
           <p className="text-[13px] font-medium tracking-[0.08em] text-ink-muted uppercase">{hero.eyebrow}</p>
+          {/* The outlined wordmark, so the HQ badge matches the logo exactly; the text stays for readers. */}
           <h1 id="hero-title" className="mt-5 font-display text-hero font-medium tracking-[-0.025em] text-ink">
-            {hero.name}
+            <span className="sr-only">{hero.name}</span>
+            <HqWordmark className="block h-[0.76em] w-auto max-w-full py-[0.14em] box-content" />
           </h1>
           <p className="mt-4 font-display text-sub text-ink-muted italic">
             {hero.positioning}
@@ -37,7 +39,7 @@ export function Hero() {
         </div>
         {/* Desktop only: on phones the header already shows the symbol. */}
         <div aria-hidden className="hidden justify-self-end md:block">
-          <LogoMark animate className="size-[11rem] lg:size-[13.75rem]" />
+          <HqMark animate guides className="size-[13rem] lg:size-[16rem]" />
         </div>
       </div>
     </section>
