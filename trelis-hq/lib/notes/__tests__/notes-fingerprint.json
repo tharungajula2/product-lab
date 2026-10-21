@@ -25,14 +25,14 @@
   },
   "my-work-cheatsheet": {
     "h2": 14,
-    "h3": 65,
+    "h3": 70,
     "h4": 36,
-    "tables": 142,
+    "tables": 149,
     "svgs": 4,
     "displayMath": 18,
     "inlineMath": 0,
-    "mermaid": 12,
-    "codeBlocks": 2,
-    "words": 20722
+    "mermaid": 11,
+    "codeBlocks": 3,
+    "words": 22762
   }
 }
