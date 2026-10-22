@@ -5,11 +5,13 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { useCityApi, type CameraCmd } from '../store';
-import { env } from './env';
+import { env, wake } from './env';
 
 // Camera: an orthographic view over a city model with a free orbit camera.
 // Mouse: left-drag rotates (around the city centre, or the open building), right- or
-// shift-drag pans, wheel zooms. Touch: one finger rotates, two fingers pan and pinch.
+// shift-drag pans, wheel zooms toward the pointer. Touch: one finger rotates, two fingers pan and
+// pinch. Damping is light, so the city answers at once and settles quickly. The camera never dips
+// under the land (elevation 22°–75°) and its target never leaves the disc.
 // Keys arrive as camera commands from the city (arrows pan, Q/E rotate, +/- zoom).
 // Short eased moves handle building and district focus, the tour and Reset view.
 // The HUD panels are kept clear with a camera view offset, so the orbit centre stays on the
@@ -18,8 +20,13 @@ import { env } from './env';
 export const ISO_EL = Math.atan(1 / Math.SQRT2);
 export const HOME_AZ = Math.PI / 4;
 export const DIST = 420;
-/** Vertical angle limits: never below the ground, never straight overhead (about 20°–75°). */
-const MIN_EL = THREE.MathUtils.degToRad(20);
+/** Vertical angle limits: never below the ground, never straight overhead (22°–75°). */
+const MIN_EL = THREE.MathUtils.degToRad(22);
+/** Zoom range, relative to the zoom at which the whole disc fits. */
+const MIN_ZOOM = 0.85;
+const MAX_ZOOM = 8;
+/** The orbit target stays within this share of the disc's radius. */
+const KEEP_IN = 0.78;
 const MAX_EL = THREE.MathUtils.degToRad(75);
 
 interface Pose {
@@ -97,10 +104,11 @@ export function Controls() {
   const controls = useMemo(() => {
     const c = new OrbitControls(camera, gl.domElement);
     c.enableDamping = true;
-    c.dampingFactor = 0.08;
-    c.rotateSpeed = 0.7;
+    c.dampingFactor = 0.14;
+    c.rotateSpeed = 0.75;
     c.panSpeed = 0.9;
-    c.zoomSpeed = 1.05;
+    c.zoomSpeed = 1.6;
+    c.zoomToCursor = true;
     c.screenSpacePanning = false;
     // Polar angle is measured from straight down: 90° − elevation.
     c.minPolarAngle = Math.PI / 2 - MAX_EL;
@@ -112,7 +120,10 @@ export function Controls() {
   }, [camera, gl]);
   useEffect(() => {
     set({ controls });
-    const onChange = () => invalidate();
+    const onChange = () => {
+      wake(300);
+      invalidate();
+    };
     controls.addEventListener('change', onChange);
     return () => {
       controls.removeEventListener('change', onChange);
@@ -202,8 +213,8 @@ export function CameraRig() {
     const { width: W, height: H } = state.size;
     const fit = fitZoom(radius, W, H, ins);
     env.fit = fit;
-    c.minZoom = fit * 0.6;
-    c.maxZoom = fit * 9;
+    c.minZoom = fit * MIN_ZOOM;
+    c.maxZoom = fit * MAX_ZOOM;
 
     // Shift the picture so the orbit centre sits in the middle of the free space.
     const ox = Math.round((ins.r - ins.l) / 2), oy = Math.round((ins.b - ins.t) / 2);
@@ -214,11 +225,11 @@ export function CameraRig() {
       else cam.clearViewOffset();
     }
 
-    // Keep the target over the city.
+    // Keep the target over the disc.
     const t = c.target;
     const len = Math.hypot(t.x, t.z);
-    if (len > radius * 0.92) {
-      const k = (radius * 0.92) / len;
+    if (len > radius * KEEP_IN) {
+      const k = (radius * KEEP_IN) / len;
       cam.position.x += t.x * k - t.x;
       cam.position.z += t.z * k - t.z;
       t.set(t.x * k, t.y, t.z * k);
@@ -272,8 +283,8 @@ export function CameraRig() {
       };
       if (cmd.kind === 'home') go(home, 0.9);
       else if (cmd.kind === 'welcome') go(welcome, 1.0);
-      else if (cmd.kind === 'zoomIn') go({ zoom: Math.min(fit * 9, base.zoom * 1.4) }, 0.4);
-      else if (cmd.kind === 'zoomOut') go({ zoom: Math.max(fit * 0.6, base.zoom / 1.4) }, 0.4);
+      else if (cmd.kind === 'zoomIn') go({ zoom: Math.min(fit * MAX_ZOOM, base.zoom * 1.4) }, 0.35);
+      else if (cmd.kind === 'zoomOut') go({ zoom: Math.max(fit * MIN_ZOOM, base.zoom / 1.4) }, 0.35);
       else if (cmd.kind === 'rotateLeft') go({ az: base.az + Math.PI / 8 }, 0.45);
       else if (cmd.kind === 'rotateRight') go({ az: base.az - Math.PI / 8 }, 0.45);
       else if (cmd.kind === 'pan') {
@@ -283,7 +294,7 @@ export function CameraRig() {
         const away = new THREE.Vector3(-Math.sin(base.az), 0, -Math.cos(base.az));
         const target = base.target.clone().addScaledVector(right, cmd.dx * step).addScaledVector(away, cmd.dy * step);
         const l = Math.hypot(target.x, target.z);
-        if (l > radius * 0.92) target.multiplyScalar((radius * 0.92) / l);
+        if (l > radius * KEEP_IN) target.multiplyScalar((radius * KEEP_IN) / l);
         go({ target }, 0.3);
       } else if (cmd.kind === 'building') {
         const to = buildingPose(cmd.key, base);
@@ -296,6 +307,7 @@ export function CameraRig() {
 
     const f = fly.current;
     if (!f) return;
+    wake(200);
     f.t = Math.min(1, f.t + dt / f.dur);
     const e = ease(f.t);
     applyPose(

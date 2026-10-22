@@ -19,6 +19,19 @@ export const env = {
   glow: 1,
 };
 
+/**
+ * The render pace. The loop renders on demand; while the camera moves, a flight or the tour runs (or
+ * the first seconds are being measured) it renders every display frame, otherwise the ambient life
+ * ticks at 30 fps. Anything that moves the camera calls `wake()`.
+ */
+export const pace = {
+  /** performance.now() until which frames run at the full display rate. */
+  fullUntil: 0,
+};
+export function wake(ms = 250) {
+  pace.fullUntil = Math.max(pace.fullUntil, performance.now() + ms);
+}
+
 const a = new THREE.Color();
 const b = new THREE.Color();
 export function tone(key: ToneKey, out: THREE.Color, t = env.night): THREE.Color {

@@ -9,9 +9,9 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { activeDistrict, useCity, useCityApi, type CityStoreApi, type Quality } from '../store';
-import { lowerQuality } from '../quality';
+import { forcedQuality, lowerQuality } from '../quality';
 import { labelAnchor } from './parts';
-import { env } from './env';
+import { env, pace } from './env';
 import { flatPlane, glowTexture, materials, noRaycast } from './kit';
 import { CameraRig, Controls, DIST } from './rig';
 import { Atmosphere, Halos } from './scene';
@@ -20,61 +20,42 @@ import { Clouds, Fireflies } from './Life';
 import { worldTheme } from './themes';
 
 // The 3D city. Loaded only on city pages, through a dynamic import, so three.js never reaches
-// any other page of the site. Quality tiers (components/city/quality.ts): high = soft shadows,
-// bloom, pixel ratio up to 2; medium = cheaper shadows, no bloom; low = contact shadows only,
-// fewer props, pixel ratio 1. A frame-rate monitor drops a tier when the city runs slow.
+// any other page of the site. Quality tiers (components/city/quality.ts): every device starts on
+// medium (1024 shadow map, no bloom, pixel ratio up to 1.5); the first 3 seconds are measured and a
+// fast machine is promoted to high (2048 map, bloom, every tree, pixel ratio up to 1.75); 2 slow
+// seconds drop a tier. Medium and high share one canvas (switching rebuilds nothing but the parts);
+// low (contact shadows only, pixel ratio 1) is its own canvas. `?debug=1` shows fps, tier, draw
+// calls and triangles.
 
 /**
- * Hover and selection.
- * Hover (subtle): a soft glow under the building plus a light tint (CityModel).
- * Selection (unmistakable, calm): the building takes its district tint, a solid ring in the
- * district colour hugs its footprint with a slow ripple going out from it, the district gets a
- * thin outline, and a map pin in the district colour with a contrasting rim floats above the
- * roof. The pin keeps the same size on screen at every zoom and draws over the city, so it reads
- * from any angle. Everything uses normal (not additive) blending, so it shows on the light sand
- * by day as well as at night. Reduced motion: no ripple, no bob, no pulse.
+ * Hover and selection, kept quiet.
+ * Hover: a faint soft glow under the building plus a light tint (CityModel).
+ * Selection: the building takes its district tint, a soft glow in the district colour spreads under
+ * it (no rings), and a small map pin in the district colour floats above the roof. The pin keeps the
+ * same size on screen at every zoom and draws over the city, so it reads from any angle. Normal
+ * blending, so the glow shows on light ground by day as well as at night. Reduced motion: no bob,
+ * no breathing.
  */
-const INK = new THREE.Color('#1F2A24');
-const WHITE = new THREE.Color('#FFFFFF');
-
 function Highlights() {
   const api = useCityApi();
+  const hover = useRef<THREE.Mesh>(null);
   const glow = useRef<THREE.Mesh>(null);
-  const ring = useRef<THREE.Group>(null);
-  const ripple = useRef<THREE.Mesh>(null);
-  const area = useRef<THREE.Group>(null);
   const pin = useRef<THREE.Group>(null);
 
   const geo = useMemo(() => {
-    const flat = <T extends THREE.BufferGeometry>(g: T) => {
-      g.rotateX(-Math.PI / 2);
-      return g;
-    };
-    const head = new THREE.SphereGeometry(1, 28, 18);
+    const head = new THREE.SphereGeometry(1, 24, 16);
     head.translate(0, 2.55, 0);
-    const tip = new THREE.ConeGeometry(0.66, 1.9, 28);
+    const tip = new THREE.ConeGeometry(0.66, 1.9, 24);
     tip.rotateX(Math.PI);
     tip.translate(0, 1.05, 0);
-    return {
-      band: flat(new THREE.RingGeometry(0.84, 1, 96)),
-      edge: flat(new THREE.RingGeometry(1, 1.07, 96)),
-      fill: flat(new THREE.CircleGeometry(0.84, 64)),
-      thin: flat(new THREE.RingGeometry(0.985, 1, 160)),
-      head,
-      tip,
-    };
+    return { head, tip };
   }, []);
 
   const mats = useMemo(() => {
-    const flatMat = (o: number) =>
-      new THREE.MeshBasicMaterial({ transparent: true, opacity: o, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const soft = (o: number) => new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, opacity: o, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     return {
-      glow: new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-      band: flatMat(0.95),
-      edge: flatMat(0.4),
-      fill: flatMat(0.16),
-      ripple: flatMat(0),
-      area: flatMat(0.5),
+      hover: soft(0.3),
+      glow: soft(0.6),
       pin: new THREE.MeshBasicMaterial({ toneMapped: false, depthTest: false, depthWrite: false, transparent: true }),
       rim: new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide, toneMapped: false, depthTest: false, depthWrite: false, transparent: true }),
     };
@@ -95,66 +76,45 @@ function Highlights() {
     const still = s.reducedMotion;
     const t = clock.elapsedTime;
 
-    // Hover: a soft glow, deliberately quieter than selection.
-    const g = glow.current;
-    if (g) {
-      const h = s.hovered;
-      const b = h && layout.buildings[h];
-      const d = h && !b ? layout.districts[h] : null;
-      g.visible = !!(b || d);
-      const pulse = still ? 1 : 1 + Math.sin(t * 2.2) * 0.05;
+    // Hover: a faint glow, quieter than selection.
+    const h = hover.current;
+    if (h) {
+      const id = s.hovered;
+      const b = id && layout.buildings[id];
+      const d = id && !b ? layout.districts[id] : null;
+      h.visible = !!(b || d);
       if (b) {
-        g.position.set(b.x, b.y + 0.12, b.z);
-        g.scale.setScalar(Math.max(b.w, b.d) * 2.6 * pulse);
-        mats.glow.color.set(layout.districts[b.districtId].colour);
+        h.position.set(b.x, b.y + 0.14, b.z);
+        h.scale.setScalar(Math.max(b.w, b.d) * 2.2 + 3);
+        mats.hover.color.set(layout.districts[b.districtId].colour);
       } else if (d) {
-        g.position.set(d.x, d.y + 0.12, d.z);
-        g.scale.setScalar(d.landmark.r * 4.5 * pulse);
-        mats.glow.color.set(d.colour);
+        h.position.set(d.x, d.y + 0.14, d.z);
+        h.scale.setScalar(d.landmark.r * 3.4 + 4);
+        mats.hover.color.set(d.colour);
       }
-      mats.glow.opacity = 0.55 + 0.35 * n;
+      mats.hover.opacity = 0.26 + 0.2 * n;
     }
 
+    // Selection: a soft glow under the selected building or landmark.
     const f = s.focus;
     const fb = f?.kind === 'building' ? layout.buildings[f.key] : null;
     const did = activeDistrict(s);
     const fd = did ? layout.districts[did] : null;
     const colour = fd?.colour ?? '#2F5A3C';
-    for (const m of [mats.band, mats.fill, mats.ripple, mats.area, mats.pin]) m.color.set(colour);
-    // The rim and the ring's outer edge: dark ink by day, white at night, for contrast either way.
-    mats.edge.color.copy(INK).lerp(WHITE, n);
-    mats.edge.opacity = THREE.MathUtils.lerp(0.32, 0.75, n);
-    mats.rim.color.copy(WHITE);
-
-    // Footprint ring and ripple under the selected building (or round the selected landmark).
-    const r = ring.current, rp = ripple.current;
-    const target = fb ? { x: fb.x, y: fb.y, z: fb.z, rr: Math.max(fb.w, fb.d) * 0.74 + 1, top: fb.y + fb.h } : f?.kind === 'district' && fd ? { x: fd.x, y: fd.y, z: fd.z, rr: fd.landmark.r * 1.9 + 1.5, top: fd.y + fd.landmark.h } : null;
-    if (r) {
-      r.visible = !!target;
+    mats.glow.color.set(colour);
+    mats.pin.color.set(colour);
+    const target = fb
+      ? { x: fb.x, y: fb.y, z: fb.z, size: Math.min(34, Math.max(fb.w, fb.d) * 2.4 + 5), top: fb.y + fb.h }
+      : f?.kind === 'district' && fd
+        ? { x: fd.x, y: fd.y, z: fd.z, size: Math.min(40, fd.landmark.r * 4.2 + 6), top: fd.y + fd.landmark.h }
+        : null;
+    const g = glow.current;
+    if (g) {
+      g.visible = !!target;
       if (target) {
-        r.position.set(target.x, target.y + 0.16, target.z);
-        r.scale.setScalar(target.rr);
-        mats.fill.opacity = THREE.MathUtils.lerp(0.16, 0.24, n);
-      }
-    }
-    if (rp) {
-      rp.visible = !!target && !still;
-      if (target && !still) {
-        const k = (t % 2.6) / 2.6;
-        rp.position.set(target.x, target.y + 0.17, target.z);
-        rp.scale.setScalar(target.rr * (1 + 0.9 * k));
-        mats.ripple.opacity = 0.6 * Math.pow(1 - k, 1.6);
-      }
-    }
-
-    // The district's outline: thin, full strength when the district is open, quieter for a building.
-    const a = area.current;
-    if (a) {
-      a.visible = !!fd;
-      if (fd) {
-        a.position.set(fd.x, fd.y + 0.15, fd.z);
-        a.scale.setScalar(fd.r + 1.2);
-        mats.area.opacity = f?.kind === 'district' ? 0.85 : 0.45;
+        g.position.set(target.x, target.y + 0.16, target.z);
+        g.scale.setScalar(target.size);
+        mats.glow.opacity = (0.5 + 0.25 * n) * (still ? 1 : 0.9 + 0.1 * Math.sin(t * 1.6));
       }
     }
 
@@ -165,7 +125,7 @@ function Highlights() {
       if (target) {
         const zoom = (camera as THREE.OrthographicCamera).zoom;
         const sc = THREE.MathUtils.clamp(9.5 / zoom, 0.35, 8);
-        const bob = still ? 0 : Math.sin(t * 2) * 0.35 * sc;
+        const bob = still ? 0 : Math.sin(t * 2) * 0.3 * sc;
         p.position.set(target.x, target.top + 0.9 + bob, target.z);
         p.scale.setScalar(sc);
       }
@@ -174,16 +134,8 @@ function Highlights() {
 
   return (
     <>
-      <group ref={area} visible={false}>
-        <mesh geometry={geo.thin} material={mats.area} raycast={noRaycast} renderOrder={3} />
-      </group>
-      <mesh ref={glow} geometry={flatPlane()} material={mats.glow} raycast={noRaycast} renderOrder={4} visible={false} />
-      <group ref={ring} visible={false}>
-        <mesh geometry={geo.fill} material={mats.fill} raycast={noRaycast} renderOrder={5} />
-        <mesh geometry={geo.band} material={mats.band} raycast={noRaycast} renderOrder={6} />
-        <mesh geometry={geo.edge} material={mats.edge} raycast={noRaycast} renderOrder={6} />
-      </group>
-      <mesh ref={ripple} geometry={geo.band} material={mats.ripple} raycast={noRaycast} renderOrder={6} visible={false} />
+      <mesh ref={hover} geometry={flatPlane()} material={mats.hover} raycast={noRaycast} renderOrder={4} visible={false} />
+      <mesh ref={glow} geometry={flatPlane()} material={mats.glow} raycast={noRaycast} renderOrder={5} visible={false} />
       <group ref={pin} visible={false}>
         <group scale={1.16} position={[0, -0.32, 0]}>
           <mesh geometry={geo.head} material={mats.rim} raycast={noRaycast} renderOrder={30} />
@@ -422,13 +374,11 @@ function DemandBridge() {
 }
 
 /**
- * The ambient clock. The loop renders on demand: the camera, damping, hover and moves ask for frames
- * as they need them. Between those, this tick keeps the life moving: every display frame on the high
- * and medium tiers, 30 a second on the low tier. It pauses while the pointer or keyboard focus is in
- * the note panel (reading), when the tab is hidden, and with reduced motion. `ticking` says whether
- * frames are coming continuously (the frame-rate monitor only listens then).
+ * The pace of the loop. It renders on demand: every display frame while the camera moves, a flight
+ * or the tour runs, or the first seconds are measured (`pace.fullUntil`, raised by `wake()`); the
+ * ambient life otherwise ticks at 30 fps. The tick pauses while the pointer or keyboard focus is in
+ * the note panel (reading), with reduced motion, and when the tab is hidden (the loop stops).
  */
-const clock = { ticking: false };
 function AmbientTick() {
   const api = useCityApi();
   const invalidate = useThree((s) => s.invalidate);
@@ -443,20 +393,24 @@ function AmbientTick() {
     };
     document.addEventListener('pointerover', onOver, true);
     document.addEventListener('focusin', onFocus, true);
-    let timer = 0;
     let raf = 0;
-    const loop = () => {
+    let last = 0;
+    const loop = (now: number) => {
+      raf = window.requestAnimationFrame(loop);
       const s = api.getState();
-      const on = !s.reducedMotion && !reading && !document.hidden && s.view === 'city';
-      clock.ticking = on && s.quality !== 'low';
-      if (on) invalidate();
-      if (s.quality === 'low' || !on) timer = window.setTimeout(loop, on ? 1000 / 30 : 250);
-      else raf = window.requestAnimationFrame(loop);
+      if (document.hidden || s.view !== 'city') return;
+      if (now < pace.fullUntil) {
+        invalidate();
+        return;
+      }
+      if (s.reducedMotion || reading) return;
+      if (now - last >= 1000 / 30 - 1) {
+        last = now;
+        invalidate();
+      }
     };
-    loop();
+    raf = window.requestAnimationFrame(loop);
     return () => {
-      clock.ticking = false;
-      window.clearTimeout(timer);
       window.cancelAnimationFrame(raf);
       document.removeEventListener('pointerover', onOver, true);
       document.removeEventListener('focusin', onFocus, true);
@@ -465,34 +419,75 @@ function AmbientTick() {
   return null;
 }
 
+/** Promotion is tried once per visit (the probe), whatever rebuilds happen after. */
+let probed = false;
+
 /**
- * Watches the frame rate while the city animates continuously. If it stays under about 45 fps for
- * two windows of 2.5 s in a row, the quality drops one tier (the world rebuilds at the new tier and
- * the camera keeps its place). The first seconds are ignored: shaders are still compiling.
+ * Picks the tier from the frame rate. The probe: once the city is on screen it renders flat out for
+ * 3 seconds; above 55 fps on average, medium is promoted to high. The watch: any 2 seconds under
+ * 45 fps while frames run at full rate (or under 24 while the ambient life ticks at 30) drop one
+ * tier. After every change it waits 1.5 s for shaders to compile before judging again. A tier
+ * forced with `?quality=` is left alone.
  */
 function TierMonitor() {
   const api = useCityApi();
-  const m = useRef({ last: 0, sum: 0, n: 0, slow: 0, start: 0 });
+  const ready = useCity((s) => s.ready);
+  const quality = useCity((s) => s.quality);
+  const forced = useMemo(() => forcedQuality() !== null, []);
+  const m = useRef({ last: 0, mode: '', sum: 0, n: 0, quiet: 0, from: 0, to: 0, frames: 0 });
+  useEffect(() => {
+    const s = m.current;
+    s.quiet = performance.now() + 1500;
+    s.sum = 0;
+    s.n = 0;
+  }, [quality]);
+  useEffect(() => {
+    if (!ready || probed || forced) return;
+    probed = true;
+    const now = performance.now();
+    const s = m.current;
+    s.from = now + 500;
+    s.to = s.from + 3000;
+    s.frames = 0;
+    pace.fullUntil = Math.max(pace.fullUntil, s.to + 50);
+  }, [ready, forced]);
   useFrame(() => {
     const now = performance.now();
     const s = m.current;
-    if (!s.start) s.start = now;
     const dt = now - s.last;
     s.last = now;
-    if (now - s.start < 6000 || !clock.ticking || document.hidden || dt <= 0 || dt > 250) return;
+    if (forced || document.hidden) return;
+    if (s.to) {
+      if (now >= s.from && now < s.to) s.frames += 1;
+      else if (now >= s.to) {
+        const fps = s.frames / 3;
+        s.to = 0;
+        const st = api.getState();
+        if (fps > 55 && st.quality === 'medium') {
+          st.setQuality('high');
+          return;
+        }
+      }
+    }
+    if (now < s.quiet || dt <= 0 || dt > 250) {
+      s.sum = 0;
+      s.n = 0;
+      return;
+    }
+    const mode = now < pace.fullUntil ? 'full' : 'idle';
+    if (mode !== s.mode) {
+      s.mode = mode;
+      s.sum = 0;
+      s.n = 0;
+      return;
+    }
     s.sum += dt;
     s.n += 1;
-    if (s.sum < 2500) return;
+    if (s.sum < 2000) return;
     const fps = (1000 * s.n) / s.sum;
     s.sum = 0;
     s.n = 0;
-    if (fps >= 45) {
-      s.slow = 0;
-      return;
-    }
-    s.slow += 1;
-    if (s.slow < 2) return;
-    s.slow = 0;
+    if (fps >= (mode === 'full' ? 45 : 24)) return;
     const st = api.getState();
     const next = lowerQuality(st.quality);
     if (next) st.setQuality(next);
@@ -500,15 +495,60 @@ function TierMonitor() {
   return null;
 }
 
+/** `?debug=1`: a small overlay with fps, tier, draw calls and triangles (of the last frame, every pass). */
+function DebugOverlay() {
+  const gl = useThree((s) => s.gl);
+  const quality = useCity((s) => s.quality);
+  const el = useMemo(() => {
+    const d = document.createElement('div');
+    d.setAttribute('aria-hidden', 'true');
+    Object.assign(d.style, {
+      position: 'fixed', left: '12px', bottom: '64px', zIndex: '60', padding: '6px 9px', borderRadius: '8px',
+      font: '12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace', color: '#F4F1EA', background: 'rgba(20,24,28,0.82)', pointerEvents: 'none', whiteSpace: 'pre',
+    });
+    return d;
+  }, []);
+  useEffect(() => {
+    gl.info.autoReset = false;
+    document.body.appendChild(el);
+    return () => {
+      gl.info.autoReset = true;
+      el.remove();
+    };
+  }, [gl, el]);
+  const st = useRef({ frames: 0, t0: 0, calls: 0, tris: 0 });
+  useFrame(() => {
+    // Runs first each frame: what the info holds is the whole previous frame (shadows, bloom passes).
+    const s = st.current;
+    s.calls = gl.info.render.calls;
+    s.tris = gl.info.render.triangles;
+    gl.info.reset();
+    const now = performance.now();
+    if (!s.t0) s.t0 = now;
+    s.frames += 1;
+    if (now - s.t0 < 500) return;
+    const fps = (s.frames * 1000) / (now - s.t0);
+    s.frames = 0;
+    s.t0 = now;
+    el.textContent = `fps    ${fps.toFixed(0)}${now < pace.fullUntil ? '' : ' (idle: 30)'}\ntier   ${quality}\ncalls  ${s.calls}\ntris   ${(s.tris / 1000).toFixed(1)}k\ndpr    ${gl.getPixelRatio()}`;
+  }, -1000);
+  return null;
+}
+
 /** Shadows are drawn once into a static shadow map, and again only when the light moves (theme change). */
 function StaticShadows() {
   const gl = useThree((s) => s.gl);
+  const quality = useCity((s) => s.quality);
   const frames = useRef(0);
   const lastN = useRef(-1);
   useEffect(() => {
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
   }, [gl]);
+  // A tier change rebuilds the parts (and may resize the map): draw the shadows again.
+  useEffect(() => {
+    frames.current = 0;
+  }, [quality]);
   useFrame(() => {
     // The first frames (everything mounted, then the district detail), then whenever day and night ease.
     if (frames.current < 40) {
@@ -658,6 +698,13 @@ function useFrameloop(api: CityStoreApi): 'demand' | 'never' {
  */
 function Scene() {
   const quality = useCity((s) => s.quality);
+  const debug = useMemo(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('debug') === '1';
+    } catch {
+      return false;
+    }
+  }, []);
   const ready = useCity((s) => s.ready);
   const theme = worldTheme(useCity((s) => s.layout.theme));
   const { Ground, Life, Extra } = theme;
@@ -678,7 +725,7 @@ function Scene() {
           {Extra ? <Extra /> : null}
           <Life />
           {theme.ownClouds ? null : <Clouds />}
-          <Fireflies />
+          {theme.fireflies === false ? null : <Fireflies />}
           <Hotspots />
         </>
       ) : null}
@@ -694,21 +741,23 @@ function Scene() {
       {quality === 'low' ? null : <StaticShadows />}
       {quality === 'low' ? null : <TierMonitor />}
       {quality === 'high' ? <Bloom /> : null}
+      {debug ? <DebugOverlay /> : null}
     </>
   );
 }
 
-/** Pixel ratio per tier: up to 2 on the high tier (1.5 on phones), 1.5 on medium, 1 on low. */
+/** Pixel ratio per tier: desktop 1.75 on high, 1.5 on medium; phones 1.5 on both; 1 on low. */
 function tierDpr(q: Quality): number {
   if (typeof window === 'undefined') return 1;
   const phone = window.matchMedia('(pointer: coarse)').matches;
-  const cap = q === 'high' ? (phone ? 1.5 : 2) : q === 'medium' ? 1.5 : 1;
+  const cap = q === 'low' ? 1 : phone ? 1.5 : q === 'high' ? 1.75 : 1.5;
   return Math.min(cap, window.devicePixelRatio || 1);
 }
 
 export default function World() {
   const api = useCityApi();
   const quality = useCity((s) => s.quality);
+  const lite = useCity((s) => s.lite);
   const name = useCity((s) => s.city.name);
   const theme = worldTheme(useCity((s) => s.layout.theme));
   // The scenery tones are the theme's; set before any frame reads them.
@@ -716,13 +765,13 @@ export default function World() {
   const frameloop = useFrameloop(api);
   return (
     <Canvas
-      key={quality}
+      key={lite ? 'low' : 'full'}
       orthographic
-      shadows={quality === 'high' ? 'soft' : quality === 'medium' ? 'percentage' : false}
+      shadows={lite ? false : 'percentage'}
       dpr={tierDpr(quality)}
       frameloop={frameloop}
       camera={{ position: [DIST * 0.58, DIST * 0.58, DIST * 0.58], zoom: 2, near: 1, far: 1800 }}
-      gl={{ antialias: quality !== 'low', alpha: !theme.atmosphere, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08, powerPreference: 'high-performance' }}
+      gl={{ antialias: !lite, alpha: !theme.atmosphere, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1, powerPreference: 'high-performance' }}
       onPointerMissed={() => api.getState().hover(null)}
       aria-label={`3D model of ${name}. Use the Directory or the library to reach every district with the keyboard.`}
       role="img"

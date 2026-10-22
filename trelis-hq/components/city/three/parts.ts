@@ -30,7 +30,7 @@ export interface Part {
   n?: string;
   /** Owner index into `CityParts.owners`, or -1 for scenery. */
   o: number;
-  /** Cluster (a district): parts of one cluster batch together, so each batch can be culled on its own. */
+  /** Cluster (a district). Kept for the themes that set it; batching no longer splits on it. */
   k?: string;
   /** Fine detail: hidden when the camera is zoomed far out (the level of detail for an orthographic view). */
   lod?: 1;

@@ -30,8 +30,9 @@ export function CityModel({ detail = true }: { detail?: boolean }) {
   const api = useCityApi();
   const layout = useCity((s) => s.layout);
   const lite = useCity((s) => s.lite);
+  const full = useCity((s) => s.quality === 'high');
 
-  const parts = useMemo(() => worldTheme(layout.theme).buildParts(layout, lite), [layout, lite]);
+  const parts = useMemo(() => worldTheme(layout.theme).buildParts(layout, lite, full), [layout, lite, full]);
   const solid = useMemo(() => buildBatches(parts.solid, { shadows: !lite, raycast: false }), [parts, lite]);
   // The district detail (trees, furniture, props) arrives a moment after the land and the landmarks.
   const decor = useMemo(() => (detail ? buildBatches(parts.decor, { shadows: !lite, raycast: false }) : []), [parts, lite, detail]);

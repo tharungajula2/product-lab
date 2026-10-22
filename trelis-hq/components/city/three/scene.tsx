@@ -57,6 +57,19 @@ export function Atmosphere() {
   }, [scene, haze, sky]);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
+  // One sun: a 2048 shadow map on the high tier, 1024 on medium. Changed in place (no rebuild).
+  const gl = useThree((s) => s.gl);
+  const mapSize = quality === 'high' ? 2048 : 1024;
+  const drawn = useRef(mapSize);
+  useEffect(() => {
+    const d = sun.current;
+    if (!d || drawn.current === mapSize) return;
+    drawn.current = mapSize;
+    d.shadow.mapSize.set(mapSize, mapSize);
+    d.shadow.map?.dispose();
+    d.shadow.map = null;
+    gl.shadowMap.needsUpdate = true;
+  }, [mapSize, gl]);
   const c = useMemo(() => new THREE.Color(), []);
   const last = useRef('');
   const started = useRef(false);
@@ -100,7 +113,14 @@ export function Atmosphere() {
     }
   });
 
-  const ext = radius + 20;
+  // The shadow camera, fitted to the disc as the sun sees it: the full width across, and only the
+  // disc's foreshortened depth (plus the tallest towers) up and down, so no texel is wasted.
+  // (The moon stands higher than the sun, so its view of the disc is the deeper one.)
+  const fit = useMemo(() => {
+    const L = Math.max(DAY_SUN.length(), NIGHT_MOON.length());
+    const sinEl = Math.max(DAY_SUN.y / DAY_SUN.length(), NIGHT_MOON.y / NIGHT_MOON.length());
+    return { w: radius + 4, v: radius * sinEl + 70, near: Math.max(1, L - radius - 160), far: L + radius + 40 };
+  }, [DAY_SUN, NIGHT_MOON, radius]);
   return (
     <>
       <hemisphereLight ref={hemi} args={['#fff9ee', '#d8cbaf', 1.6]} />
@@ -109,68 +129,54 @@ export function Atmosphere() {
         position={DAY_SUN}
         intensity={light.sunI[0]}
         castShadow={!lite}
-        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
+        shadow-mapSize={[mapSize, mapSize]}
         shadow-bias={-0.0005}
         shadow-normalBias={0.06}
-        shadow-camera-left={-ext}
-        shadow-camera-right={ext}
-        shadow-camera-top={ext}
-        shadow-camera-bottom={-ext}
-        shadow-camera-near={1}
-        shadow-camera-far={Math.max(520, radius * 3)}
+        shadow-camera-left={-fit.w}
+        shadow-camera-right={fit.w}
+        shadow-camera-top={fit.v}
+        shadow-camera-bottom={-fit.v}
+        shadow-camera-near={fit.near}
+        shadow-camera-far={fit.far}
       />
     </>
   );
 }
 
-/** Soft coloured halos under each landmark and warm pools under street lamps (they come up at night). */
+/**
+ * Warm pools of light under the street lamps, at night only (small, and not drawn at all by day:
+ * no transparent surfaces over the city in daylight). Landmarks get no standing halo; the selected
+ * one gets a soft glow from the highlights.
+ */
 export function Halos() {
   const layout = useCity((s) => s.layout);
   const lite = useCity((s) => s.lite);
-  const { halo, pool, haloMat, poolMat } = useMemo(() => {
+  const { pool, poolMat } = useMemo(() => {
     const dummy = new THREE.Object3D();
-    const col = new THREE.Color();
-    const haloMat = new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-    const halo = new THREE.InstancedMesh(flatPlane(), haloMat, layout.order.length);
-    layout.order.forEach((id, i) => {
-      const d = layout.districts[id];
-      dummy.position.set(d.x, d.y + 0.08, d.z);
-      dummy.scale.set(d.landmark.r * 5.5, 1, d.landmark.r * 5.5);
-      dummy.updateMatrix();
-      halo.setMatrixAt(i, dummy.matrix);
-      halo.setColorAt(i, col.set(d.colour));
-    });
-    halo.raycast = noRaycast;
     const lamps = lite ? layout.lamps.filter((_, i) => i % 2 === 0) : layout.lamps;
     const poolMat = new THREE.MeshBasicMaterial({ color: '#ffc773', map: glowTexture(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
     const pool = new THREE.InstancedMesh(flatPlane(), poolMat, Math.max(1, lamps.length));
     pool.count = lamps.length;
     lamps.forEach(([x, z], i) => {
       dummy.position.set(x, layout.height(x, z) + 0.09, z);
-      dummy.scale.set(7, 1, 7);
+      dummy.scale.set(6, 1, 6);
       dummy.updateMatrix();
       pool.setMatrixAt(i, dummy.matrix);
     });
     pool.raycast = noRaycast;
-    return { halo, pool, haloMat, poolMat };
+    pool.visible = false;
+    return { pool, poolMat };
   }, [layout, lite]);
   useEffect(
     () => () => {
-      halo.dispose();
       pool.dispose();
-      haloMat.dispose();
       poolMat.dispose();
     },
-    [halo, pool, haloMat, poolMat],
+    [pool, poolMat],
   );
   useFrame(() => {
-    haloMat.opacity = 0.14 + 0.5 * env.night;
-    poolMat.opacity = 0.75 * env.night;
+    poolMat.opacity = 0.7 * env.night;
+    pool.visible = env.night > 0.05;
   });
-  return (
-    <>
-      <primitive object={halo} renderOrder={2} />
-      <primitive object={pool} renderOrder={2} />
-    </>
-  );
+  return <primitive object={pool} renderOrder={2} />;
 }

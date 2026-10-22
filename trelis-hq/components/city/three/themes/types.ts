@@ -19,8 +19,8 @@ export interface WorldTheme {
     sunI: [number, number];
     hemiI: [number, number];
   };
-  /** Landmarks, buildings, trees, lamps and props as instanced parts. */
-  buildParts: (layout: CityLayout, lite: boolean) => CityParts;
+  /** Landmarks, buildings, trees, lamps and props as instanced parts. `full`: the high tier (every tree). */
+  buildParts: (layout: CityLayout, lite: boolean, full?: boolean) => CityParts;
   /** Terrain, roads and anything else on the ground. */
   Ground: ComponentType;
   /** The theme's moving life (traffic, walkers, carts, birds). */
@@ -31,4 +31,6 @@ export interface WorldTheme {
   atmosphere?: { fog: [number, number] };
   /** The theme brings its own clouds (skip the shared low ones). */
   ownClouds?: boolean;
+  /** Set false to leave out the shared night fireflies. */
+  fireflies?: boolean;
 }
