@@ -24,7 +24,21 @@ export const DIST = 420;
 const MIN_EL = THREE.MathUtils.degToRad(22);
 /** Zoom range, relative to the zoom at which the whole disc fits. */
 const MIN_ZOOM = 0.85;
-const MAX_ZOOM = 8;
+/**
+ * Street level: 40× the whole-disc zoom shows about 8 m of the city top to bottom, what you see
+ * standing 4–6 m from something (the camera is orthographic, so closeness is its zoom, not a distance).
+ */
+const MAX_ZOOM = 40;
+/** Past this zoom (the old limit) the view counts as "close": the pitch eases down and labels thin out. */
+const CLOSE_FROM = 8;
+/** At full zoom the camera looks down at no more than this (still never below MIN_EL). */
+const CLOSE_EL = THREE.MathUtils.degToRad(34);
+
+/** 0 up to the old zoom limit, rising smoothly to 1 at street level. `ratio` = zoom / whole-disc zoom. */
+export function closeness(ratio: number) {
+  const t = THREE.MathUtils.clamp(Math.log(ratio / CLOSE_FROM) / Math.log(MAX_ZOOM / CLOSE_FROM), 0, 1);
+  return t * t * (3 - 2 * t);
+}
 /** The orbit target stays within this share of the disc's radius. */
 const KEEP_IN = 0.78;
 const MAX_EL = THREE.MathUtils.degToRad(75);
@@ -150,6 +164,8 @@ export function CameraRig() {
   /** A move in progress; `hop` pulls the camera back mid-flight on long journeys (a gentle arc). */
   const fly = useRef<{ from: Pose; to: Pose; t: number; dur: number; hop: number } | null>(null);
   const radius = api.getState().layout.radius;
+  /** A sphere round everything drawn: the disc and plinth out to `radius`, clouds up to ~150 m. */
+  const BOUND = Math.hypot(radius, 150);
   const camRef = useRef<{ cam: THREE.OrthographicCamera; c: OrbitControls } | null>(null);
 
   // Keep the pose when the world is rebuilt (a quality change), so the view stays where it was.
@@ -215,6 +231,19 @@ export function CameraRig() {
     env.fit = fit;
     c.minZoom = fit * MIN_ZOOM;
     c.maxZoom = fit * MAX_ZOOM;
+    // Close up, the steepest allowed view eases from 75° down to 34°, so street level feels like
+    // standing in the city. It follows the (damped) zoom, so the camera settles lower smoothly.
+    c.minPolarAngle = Math.PI / 2 - THREE.MathUtils.lerp(MAX_EL, CLOSE_EL, closeness(cam.zoom / fit));
+
+    // Depth range: just round the world (the disc, the plinth below it, the clouds above), measured
+    // from where the camera is now. Only changes when the camera moves by more than half a metre.
+    const dc = cam.position.length();
+    const zn = Math.max(0.5, dc - BOUND), zf = dc + BOUND;
+    if (Math.abs(cam.near - zn) > 0.5 || Math.abs(cam.far - zf) > 0.5) {
+      cam.near = zn;
+      cam.far = zf;
+      cam.updateProjectionMatrix();
+    }
 
     // Shift the picture so the orbit centre sits in the middle of the free space.
     const ox = Math.round((ins.r - ins.l) / 2), oy = Math.round((ins.b - ins.t) / 2);

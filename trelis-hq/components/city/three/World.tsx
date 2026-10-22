@@ -13,7 +13,7 @@ import { forcedQuality, lowerQuality } from '../quality';
 import { labelAnchor } from './parts';
 import { env, pace } from './env';
 import { flatPlane, glowTexture, materials, noRaycast } from './kit';
-import { CameraRig, Controls, DIST } from './rig';
+import { CameraRig, Controls, DIST, closeness } from './rig';
 import { Atmosphere, Halos } from './scene';
 import { CityModel } from './CityModel';
 import { Clouds, Fireflies } from './Life';
@@ -302,6 +302,7 @@ function LabelProjector() {
       el.dataset.active = String(active);
     };
     const fade = Math.min(size.width, size.height) / zoom;
+    const close = closeness(near);
     const items: { id: string; el: HTMLElement; x: number; y: number; w: number; pri: number; building: boolean; op: number }[] = [];
     for (const [id, el] of runtime.labels) {
       const building = id.includes('/');
@@ -315,7 +316,7 @@ function LabelProjector() {
       v.set(a[0], a[1], a[2]).project(camera);
       const x = (v.x * 0.5 + 0.5) * size.width;
       const y = (-v.y * 0.5 + 0.5) * size.height;
-      if (x < -60 || x > size.width + 60 || y < -30 || y > size.height + 30 || v.z > 1) {
+      if (x < -60 || x > size.width + 60 || y < -30 || y > size.height + 30 || v.z > 1 || v.z < -1) {
         write(el, false);
         continue;
       }
@@ -323,6 +324,15 @@ function LabelProjector() {
       if (b && !active && target) {
         const d = Math.hypot(b.x - target.x, b.z - target.z);
         op = THREE.MathUtils.clamp(1 - (d - fade * 0.28) / (fade * 0.4), 0.35, 1);
+      }
+      // Close up, pills fade out toward the screen's edges (the focused or hovered one stays).
+      if (!active && close > 0) {
+        const edge = Math.min(x, size.width - x, y, size.height - y) / (Math.min(size.width, size.height) * 0.14);
+        op *= THREE.MathUtils.lerp(1, THREE.MathUtils.clamp(edge, 0, 1), close);
+        if (op < 0.06) {
+          write(el, false);
+          continue;
+        }
       }
       items.push({ id, el, x, y, w: Number(el.dataset.nw ?? 120), pri: active ? 0 : building ? (b!.districtId === ad ? 2 : 3) : 1, building, op });
     }
@@ -770,10 +780,7 @@ export default function World() {
       shadows={lite ? false : 'percentage'}
       dpr={tierDpr(quality)}
       frameloop={frameloop}
-      // Depth range: the camera stays DIST (420 m) from its target. The farthest thing it can see is
-      // the plinth's far underside, about 845 m away (target at the edge of its range, camera at 22°),
-      // so `far` stops at 1000. `near` stays at 1: at low angles the clouds and the near rim come
-      // within a few metres of the camera.
+      // Starting depth range; CameraRig then fits near and far round the world every time the camera moves.
       camera={{ position: [DIST * 0.58, DIST * 0.58, DIST * 0.58], zoom: 2, near: 1, far: 1000 }}
       gl={{ antialias: !lite, alpha: !theme.atmosphere, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1, powerPreference: 'high-performance' }}
       onPointerMissed={() => api.getState().hover(null)}
