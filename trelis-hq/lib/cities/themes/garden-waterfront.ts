@@ -1,6 +1,6 @@
 import type { CityData } from '../types';
 import type { CityLayout, Lane, LayoutBuilding, LayoutDistrict, P2 } from '../layout';
-import { TRELIS_CITY, type BuildingConfig, type BuildingStyle } from '@/content/site/city.config';
+import { TRELIS_CITY, type BuildingConfig, type BuildingStyle } from './garden-waterfront.config';
 import { rng, segDist } from './util';
 
 // Theme "garden-waterfront" (Trelis): one garden city on the water, laid out from

@@ -7,9 +7,9 @@ import { cn } from '@/lib/utils';
 import type { CityBuilding, CityDistrict } from '@/lib/cities/types';
 import { previewLine, readingTime } from '@/lib/cities/format';
 import { buildingHref, floorHref, floorLabel } from '@/lib/cities/nav';
-import { cap, tourStops, useCity, useCityApi, useTerms, type CityStore } from '../store';
+import { cap, stopIndex, stopTitle, useCity, useCityApi, useTerms, type CityStore } from '../store';
 import { useCityNotes } from '../notes-context';
-import { useTrelisShell } from '../shell-context';
+import { useCityShell } from '../shell-context';
 import { useStackedTables } from '../tables';
 import { Dot, GlassButton, inkOn } from './bits';
 
@@ -17,8 +17,8 @@ export { previewLine };
 
 // The note panel: the HUD's reading surface. Desktop: a glass side panel you can widen (drag its
 // left edge, or "Wide"); the width is remembered. Phones: a bottom sheet you drag between peek,
-// half and full. It shows the welcome, a building (its floors and cheatsheet) or a floor, whose
-// text is that floor's own page (the same one "Open full page" shows).
+// half and full. It shows the welcome, a district's short card (its landmark, one line and any
+// notes it holds) or a note, whose text is that note's own page (the same one "Open full page" shows).
 
 type Snap = 'peek' | 'half' | 'full';
 const SNAP: Record<Snap, number> = { peek: 0.36, half: 0.62, full: 0.93 };
@@ -67,9 +67,10 @@ const clampW = (w: number, vw: number) => Math.round(Math.max(Math.min(MIN_W, vw
 
 /** Seconds the tour waits on a stop before moving on: about the time it takes to read it. */
 function dwell(s: CityStore): number {
-  if (s.tourIndex === 0) return 16;
-  const b = s.buildings[s.tourIndex - 1];
-  return Math.max(14, Math.min(150, (b?.words ?? 120) * 0.3));
+  const f = s.stops[s.tourIndex];
+  if (!f || f.kind === 'welcome') return 16;
+  if (f.kind === 'district') return 9;
+  return Math.max(14, Math.min(150, (s.byKey[f.key]?.words ?? 120) * 0.3));
 }
 
 /** Auto-advance while playing. Returns 0..1 progress of the current stop (for the ring). */
@@ -91,7 +92,7 @@ function useAutoplay(): number {
       setP({ stop: index, p: Math.min(1, elapsed / total) });
       if (elapsed >= total) {
         const s = api.getState();
-        if (s.tourIndex < tourStops(s.city) - 1) s.goStop(s.tourIndex + 1);
+        if (s.tourIndex < s.stops.length - 1) s.goStop(s.tourIndex + 1);
         else s.setPlaying(false);
       }
     }, 200);
@@ -104,11 +105,11 @@ function TourStrip() {
   const api = useCityApi();
   const index = useCity((s) => s.tourIndex);
   const playing = useCity((s) => s.playing);
-  const total = useCity((s) => s.city.buildingCount);
-  const terms = useTerms();
+  const stops = useCity((s) => s.stops.length);
+  const title = useCity((s) => stopTitle(s, s.stops[s.tourIndex]));
   const p = useAutoplay();
-  const stops = total + 1;
-  const label = index === 0 ? 'Welcome' : `${cap(terms.building)} ${index} of ${total}`;
+  const total = stops - 1;
+  const label = index === 0 ? 'Welcome' : `${title} · ${index} of ${total}`;
   return (
     <div className="border-b border-hairline px-3 pt-2.5 pb-2 sm:px-4">
       <div className="flex items-center gap-2">
@@ -238,6 +239,7 @@ function WelcomeBody() {
   const mode = useCity((s) => s.mode);
   const can3d = useCity((s) => s.can3d);
   const resume = useCity((s) => s.progress.tour);
+  const stops = useCity((s) => s.stops.length);
   const notes = useCityNotes();
   const terms = useTerms();
   return (
@@ -247,13 +249,14 @@ function WelcomeBody() {
         {city.name}
       </h2>
       <p className="mt-3 text-[13px] text-ink-faint tabular">
-        {city.districts.length} {terms.districts} · {city.buildingCount} {terms.buildings} · about {readingTime(city.words)}
+        {city.districts.length} {terms.districts}
+        {city.buildingCount ? ` · ${city.buildingCount} ${city.buildingCount === 1 ? terms.building : terms.buildings} · about ${readingTime(city.words)}` : ''}
       </p>
       {mode !== 'tour' ? (
         <div className="mt-5 flex flex-wrap gap-2">
           <button type="button" onClick={() => api.getState().startTour()} className="inline-flex items-center gap-2 rounded-xl bg-ink px-3.5 py-2 text-[14px] font-medium text-canvas hover:opacity-90">
             <Route className="size-4" aria-hidden />
-            {resume > 0 && resume < city.buildingCount ? `Resume the tour · ${resume} of ${city.buildingCount}` : 'Start the Grand Tour'}
+            {resume > 0 && resume < stops - 1 ? `Resume the tour · ${resume} of ${stops - 1}` : 'Start the Grand Tour'}
           </button>
           <button type="button" onClick={() => api.getState().setView('read')} className="inline-flex items-center gap-2 rounded-xl border border-hairline-strong px-3.5 py-2 text-[14px] text-ink hover:bg-surface-sunken">
             <BookOpen className="size-4" aria-hidden /> Open the library
@@ -262,7 +265,7 @@ function WelcomeBody() {
       ) : null}
       {notes.welcome ? <div className="prose city-prose floor-tables mt-6">{notes.welcome}</div> : null}
       {!can3d ? null : (
-        <p className="mt-6 text-[13px] text-ink-muted">Drag to rotate, right-drag or two fingers to pan, scroll or pinch to zoom. Tap any building to open its note.</p>
+        <p className="mt-6 text-[13px] text-ink-muted">Drag to rotate, right-drag or two fingers to pan, scroll or pinch to zoom. Tap a landmark to learn its district.</p>
       )}
     </>
   );
@@ -280,14 +283,19 @@ function DistrictBody({ d }: { d: CityDistrict }) {
       <h2 id="city-panel-title" tabIndex={-1} className="mt-1 font-display text-[1.9rem] leading-tight font-medium text-ink outline-none">
         {d.name}
       </h2>
-      <p className="mt-2 border-l-2 pl-3 text-[15px] leading-snug font-medium text-ink" style={{ borderColor: d.colour }}>
+      <p className="mt-1 text-[13px] text-ink-muted">{d.landmark}</p>
+      <p className="mt-3 border-l-2 pl-3 text-[15px] leading-snug font-medium text-ink" style={{ borderColor: d.colour }}>
         {d.summary}
       </p>
-      <p className="mt-3 text-[13px] text-ink-faint tabular">
-        {d.buildings.length} {d.buildings.length === 1 ? terms.building : terms.buildings} · about {readingTime(words)}
-      </p>
-      <CheatsheetButton d={d} />
-      <BuildingList d={d} />
+      {d.buildings.length ? (
+        <>
+          <p className="mt-3 text-[13px] text-ink-faint tabular">
+            {d.buildings.length} {d.buildings.length === 1 ? terms.building : terms.buildings} · about {readingTime(words)}
+          </p>
+          <CheatsheetButton d={d} />
+          <BuildingList d={d} />
+        </>
+      ) : null}
       <Connected d={d} />
     </>
   );
@@ -354,30 +362,19 @@ function Pager() {
   const api = useCityApi();
   const s = {
     focus: useCity((x) => x.focus),
-    buildings: useCity((x) => x.buildings),
+    stops: useCity((x) => x.stops),
     byKey: useCity((x) => x.byKey),
     byDistrict: useCity((x) => x.byDistrict),
-    city: useCity((x) => x.city),
   };
   const f = s.focus;
   let prev: string | null = null;
   let next: string | null = null;
-  if (f?.kind === 'welcome') next = s.buildings[0]?.title ?? null;
-  else if (f?.kind === 'district') {
-    const d = s.byDistrict[f.id];
-    next = d.buildings[0]?.title ?? null;
-    const pd = s.city.districts[d.order - 2];
-    prev = pd ? pd.buildings[pd.buildings.length - 1]?.title ?? null : 'Welcome';
-  } else if (f?.kind === 'building') {
-    const b = s.byKey[f.key];
-    if (b?.kind === 'cheatsheet') {
-      const d = s.byDistrict[b.districtId];
-      prev = d.name;
-      next = d.buildings[0]?.title ?? null;
-    } else if (b) {
-      prev = s.buildings[b.tourIndex - 1]?.title ?? 'Welcome';
-      next = s.buildings[b.tourIndex + 1]?.title ?? null;
-    }
+  if (f?.kind === 'building' && s.byKey[f.key]?.kind === 'cheatsheet') {
+    prev = s.byDistrict[s.byKey[f.key].districtId]?.name ?? null;
+  } else {
+    const i = Math.max(0, stopIndex(s.stops, f));
+    prev = stopTitle(s, s.stops[i - 1]);
+    next = stopTitle(s, s.stops[i + 1]);
   }
   return (
     <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-hairline px-2 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] sm:px-3">
@@ -412,7 +409,7 @@ export function NotePanel({ docked }: { docked?: boolean }) {
   const byKey = useCity((s) => s.byKey);
   const byDistrict = useCity((s) => s.byDistrict);
   const notes = useCityNotes();
-  const shell = useTrelisShell();
+  const shell = useCityShell();
   const phone = usePhone();
   const vw = useViewportWidth();
   const [snap, setSnap] = useState<Snap>(() => (focus?.kind === 'welcome' && typeof window !== 'undefined' && window.matchMedia(PHONE).matches ? 'peek' : 'half'));
@@ -471,6 +468,8 @@ export function NotePanel({ docked }: { docked?: boolean }) {
     fullHref = floorHref(focus.key);
   }
   const close = () => api.getState().closeFocus();
+  // A district with no notes yet is a short card, not a full-height panel.
+  const compact = focus.kind === 'district' && !byDistrict[focus.id]?.buildings.length && !byDistrict[focus.id]?.cheatsheet;
 
   // Phones: drag the sheet between its snaps.
   const onDown = (e: ReactPointerEvent<HTMLElement>) => {
@@ -535,7 +534,7 @@ export function NotePanel({ docked }: { docked?: boolean }) {
     }
   };
 
-  const style = phone ? { height: dragH ?? `${SNAP[snap] * 100}dvh` } : { width };
+  const style = phone ? { height: dragH ?? (compact && snap !== 'full' ? 'auto' : `${SNAP[snap] * 100}dvh`), ...(compact ? { maxHeight: `${SNAP.full * 100}dvh` } : {}) } : { width };
 
   return (
     <aside
@@ -547,7 +546,7 @@ export function NotePanel({ docked }: { docked?: boolean }) {
         docked ? 'bg-surface-raised' : 'city-glass',
         phone
           ? cn('fixed inset-x-0 bottom-0 z-30 rounded-t-3xl border-x-0 border-b-0', dragH === null && 'transition-[height] duration-300 ease-out motion-reduce:transition-none')
-          : cn('absolute top-[4.6rem] right-3 bottom-3 z-30 max-w-[calc(100vw-1.5rem)] rounded-3xl', dragW === null && 'transition-[width] duration-200 ease-out motion-reduce:transition-none'),
+          : cn('absolute top-[4.6rem] right-3 z-30 max-w-[calc(100vw-1.5rem)] rounded-3xl', compact ? 'max-h-[calc(100%-5.6rem)]' : 'bottom-3', dragW === null && 'transition-[width] duration-200 ease-out motion-reduce:transition-none'),
       )}
     >
       {phone ? null : (
@@ -575,7 +574,7 @@ export function NotePanel({ docked }: { docked?: boolean }) {
         {mode === 'tour' ? <TourStrip /> : null}
         <div className="flex h-11 items-center justify-end gap-1 px-2 sm:px-3">
           {mode !== 'tour' && focus.kind !== 'welcome' && !(focus.kind === 'building' && byKey[focus.key]?.kind === 'cheatsheet') ? (
-            <button type="button" onClick={() => api.getState().startTour((focus.kind === 'building' ? (byKey[focus.key]?.tourIndex ?? 0) : (byDistrict[focus.id]?.buildings[0]?.tourIndex ?? 0)) + 1)} className="mr-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12.5px] text-ink-muted hover:bg-surface-sunken hover:text-ink">
+            <button type="button" onClick={() => api.getState().startTour(Math.max(0, stopIndex(api.getState().stops, focus)))} className="mr-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12.5px] text-ink-muted hover:bg-surface-sunken hover:text-ink">
               <Route className="size-3.5" aria-hidden /> Tour from here
             </button>
           ) : (

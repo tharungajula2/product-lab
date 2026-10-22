@@ -26,14 +26,15 @@ function ownerOf(id: string | null): string | null {
   return id.includes('/') ? id : `d:${id}`;
 }
 
-export function CityModel() {
+export function CityModel({ detail = true }: { detail?: boolean }) {
   const api = useCityApi();
   const layout = useCity((s) => s.layout);
   const lite = useCity((s) => s.lite);
 
   const parts = useMemo(() => worldTheme(layout.theme).buildParts(layout, lite), [layout, lite]);
   const solid = useMemo(() => buildBatches(parts.solid, { shadows: !lite, raycast: false }), [parts, lite]);
-  const decor = useMemo(() => buildBatches(parts.decor, { shadows: !lite, raycast: false }), [parts, lite]);
+  // The district detail (trees, furniture, props) arrives a moment after the land and the landmarks.
+  const decor = useMemo(() => (detail ? buildBatches(parts.decor, { shadows: !lite, raycast: false }) : []), [parts, lite, detail]);
   useEffect(
     () => () => {
       disposeBatches(solid);
@@ -138,7 +139,14 @@ export function CityModel() {
   const lastN = useRef(-1);
   const nextFlick = useRef(0);
   const glowBatches = useMemo(() => [...solid, ...decor].filter((b) => b.mat === 'glow'), [solid, decor]);
-  useFrame(({ clock }) => {
+  const detailBatches = useMemo(() => [...solid, ...decor].filter((b) => b.lod), [solid, decor]);
+  useEffect(() => {
+    lastN.current = -1;
+  }, [glowBatches]);
+  useFrame(({ clock, camera }) => {
+    // Level of detail: fine props only once the camera is close enough to see them.
+    const near = (camera as THREE.OrthographicCamera).zoom / env.fit > 1.55;
+    for (const b of detailBatches) b.mesh.visible = near;
     const n = env.night;
     const beam = materials().beam as THREE.MeshBasicMaterial;
     beam.opacity = 0.16 * n;
@@ -181,8 +189,23 @@ export function CityModel() {
     const geo = new THREE.BoxGeometry(1, 1, 1);
     geo.translate(0, 0.5, 0);
     const mat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 });
-    const mesh = new THREE.InstancedMesh(geo, mat, parts.owners.length);
+    const own = layout.hits;
+    const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, own ? own.length : parts.owners.length));
     const dummy = new THREE.Object3D();
+    const ids: string[] = [];
+    if (own) {
+      mesh.count = own.length;
+      own.forEach((h, i) => {
+        dummy.position.set(h.x, h.y, h.z);
+        dummy.rotation.set(0, h.rot, 0);
+        dummy.scale.set(h.w, h.h, h.d);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+        ids.push(h.owner);
+      });
+      mesh.computeBoundingSphere();
+      return { mesh, geo, mat, ids };
+    }
     parts.owners.forEach((o, i) => {
       if (o.startsWith('d:')) {
         const d = layout.districts[o.slice(2)];
@@ -200,9 +223,10 @@ export function CityModel() {
       }
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
+      ids.push(o);
     });
     mesh.computeBoundingSphere();
-    return { mesh, geo, mat };
+    return { mesh, geo, mat, ids };
   }, [parts, layout]);
   useEffect(
     () => () => {
@@ -215,7 +239,7 @@ export function CityModel() {
 
   const idOf = (e: { instanceId?: number }): string | null => {
     if (e.instanceId === undefined) return null;
-    const id = parts.owners[e.instanceId];
+    const id = hits.ids[e.instanceId];
     if (!id) return null;
     return id.startsWith('d:') ? id.slice(2) : id;
   };

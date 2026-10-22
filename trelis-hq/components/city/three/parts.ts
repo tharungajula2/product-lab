@@ -8,8 +8,9 @@ import type { CityLayout } from '@/lib/cities/layout';
 // Unit geometries have their origin at the bottom centre (base at y = 0, top at y = 1), so parts
 // stack by their base height. Front of a building = local -z (it faces its landmark).
 
-export type Geo = 'box' | 'rbox' | 'cyl' | 'cyl6' | 'cone' | 'cone4' | 'dome' | 'sphere' | 'gable' | 'arch' | 'torus' | 'disc';
-export type Mat = 'solid' | 'glass' | 'metal' | 'glow' | 'water' | 'beam';
+export type Geo = 'box' | 'rbox' | 'cyl' | 'cyl6' | 'cone' | 'cone4' | 'dome' | 'sphere' | 'gable' | 'arch' | 'torus' | 'disc' | 'shell' | 'wedge';
+/** solid2: double-sided (open surfaces such as sail roofs and leaves). */
+export type Mat = 'solid' | 'solid2' | 'glass' | 'metal' | 'glow' | 'water' | 'beam';
 
 export interface Part {
   g: Geo;
@@ -29,6 +30,10 @@ export interface Part {
   n?: string;
   /** Owner index into `CityParts.owners`, or -1 for scenery. */
   o: number;
+  /** Cluster (a district): parts of one cluster batch together, so each batch can be culled on its own. */
+  k?: string;
+  /** Fine detail: hidden when the camera is zoomed far out (the level of detail for an orthographic view). */
+  lod?: 1;
 }
 
 /** spin: turns about y. wheel: turns about the local z axis. rock: swings about z. bob: floats. blink: flashes. */
@@ -109,6 +114,7 @@ interface Opts {
   ry?: number;
   rz?: number;
   n?: string;
+  lod?: 1;
 }
 
 export class Sink {
@@ -119,6 +125,8 @@ export class Sink {
     private oz = 0,
     private yaw = 0,
     private oy = 0,
+    /** Cluster of every part added through this sink (and its child frames). */
+    public k?: string,
   ) {}
   /** Adds a part at local (lx, ly, lz) with size (sx, sy, sz). */
   add(g: Geo, lx: number, ly: number, lz: number, sx: number, sy: number, sz: number, c: string, o: Opts = {}) {
@@ -138,12 +146,14 @@ export class Sink {
       c,
       n: o.n,
       o: this.owner,
+      ...(this.k ? { k: this.k } : {}),
+      ...(o.lod ? { lod: o.lod } : {}),
     });
   }
   /** A child frame: offset and turned inside this one. */
   frame(lx: number, lz: number, yaw: number, ly = 0) {
     const cos = Math.cos(this.yaw), sin = Math.sin(this.yaw);
-    return new Sink(this.out, this.owner, this.ox + lx * cos + lz * sin, this.oz - lx * sin + lz * cos, this.yaw + yaw, this.oy + ly);
+    return new Sink(this.out, this.owner, this.ox + lx * cos + lz * sin, this.oz - lx * sin + lz * cos, this.yaw + yaw, this.oy + ly, this.k);
   }
   get world() {
     return { x: this.ox, z: this.oz, yaw: this.yaw, y: this.oy };

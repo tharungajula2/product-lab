@@ -15,6 +15,8 @@ export const env = {
   fit: 4,
   /** The current city theme's tones (set by World before the first frame). */
   tones: null as unknown as Tones,
+  /** Brightness of glowing materials: above 1 only with bloom (high tier), so they cross its threshold. */
+  glow: 1,
 };
 
 const a = new THREE.Color();

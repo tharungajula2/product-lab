@@ -4,10 +4,15 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useStore } from 'zustand';
-import { activeDistrict, useCity, useCityApi, type CityStoreApi } from '../store';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { activeDistrict, useCity, useCityApi, type CityStoreApi, type Quality } from '../store';
+import { lowerQuality } from '../quality';
 import { labelAnchor } from './parts';
 import { env } from './env';
-import { flatPlane, glowTexture, noRaycast } from './kit';
+import { flatPlane, glowTexture, materials, noRaycast } from './kit';
 import { CameraRig, Controls, DIST } from './rig';
 import { Atmosphere, Halos } from './scene';
 import { CityModel } from './CityModel';
@@ -15,7 +20,9 @@ import { Clouds, Fireflies } from './Life';
 import { worldTheme } from './themes';
 
 // The 3D city. Loaded only on city pages, through a dynamic import, so three.js never reaches
-// any other page of the site.
+// any other page of the site. Quality tiers (components/city/quality.ts): high = soft shadows,
+// bloom, pixel ratio up to 2; medium = cheaper shadows, no bloom; low = contact shadows only,
+// fewer props, pixel ratio 1. A frame-rate monitor drops a tier when the city runs slow.
 
 /**
  * Hover and selection.
@@ -415,11 +422,13 @@ function DemandBridge() {
 }
 
 /**
- * The frame loop runs on demand: the camera, damping, hover and moves ask for frames as they
- * need them. Between those, a low tick keeps the ambient life moving (12 fps when nothing is
- * selected, 24 fps while a building or district is open). The tick pauses while the pointer or
- * keyboard focus is in the note panel (reading), when the tab is hidden, and with reduced motion.
+ * The ambient clock. The loop renders on demand: the camera, damping, hover and moves ask for frames
+ * as they need them. Between those, this tick keeps the life moving: every display frame on the high
+ * and medium tiers, 30 a second on the low tier. It pauses while the pointer or keyboard focus is in
+ * the note panel (reading), when the tab is hidden, and with reduced motion. `ticking` says whether
+ * frames are coming continuously (the frame-rate monitor only listens then).
  */
+const clock = { ticking: false };
 function AmbientTick() {
   const api = useCityApi();
   const invalidate = useThree((s) => s.invalidate);
@@ -435,19 +444,59 @@ function AmbientTick() {
     document.addEventListener('pointerover', onOver, true);
     document.addEventListener('focusin', onFocus, true);
     let timer = 0;
+    let raf = 0;
     const loop = () => {
       const s = api.getState();
-      const busy = !!s.focus && s.focus.kind !== 'welcome';
-      if (!s.reducedMotion && !reading && !document.hidden && s.view === 'city') invalidate();
-      timer = window.setTimeout(loop, busy ? 1000 / 24 : 1000 / 12);
+      const on = !s.reducedMotion && !reading && !document.hidden && s.view === 'city';
+      clock.ticking = on && s.quality !== 'low';
+      if (on) invalidate();
+      if (s.quality === 'low' || !on) timer = window.setTimeout(loop, on ? 1000 / 30 : 250);
+      else raf = window.requestAnimationFrame(loop);
     };
     loop();
     return () => {
+      clock.ticking = false;
       window.clearTimeout(timer);
+      window.cancelAnimationFrame(raf);
       document.removeEventListener('pointerover', onOver, true);
       document.removeEventListener('focusin', onFocus, true);
     };
   }, [api, invalidate]);
+  return null;
+}
+
+/**
+ * Watches the frame rate while the city animates continuously. If it stays under about 45 fps for
+ * two windows of 2.5 s in a row, the quality drops one tier (the world rebuilds at the new tier and
+ * the camera keeps its place). The first seconds are ignored: shaders are still compiling.
+ */
+function TierMonitor() {
+  const api = useCityApi();
+  const m = useRef({ last: 0, sum: 0, n: 0, slow: 0, start: 0 });
+  useFrame(() => {
+    const now = performance.now();
+    const s = m.current;
+    if (!s.start) s.start = now;
+    const dt = now - s.last;
+    s.last = now;
+    if (now - s.start < 6000 || !clock.ticking || document.hidden || dt <= 0 || dt > 250) return;
+    s.sum += dt;
+    s.n += 1;
+    if (s.sum < 2500) return;
+    const fps = (1000 * s.n) / s.sum;
+    s.sum = 0;
+    s.n = 0;
+    if (fps >= 45) {
+      s.slow = 0;
+      return;
+    }
+    s.slow += 1;
+    if (s.slow < 2) return;
+    s.slow = 0;
+    const st = api.getState();
+    const next = lowerQuality(st.quality);
+    if (next) st.setQuality(next);
+  });
   return null;
 }
 
@@ -461,10 +510,10 @@ function StaticShadows() {
     gl.shadowMap.needsUpdate = true;
   }, [gl]);
   useFrame(() => {
-    // The first few frames (everything mounted), then whenever day and night ease.
-    if (frames.current < 4) {
+    // The first frames (everything mounted, then the district detail), then whenever day and night ease.
+    if (frames.current < 40) {
       frames.current += 1;
-      gl.shadowMap.needsUpdate = true;
+      if (frames.current < 4 || frames.current % 12 === 0) gl.shadowMap.needsUpdate = true;
     }
     if (env.night !== lastN.current) {
       lastN.current = env.night;
@@ -474,40 +523,122 @@ function StaticShadows() {
   return null;
 }
 
-/** Pixel ratio capped at 2 (1.5 on phones); steps down when frames run slow, and back up when there is headroom. */
-const DPR_MAX = 2;
-const DPR_MAX_LITE = 1.5;
-const DPR_MIN = 1;
-function AdaptiveDpr({ lite }: { lite: boolean }) {
-  const setDpr = useThree((s) => s.setDpr);
+/**
+ * High tier only: a soft bloom on what glows (lit windows, screens, neon, lanterns, the monument's
+ * bronze at night). The scene renders into an HDR target with 4× multisampling; glowing materials are
+ * pushed above the bloom threshold (more at night) and the output pass applies ACES tone mapping.
+ */
+function Bloom() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
   const dpr = useThree((s) => s.viewport.dpr);
-  const sample = useRef({ last: 0, sum: 0, n: 0, good: 0 });
-  const cap = useMemo(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? DPR_MAX_LITE : DPR_MAX, window.devicePixelRatio || 1)), [lite]);
+  const { composer, bloom } = useMemo(() => {
+    const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+    const composer = new EffectComposer(gl, target);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.4, 0.55, 1.05);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+    return { composer, bloom };
+  }, [gl, scene, camera]);
+  useEffect(() => {
+    composer.setPixelRatio(dpr);
+    composer.setSize(size.width, size.height);
+  }, [composer, size.width, size.height, dpr]);
+  useEffect(
+    () => () => {
+      composer.dispose();
+      env.glow = 1;
+    },
+    [composer],
+  );
   useFrame(() => {
-    const now = performance.now();
-    const s = sample.current;
-    const dt = now - s.last;
-    s.last = now;
-    // Only continuous frames say anything about speed (on-demand gaps are not slowness).
-    if (dt <= 0 || dt > 70) return;
-    s.sum += dt;
-    s.n += 1;
-    if (s.n < 45) return;
-    const avg = s.sum / s.n;
-    s.sum = 0;
-    s.n = 0;
-    if (avg > 25 && dpr > DPR_MIN) {
-      s.good = 0;
-      setDpr(Math.max(DPR_MIN, Math.round((dpr - 0.25) * 4) / 4));
-    } else if (avg < 15 && dpr < cap) {
-      s.good += 1;
-      if (s.good >= 4) {
-        s.good = 0;
-        setDpr(Math.min(cap, dpr + 0.25));
-      }
-    } else s.good = 0;
-  });
+    const n = env.night;
+    env.glow = THREE.MathUtils.lerp(1.2, 2.7, n);
+    bloom.strength = THREE.MathUtils.lerp(0.32, 0.85, n);
+    bloom.radius = THREE.MathUtils.lerp(0.45, 0.65, n);
+    composer.render();
+  }, 1);
   return null;
+}
+
+/** Applies the glow boost (set by Bloom on the high tier) to the shared glowing material. */
+function GlowBoost() {
+  const last = useRef(-1);
+  useFrame(() => {
+    if (env.glow === last.current) return;
+    last.current = env.glow;
+    (materials().glow as THREE.MeshBasicMaterial).color.setScalar(env.glow);
+  });
+  useEffect(
+    () => () => {
+      (materials().glow as THREE.MeshBasicMaterial).color.setScalar(1);
+    },
+    [],
+  );
+  return null;
+}
+
+/**
+ * Objects that hold a note: a soft halo on the ground and a small floating light above, pulsing
+ * gently, so they read as "tap me". Objects without a note get nothing (they stay plain scenery).
+ */
+function Hotspots() {
+  const api = useCityApi();
+  const layout = useCity((s) => s.layout);
+  const list = useMemo(() => Object.values(layout.buildings), [layout]);
+  const built = useMemo(() => {
+    if (!list.length) return null;
+    const halo = new THREE.InstancedMesh(flatPlane(), new THREE.MeshBasicMaterial({ color: '#FFD98A', map: glowTexture(), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), list.length);
+    const dot = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.42, 2), new THREE.MeshBasicMaterial({ color: '#FFE3A3', toneMapped: false }), list.length);
+    const d = new THREE.Object3D();
+    list.forEach((b, i) => {
+      d.position.set(b.x, b.y + 0.2, b.z);
+      d.scale.set(Math.max(b.w, b.d) * 2.4 + 3, 1, Math.max(b.w, b.d) * 2.4 + 3);
+      d.updateMatrix();
+      halo.setMatrixAt(i, d.matrix);
+    });
+    for (const m of [halo, dot]) {
+      m.raycast = noRaycast;
+      m.frustumCulled = false;
+    }
+    return { halo, dot };
+  }, [list]);
+  useEffect(
+    () => () => {
+      if (!built) return;
+      for (const m of [built.halo, built.dot]) {
+        m.dispose();
+        (m.material as THREE.Material).dispose();
+      }
+      built.dot.geometry.dispose();
+    },
+    [built],
+  );
+  const d = useMemo(() => new THREE.Object3D(), []);
+  useFrame(({ clock: c, camera }) => {
+    if (!built) return;
+    const still = api.getState().reducedMotion;
+    const t = still ? 0 : c.elapsedTime;
+    const sc = THREE.MathUtils.clamp(9 / (camera as THREE.OrthographicCamera).zoom, 0.6, 5);
+    (built.halo.material as THREE.MeshBasicMaterial).opacity = (0.4 + 0.3 * env.night) * (still ? 1 : 0.8 + 0.2 * Math.sin(t * 2.2));
+    list.forEach((b, i) => {
+      d.position.set(b.x, b.y + b.h + 1.2 + (still ? 0 : Math.sin(t * 1.8 + i) * 0.35), b.z);
+      d.scale.setScalar(sc);
+      d.updateMatrix();
+      built.dot.setMatrixAt(i, d.matrix);
+    });
+    built.dot.instanceMatrix.needsUpdate = true;
+  });
+  if (!built) return null;
+  return (
+    <>
+      <primitive object={built.halo} renderOrder={3} />
+      <primitive object={built.dot} />
+    </>
+  );
 }
 
 function useFrameloop(api: CityStoreApi): 'demand' | 'never' {
@@ -521,35 +652,36 @@ function useFrameloop(api: CityStoreApi): 'demand' | 'never' {
   return hidden || !shown ? 'never' : 'demand';
 }
 
-export default function World() {
-  const api = useCityApi();
-  const lite = useCity((s) => s.lite);
-  const name = useCity((s) => s.city.name);
+/**
+ * Everything in the scene. Progressive reveal: the sky, the land, the water and the landmarks come
+ * first; the district detail (trees, furniture, signs, the city's life) follows once those are on screen.
+ */
+function Scene() {
+  const quality = useCity((s) => s.quality);
+  const ready = useCity((s) => s.ready);
   const theme = worldTheme(useCity((s) => s.layout.theme));
-  // The scenery tones are the theme's; set before any frame reads them.
-  env.tones = theme.tones;
-  const { Ground, Life } = theme;
-  const frameloop = useFrameloop(api);
-  const [dpr] = useState(() => (typeof window === 'undefined' ? 1 : Math.min(lite ? DPR_MAX_LITE : DPR_MAX, window.devicePixelRatio || 1)));
+  const { Ground, Life, Extra } = theme;
+  const [detail, setDetail] = useState(false);
+  useEffect(() => {
+    if (!ready || detail) return;
+    const t = window.setTimeout(() => setDetail(true), 120);
+    return () => window.clearTimeout(t);
+  }, [ready, detail]);
   return (
-    <Canvas
-      orthographic
-      shadows={!lite}
-      dpr={dpr}
-      frameloop={frameloop}
-      camera={{ position: [DIST * 0.58, DIST * 0.58, DIST * 0.58], zoom: 2, near: 1, far: 1600 }}
-      gl={{ antialias: true, alpha: true, toneMapping: THREE.NeutralToneMapping, powerPreference: 'high-performance' }}
-      onPointerMissed={() => api.getState().hover(null)}
-      aria-label={`3D model of ${name}. Use the Directory or Reading mode to reach every building with the keyboard.`}
-      role="img"
-    >
+    <>
       <Atmosphere />
       <Ground />
       <Halos />
-      <CityModel />
-      <Life />
-      <Clouds />
-      <Fireflies />
+      <CityModel detail={detail} />
+      {detail ? (
+        <>
+          {Extra ? <Extra /> : null}
+          <Life />
+          {theme.ownClouds ? null : <Clouds />}
+          <Fireflies />
+          <Hotspots />
+        </>
+      ) : null}
       <Highlights />
       <LinkArcs />
       <LabelProjector />
@@ -558,8 +690,44 @@ export default function World() {
       <ReadySignal />
       <DemandBridge />
       <AmbientTick />
-      <AdaptiveDpr lite={lite} />
-      {lite ? null : <StaticShadows />}
+      <GlowBoost />
+      {quality === 'low' ? null : <StaticShadows />}
+      {quality === 'low' ? null : <TierMonitor />}
+      {quality === 'high' ? <Bloom /> : null}
+    </>
+  );
+}
+
+/** Pixel ratio per tier: up to 2 on the high tier (1.5 on phones), 1.5 on medium, 1 on low. */
+function tierDpr(q: Quality): number {
+  if (typeof window === 'undefined') return 1;
+  const phone = window.matchMedia('(pointer: coarse)').matches;
+  const cap = q === 'high' ? (phone ? 1.5 : 2) : q === 'medium' ? 1.5 : 1;
+  return Math.min(cap, window.devicePixelRatio || 1);
+}
+
+export default function World() {
+  const api = useCityApi();
+  const quality = useCity((s) => s.quality);
+  const name = useCity((s) => s.city.name);
+  const theme = worldTheme(useCity((s) => s.layout.theme));
+  // The scenery tones are the theme's; set before any frame reads them.
+  env.tones = theme.tones;
+  const frameloop = useFrameloop(api);
+  return (
+    <Canvas
+      key={quality}
+      orthographic
+      shadows={quality === 'high' ? 'soft' : quality === 'medium' ? 'percentage' : false}
+      dpr={tierDpr(quality)}
+      frameloop={frameloop}
+      camera={{ position: [DIST * 0.58, DIST * 0.58, DIST * 0.58], zoom: 2, near: 1, far: 1800 }}
+      gl={{ antialias: quality !== 'low', alpha: !theme.atmosphere, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08, powerPreference: 'high-performance' }}
+      onPointerMissed={() => api.getState().hover(null)}
+      aria-label={`3D model of ${name}. Use the Directory or the library to reach every district with the keyboard.`}
+      role="img"
+    >
+      <Scene />
     </Canvas>
   );
 }

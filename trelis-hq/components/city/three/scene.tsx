@@ -1,6 +1,6 @@
 'use client';
 
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useCity, useCityApi } from '../store';
@@ -12,15 +12,49 @@ import { worldTheme } from './themes';
 // Light theme = the theme's day; dark theme = night with lit windows. Switching theme eases
 // between them (instantly with reduced motion).
 
+/** A vertical gradient (top, middle, horizon) painted on a small canvas: the scene's sky. */
+function skyTexture(): { tex: THREE.CanvasTexture; paint: (hi: string, mid: string, lo: string) => void } {
+  const cv = document.createElement('canvas');
+  cv.width = 4;
+  cv.height = 256;
+  const g = cv.getContext('2d')!;
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const paint = (hi: string, mid: string, lo: string) => {
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, hi);
+    grad.addColorStop(0.55, mid);
+    grad.addColorStop(1, lo);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 4, 256);
+    tex.needsUpdate = true;
+  };
+  return { tex, paint };
+}
+
 export function Atmosphere() {
   const api = useCityApi();
   const lite = useCity((s) => s.lite);
+  const quality = useCity((s) => s.quality);
   const radius = useCity((s) => s.layout.radius);
   const theme = useCity((s) => s.layout.theme);
-  const { DAY_SUN, NIGHT_MOON, light } = useMemo(() => {
+  const scene = useThree((s) => s.scene);
+  const { DAY_SUN, NIGHT_MOON, light, haze } = useMemo(() => {
     const t = worldTheme(theme);
-    return { DAY_SUN: new THREE.Vector3(...t.light.sun), NIGHT_MOON: new THREE.Vector3(...t.light.moon), light: t.light };
+    return { DAY_SUN: new THREE.Vector3(...t.light.sun), NIGHT_MOON: new THREE.Vector3(...t.light.moon), light: t.light, haze: t.atmosphere };
   }, [theme]);
+  // The painted sky and the distance haze, for themes that ask for them.
+  const sky = useMemo(() => (haze && typeof document !== 'undefined' ? skyTexture() : null), [haze]);
+  useEffect(() => {
+    if (!haze || !sky) return;
+    scene.background = sky.tex;
+    scene.fog = new THREE.Fog('#f2c9a0', haze.fog[0], haze.fog[1]);
+    return () => {
+      scene.background = null;
+      scene.fog = null;
+      sky.tex.dispose();
+    };
+  }, [scene, haze, sky]);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   const c = useMemo(() => new THREE.Color(), []);
@@ -48,12 +82,17 @@ export function Atmosphere() {
       tone('sun', d.color);
       d.position.copy(DAY_SUN).lerp(NIGHT_MOON, n);
     }
-    const sky = `#${tone('sky', c).getHexString()}`;
-    if (sky !== last.current) {
-      last.current = sky;
+    const skyHex = `#${tone('sky', c).getHexString()}`;
+    if (skyHex !== last.current) {
+      last.current = skyHex;
+      if (sky) {
+        const hi = `#${tone('skyHi', c).getHexString()}`, lo = `#${tone('skyLo', c).getHexString()}`;
+        sky.paint(hi, skyHex, lo);
+        if (scene.fog instanceof THREE.Fog) scene.fog.color.set(lo);
+      }
       const stage = gl.domElement.closest('.city-stage') as HTMLElement | null;
       if (stage) {
-        stage.style.setProperty('--sky', sky);
+        stage.style.setProperty('--sky', skyHex);
         stage.style.setProperty('--sky-hi', `#${tone('skyHi', c).getHexString()}`);
         stage.style.setProperty('--sky-lo', `#${tone('skyLo', c).getHexString()}`);
         stage.style.setProperty('--stars', String(n));
@@ -70,7 +109,7 @@ export function Atmosphere() {
         position={DAY_SUN}
         intensity={light.sunI[0]}
         castShadow={!lite}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
         shadow-bias={-0.0005}
         shadow-normalBias={0.06}
         shadow-camera-left={-ext}
@@ -78,7 +117,7 @@ export function Atmosphere() {
         shadow-camera-top={ext}
         shadow-camera-bottom={-ext}
         shadow-camera-near={1}
-        shadow-camera-far={520}
+        shadow-camera-far={Math.max(520, radius * 3)}
       />
     </>
   );

@@ -136,8 +136,21 @@ export function CameraRig() {
   const started = useRef(false);
   const insets = useRef<Insets | null>(null);
   const offset = useRef('');
-  const fly = useRef<{ from: Pose; to: Pose; t: number; dur: number } | null>(null);
+  /** A move in progress; `hop` pulls the camera back mid-flight on long journeys (a gentle arc). */
+  const fly = useRef<{ from: Pose; to: Pose; t: number; dur: number; hop: number } | null>(null);
   const radius = api.getState().layout.radius;
+  const camRef = useRef<{ cam: THREE.OrthographicCamera; c: OrbitControls } | null>(null);
+
+  // Keep the pose when the world is rebuilt (a quality change), so the view stays where it was.
+  useEffect(
+    () => () => {
+      const r = camRef.current;
+      if (!r) return;
+      const p = readPose(r.cam, r.c);
+      api.getState().runtime.pose = { tx: p.target.x, ty: p.target.y, tz: p.target.z, zoom: p.zoom, az: p.az, el: p.el };
+    },
+    [api],
+  );
 
   useEffect(
     () =>
@@ -181,6 +194,7 @@ export function CameraRig() {
     const c = state.controls as OrbitControls | null;
     if (!c) return;
     const cam = state.camera as THREE.OrthographicCamera;
+    camRef.current = { cam, c };
     const s = api.getState();
     const { reducedMotion, layout } = s;
     if (queue.current.length || !insets.current) insets.current = measureInsets(state.gl.domElement);
@@ -210,7 +224,8 @@ export function CameraRig() {
       t.set(t.x * k, t.y, t.z * k);
     }
 
-    const home: Pose = { target: new THREE.Vector3(0, 0, 0), zoom: fit, az: HOME_AZ, el: ISO_EL };
+    const hp = layout.home;
+    const home: Pose = { target: new THREE.Vector3(hp?.x ?? 0, hp?.y ?? 0, hp?.z ?? 0), zoom: fit, az: hp?.az ?? HOME_AZ, el: ISO_EL };
     const buildingPose = (k: string, from: Pose): Partial<Pose> | null => {
       const b = layout.buildings[k];
       if (!b) return null;
@@ -218,10 +233,12 @@ export function CameraRig() {
       return { target: new THREE.Vector3(b.x, b.y + b.h * 0.4, b.z), zoom: z, el: THREE.MathUtils.clamp(from.el, 0.5, 0.8) };
     };
     const w = layout.welcome;
-    const welcome: Pose = w ? { target: new THREE.Vector3(w.x, w.y, w.z), zoom: fit * w.zoom, az: HOME_AZ, el: ISO_EL } : home;
+    const welcome: Pose = w ? { target: new THREE.Vector3(w.x, w.y, w.z), zoom: fit * w.zoom, az: home.az, el: ISO_EL } : home;
     const districtPose = (id: string, from: Pose): Partial<Pose> | null => {
       const d = layout.districts[id];
       if (!d) return null;
+      // The theme's own view of the district: where to look, how close, which way round.
+      if (d.view) return { target: new THREE.Vector3(d.view.x, d.view.y, d.view.z), zoom: fit * d.view.zoom, az: home.az + d.view.az, el: THREE.MathUtils.clamp(from.el, 0.5, 0.78) };
       // A tower is framed whole: aim at its middle, zoom so it fits.
       if (d.tower) {
         const z = THREE.MathUtils.clamp((radius * 1.2) / (d.landmark.h + 8), 1.6, 3.6);
@@ -230,22 +247,28 @@ export function CameraRig() {
       return { target: new THREE.Vector3(d.x, d.y + 2, d.z), zoom: fit * (d.hub ? 2.0 : 2.4), el: THREE.MathUtils.clamp(from.el, 0.5, 0.85) };
     };
 
-    // The city opens straight into its normal view, or at the deep-linked place.
+    // The city opens straight into its normal view, or at the deep-linked place (or where it was, after a rebuild).
     if (!started.current) {
       started.current = true;
       const f = s.focus;
-      const dest = (f?.kind === 'building' && buildingPose(f.key, home)) || (f?.kind === 'district' && districtPose(f.id, home)) || {};
-      applyPose({ ...home, ...dest }, cam, c);
+      const kept = s.runtime.pose;
+      if (kept) applyPose({ target: new THREE.Vector3(kept.tx, kept.ty, kept.tz), zoom: kept.zoom, az: kept.az, el: kept.el }, cam, c);
+      else {
+        const dest = (f?.kind === 'building' && buildingPose(f.key, home)) || (f?.kind === 'district' && districtPose(f.id, home)) || {};
+        applyPose({ ...home, ...dest }, cam, c);
+      }
     }
 
     for (const cmd of queue.current.splice(0)) {
       const base = fly.current?.to ?? readPose(cam, c);
       const go = (to: Partial<Pose>, dur: number) => {
-        fly.current = { from: readPose(cam, c), to: { ...base, ...to }, t: 0, dur: reducedMotion ? 0.001 : dur };
+        const from = readPose(cam, c);
+        const d = to.target ? to.target.distanceTo(from.target) : 0;
+        fly.current = { from, to: { ...base, ...to }, t: 0, dur: reducedMotion ? 0.001 : dur, hop: reducedMotion ? 0 : THREE.MathUtils.clamp((d - 40) / 260, 0, 0.45) };
       };
       const travel = (to: Partial<Pose>) => {
         const d = to.target ? to.target.distanceTo(base.target) : 0;
-        return THREE.MathUtils.clamp(0.55 + d / 220, 0.6, 1.1);
+        return THREE.MathUtils.clamp(0.7 + d / 170, 0.8, 2.2);
       };
       if (cmd.kind === 'home') go(home, 0.9);
       else if (cmd.kind === 'welcome') go(welcome, 1.0);
@@ -278,7 +301,7 @@ export function CameraRig() {
     applyPose(
       {
         target: f.from.target.clone().lerp(f.to.target, e),
-        zoom: Math.exp(THREE.MathUtils.lerp(Math.log(f.from.zoom), Math.log(f.to.zoom), e)),
+        zoom: Math.exp(THREE.MathUtils.lerp(Math.log(f.from.zoom), Math.log(f.to.zoom), e)) * (1 - f.hop * Math.sin(Math.PI * e)),
         az: f.from.az + wrap(f.to.az - f.from.az) * e,
         el: THREE.MathUtils.lerp(f.from.el, f.to.el, e),
       },

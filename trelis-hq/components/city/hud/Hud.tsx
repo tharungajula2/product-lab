@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, BookOpen, Box, Check, Ellipsis, Home, Keyboard, List, Maximize, Minus, Plus,
-  RotateCcw, RotateCw, Route, Search, X,
+  RotateCcw, RotateCw, Route, Search, Tag, X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SearchButton } from '@/components/site/Header';
@@ -133,7 +133,7 @@ export function TopBar() {
           </button>
         </h1>
         <p className="hidden truncate text-[11.5px] text-ink-muted tabular lg:block">
-          {read} of {city.buildingCount} {terms.buildings} read
+          {city.buildingCount ? `${read} of ${city.buildingCount} ${terms.buildings} read` : city.tagline}
         </p>
       </div>
       <span aria-hidden className="mx-0.5 hidden h-6 w-px bg-hairline sm:block" />
@@ -164,6 +164,8 @@ export function TopBar() {
 
 export function CameraRail() {
   const cam = useCity((s) => s.cam);
+  const labelsOn = useCity((s) => s.labelsOn);
+  const setLabelsOn = useCity((s) => s.setLabelsOn);
   const phone = usePhone();
   // Phones: the rail sits up the right edge, clear of the bottom sheet.
   return (
@@ -173,6 +175,7 @@ export function CameraRail() {
       <GlassButton label="Rotate left (Q)" onClick={() => cam({ kind: 'rotateLeft' })}><RotateCcw className="size-4" /></GlassButton>
       <GlassButton label="Rotate right (E)" onClick={() => cam({ kind: 'rotateRight' })}><RotateCw className="size-4" /></GlassButton>
       <GlassButton label="Reset view (H)" onClick={() => cam({ kind: 'home' })}><Home className="size-4" /></GlassButton>
+      <GlassButton label={labelsOn ? 'Hide district names (N)' : 'Show district names (N)'} active={labelsOn} onClick={() => setLabelsOn(!labelsOn)}><Tag className="size-4" /></GlassButton>
     </div>
   );
 }
@@ -264,6 +267,7 @@ export function HelpDialog() {
     ['+ −', 'Zoom'],
     ['Q E', 'Rotate'],
     ['H', 'Reset view'],
+    ['N', 'District names on or off'],
     ['F', 'Full screen'],
     ['Esc', 'Close the panel or leave a mode'],
   ];
@@ -284,7 +288,7 @@ export function HelpDialog() {
           ))}
         </dl>
         <p className="mt-5 border-t border-hairline pt-4 text-[13px] leading-relaxed text-ink-muted">
-          Mouse: drag to rotate, right-drag or shift-drag to pan, scroll to zoom. Touch: one finger rotates, two fingers pan and pinch to zoom. Tap any building to open its note.
+          Mouse: drag to rotate, right-drag or shift-drag to pan, scroll to zoom. Touch: one finger rotates, two fingers pan and pinch to zoom. Tap a landmark to learn its district.
         </p>
       </div>
     </div>
@@ -312,7 +316,7 @@ export function Hint() {
   if (!ready || gone || (focus && focus.kind !== 'welcome')) return null;
   return (
     <p className="city-glass tg-fade-up pointer-events-none rounded-full px-4 py-2 text-[12.5px] text-ink-muted">
-      {touch ? 'Drag to rotate · two fingers to pan and zoom · tap a building' : 'Drag to rotate · right-drag to pan · scroll to zoom · click a building'}
+      {touch ? 'Drag to rotate · two fingers to pan and zoom · tap a landmark' : 'Drag to rotate · right-drag to pan · scroll to zoom · click a landmark'}
     </p>
   );
 }
@@ -322,13 +326,13 @@ export function Loading({ hidden }: { hidden: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-[45] flex items-center justify-center transition-opacity duration-700" style={{ opacity: hidden ? 0 : 1 }} aria-hidden={hidden} role="status">
       <div className="city-glass mx-4 max-w-md rounded-3xl px-6 py-7 text-center sm:px-10">
-        <p className="font-mono text-[11px] tracking-[0.18em] text-gold uppercase">Builds · a learning city</p>
-        <p className="mt-2 font-display text-4xl font-medium text-ink sm:text-5xl">{city.name}</p>
+        <p className="font-mono text-[11px] tracking-[0.18em] text-gold uppercase">Builds · a Trelis city</p>
+        <p className="mt-2 font-display text-4xl font-medium tracking-[0.04em] text-ink sm:text-5xl">{city.name}</p>
         <p className="mx-auto mt-2 max-w-sm text-[14px] text-ink-muted">{city.tagline}</p>
         <div className="mx-auto mt-6 h-0.5 w-48 overflow-hidden rounded-full bg-hairline-strong">
           <div className="city-load-bar h-full w-1/3 rounded-full bg-gold-mark" />
         </div>
-        <p className="mt-3 text-[12px] text-ink-faint">Laying the streets…</p>
+        <p className="mt-3 text-[12px] text-ink-faint">Raising the city…</p>
       </div>
     </div>
   );

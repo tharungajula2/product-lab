@@ -25,4 +25,10 @@ export interface WorldTheme {
   Ground: ComponentType;
   /** The theme's moving life (traffic, walkers, carts, birds). */
   Life: ComponentType;
+  /** Landmark pieces drawn on their own (lettered signs, screens, sculptures), mounted with the detail. */
+  Extra?: ComponentType;
+  /** A painted sky and distance haze inside the scene (instead of the page's sky behind a clear canvas). */
+  atmosphere?: { fog: [number, number] };
+  /** The theme brings its own clouds (skip the shared low ones). */
+  ownClouds?: boolean;
 }

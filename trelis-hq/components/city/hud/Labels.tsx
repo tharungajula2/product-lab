@@ -24,11 +24,12 @@ export function Labels() {
   const ad = useCity((s) => activeDistrict(s));
   const hovered = useCity((s) => s.hovered);
   const near = useCity((s) => s.nearLabels);
+  const labelsOn = useCity((s) => s.labelsOn);
   const terms = useTerms();
   return (
     <div className="city-labels pointer-events-none absolute inset-0 z-[5] overflow-hidden">
-      {districts.map((d) => {
-        const done = d.buildings.every((b) => read.includes(b.key));
+      {(labelsOn ? districts : []).map((d) => {
+        const done = d.buildings.length > 0 && d.buildings.every((b) => read.includes(b.key));
         return (
           <button
             key={d.id}
