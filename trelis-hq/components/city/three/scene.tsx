@@ -7,6 +7,7 @@ import { useCity, useCityApi } from '../store';
 import { env, tone } from './env';
 import { flatPlane, glowTexture, noRaycast } from './kit';
 import { worldTheme } from './themes';
+import { closeness } from './rig';
 
 // Light and sky, shared by every theme (the ground is the theme's own: themes/<theme>/).
 // Light theme = the theme's day; dark theme = night with lit windows. Switching theme eases
@@ -74,7 +75,7 @@ export function Atmosphere() {
   const last = useRef('');
   const started = useRef(false);
 
-  useFrame(({ gl, invalidate }, dt) => {
+  useFrame(({ gl, invalidate, camera, controls, size }, dt) => {
     const s = api.getState();
     const target = s.night ? 1 : 0;
     if (!started.current) {
@@ -94,6 +95,7 @@ export function Atmosphere() {
       d.intensity = THREE.MathUtils.lerp(light.sunI[0], light.sunI[1], n);
       tone('sun', d.color);
       d.position.copy(DAY_SUN).lerp(NIGHT_MOON, n);
+      if (!lite) fitShadow(d, gl, camera as THREE.OrthographicCamera, controls as unknown as { target?: THREE.Vector3 } | null, size);
     }
     const skyHex = `#${tone('sky', c).getHexString()}`;
     if (skyHex !== last.current) {
@@ -121,10 +123,41 @@ export function Atmosphere() {
     const sinEl = Math.max(DAY_SUN.y / DAY_SUN.length(), NIGHT_MOON.y / NIGHT_MOON.length());
     return { w: radius + 4, v: radius * sinEl + 70, near: Math.max(1, L - radius - 160), far: L + radius + 40 };
   }, [DAY_SUN, NIGHT_MOON, radius]);
-  // Acne: the receiver is pushed out along its normal by ¾ of a shadow texel (the texel is the
-  // frustum width over the map size, so it halves on high), plus a small depth bias (≈ 0.14 m over the
-  // shadow camera's depth range). Larger values start to lift shadows off their objects.
-  const normalBias = ((2 * fit.w) / mapSize) * 0.75;
+
+  // Close up (past the old 8× zoom), the shadow window narrows from the whole disc to the ground round
+  // the view, easing with the same curve as the camera, so shadows stay sharp at street level. The
+  // light never moves (a directional light's shadow falls in line with its caster, so whatever shades
+  // the view is inside the window); only the window shifts, and the static map is redrawn only when
+  // the window drifts or resizes by an eighth.
+  // Acne: the receiver is pushed out along its normal by ¾ of a shadow texel (window width over the
+  // map size), plus a small depth bias (≈ 0.14 m over the shadow camera's depth range).
+  const win = useRef({ x: NaN, y: NaN, h: 0, v: 0, m: 0 });
+  const lv = useMemo(() => new THREE.Vector3(), []);
+  const fitShadow = (d: THREE.DirectionalLight, gl: THREE.WebGLRenderer, cam: THREE.OrthographicCamera, ctl: { target?: THREE.Vector3 } | null, size: { width: number; height: number }) => {
+    const k = env.fit ? closeness(cam.zoom / env.fit) : 0;
+    let x = 0, y = 0, h = fit.w, v = fit.v;
+    if (k > 0 && ctl?.target) {
+      // The ground in view (its depth foreshortened up to ~1.8× at a low camera), with room to pan.
+      const r = (Math.max(size.width, size.height * 1.8) / cam.zoom) * 0.75 + 12;
+      h = THREE.MathUtils.lerp(fit.w, Math.min(fit.w, r), k);
+      v = THREE.MathUtils.lerp(fit.v, Math.min(fit.v, r), k);
+      d.shadow.updateMatrices(d);
+      lv.copy(ctl.target).applyMatrix4(d.shadow.camera.matrixWorldInverse);
+      x = lv.x * k;
+      y = lv.y * k;
+    }
+    const w = win.current, m = d.shadow.mapSize.x;
+    if (m === w.m && Math.abs(x - w.x) < h / 8 && Math.abs(y - w.y) < h / 8 && Math.abs(h - w.h) < h / 8 && Math.abs(v - w.v) < v / 8) return;
+    Object.assign(w, { x, y, h, v, m });
+    const sc = d.shadow.camera;
+    sc.left = x - h;
+    sc.right = x + h;
+    sc.top = y + v;
+    sc.bottom = y - v;
+    sc.updateProjectionMatrix();
+    d.shadow.normalBias = ((2 * h) / m) * 0.75;
+    gl.shadowMap.needsUpdate = true;
+  };
   return (
     <>
       <hemisphereLight ref={hemi} args={['#fff9ee', '#d8cbaf', 1.6]} />
@@ -135,11 +168,6 @@ export function Atmosphere() {
         castShadow={!lite}
         shadow-mapSize={[mapSize, mapSize]}
         shadow-bias={-0.0002}
-        shadow-normalBias={normalBias}
-        shadow-camera-left={-fit.w}
-        shadow-camera-right={fit.w}
-        shadow-camera-top={fit.v}
-        shadow-camera-bottom={-fit.v}
         shadow-camera-near={fit.near}
         shadow-camera-far={fit.far}
       />
