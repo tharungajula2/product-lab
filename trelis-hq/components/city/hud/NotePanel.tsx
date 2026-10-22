@@ -12,6 +12,7 @@ import { useCityNotes } from '../notes-context';
 import { useCityShell } from '../shell-context';
 import { useStackedTables } from '../tables';
 import { Dot, GlassButton, inkOn } from './bits';
+import { EvidenceBadge } from '@/components/notes/EvidenceBadge';
 
 export { previewLine };
 
@@ -337,6 +338,7 @@ function BuildingBody({ b, d }: { b: CityBuilding; d: CityDistrict }) {
       <h2 id="city-panel-title" tabIndex={-1} className="mt-2 font-display text-[1.75rem] leading-tight font-medium text-balance text-ink outline-none">
         {b.title}
       </h2>
+      {b.badge ? <EvidenceBadge badge={b.badge} className="mt-2" /> : null}
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink-muted tabular">
         <span>{sheet ? `The whole of ${d.name}, short` : `${cap(terms.building)} ${b.index + 1} of ${d.buildings.length}`}</span>
         <span className="inline-flex items-center gap-1"><Clock className="size-3.5" aria-hidden />{b.minutes} min</span>
