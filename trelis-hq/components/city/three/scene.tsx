@@ -121,6 +121,10 @@ export function Atmosphere() {
     const sinEl = Math.max(DAY_SUN.y / DAY_SUN.length(), NIGHT_MOON.y / NIGHT_MOON.length());
     return { w: radius + 4, v: radius * sinEl + 70, near: Math.max(1, L - radius - 160), far: L + radius + 40 };
   }, [DAY_SUN, NIGHT_MOON, radius]);
+  // Acne: the receiver is pushed out along its normal by ¾ of a shadow texel (the texel is the
+  // frustum width over the map size, so it halves on high), plus a small depth bias (≈ 0.14 m over the
+  // shadow camera's depth range). Larger values start to lift shadows off their objects.
+  const normalBias = ((2 * fit.w) / mapSize) * 0.75;
   return (
     <>
       <hemisphereLight ref={hemi} args={['#fff9ee', '#d8cbaf', 1.6]} />
@@ -130,8 +134,8 @@ export function Atmosphere() {
         intensity={light.sunI[0]}
         castShadow={!lite}
         shadow-mapSize={[mapSize, mapSize]}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.06}
+        shadow-bias={-0.0002}
+        shadow-normalBias={normalBias}
         shadow-camera-left={-fit.w}
         shadow-camera-right={fit.w}
         shadow-camera-top={fit.v}

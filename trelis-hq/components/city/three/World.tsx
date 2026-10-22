@@ -770,7 +770,11 @@ export default function World() {
       shadows={lite ? false : 'percentage'}
       dpr={tierDpr(quality)}
       frameloop={frameloop}
-      camera={{ position: [DIST * 0.58, DIST * 0.58, DIST * 0.58], zoom: 2, near: 1, far: 1800 }}
+      // Depth range: the camera stays DIST (420 m) from its target. The farthest thing it can see is
+      // the plinth's far underside, about 845 m away (target at the edge of its range, camera at 22°),
+      // so `far` stops at 1000. `near` stays at 1: at low angles the clouds and the near rim come
+      // within a few metres of the camera.
+      camera={{ position: [DIST * 0.58, DIST * 0.58, DIST * 0.58], zoom: 2, near: 1, far: 1000 }}
       gl={{ antialias: !lite, alpha: !theme.atmosphere, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1, powerPreference: 'high-performance' }}
       onPointerMissed={() => api.getState().hover(null)}
       aria-label={`3D model of ${name}. Use the Directory or the library to reach every district with the keyboard.`}
