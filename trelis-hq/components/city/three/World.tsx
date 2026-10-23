@@ -323,7 +323,8 @@ function LabelProjector() {
       let op = 1;
       if (b && !active && target) {
         const d = Math.hypot(b.x - target.x, b.z - target.z);
-        op = THREE.MathUtils.clamp(1 - (d - fade * 0.28) / (fade * 0.4), 0.35, 1);
+        // A gentle fade with distance, never below 0.6: far pills (read ones too) stay readable.
+        op = THREE.MathUtils.clamp(1 - (d - fade * 0.28) / (fade * 0.4), 0.6, 1);
       }
       // Close up, pills fade out toward the screen's edges (the focused or hovered one stays).
       if (!active && close > 0) {
@@ -355,6 +356,8 @@ function LabelProjector() {
         write(it.el, false);
         continue;
       }
+      // A district pill with no free spot left yields to the pills already placed: it stays, faded to 0.3.
+      if (!hit && it.pri > 0) it.op = Math.min(it.op, 0.3);
       placed.push(hit ?? [it.x - hw, it.y - PILL_H, it.x + hw, it.y]);
       write(it.el, true, `translate3d(${Math.round(it.x + ox)}px, ${Math.round(it.y + oy)}px, 0) translate(-50%, -100%)`, it.op.toFixed(2), it.pri === 0);
     }
@@ -782,7 +785,7 @@ export default function World() {
       frameloop={frameloop}
       // Starting depth range; CameraRig then fits near and far round the world every time the camera moves.
       camera={{ position: [DIST * 0.58, DIST * 0.58, DIST * 0.58], zoom: 2, near: 1, far: 1000 }}
-      gl={{ antialias: !lite, alpha: !theme.atmosphere, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1, powerPreference: 'high-performance' }}
+      gl={{ antialias: !lite, alpha: !theme.atmosphere, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, powerPreference: 'high-performance' }}
       onPointerMissed={() => api.getState().hover(null)}
       aria-label={`3D model of ${name}. Use the Directory or the library to reach every district with the keyboard.`}
       role="img"
