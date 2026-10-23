@@ -8,7 +8,7 @@ import type { CityLayout } from '@/lib/cities/layout';
 // Unit geometries have their origin at the bottom centre (base at y = 0, top at y = 1), so parts
 // stack by their base height. Front of a building = local -z (it faces its landmark).
 
-export type Geo = 'box' | 'rbox' | 'cyl' | 'cyl6' | 'cone' | 'cone4' | 'dome' | 'sphere' | 'gable' | 'arch' | 'torus' | 'disc' | 'shell' | 'wedge' | 'hoop' | 'hoopWide' | 'bowl';
+export type Geo = 'box' | 'rbox' | 'cyl' | 'cyl6' | 'cone' | 'cone4' | 'dome' | 'sphere' | 'gable' | 'arch' | 'torus' | 'disc' | 'shell' | 'wedge' | 'hoop' | 'hoopWide' | 'bowl' | 'tier' | 'band';
 /** solid2: double-sided (open surfaces such as sail roofs, and smooth curved shells). leaf: foliage, swaying gently. */
 export type Mat = 'solid' | 'solid2' | 'leaf' | 'glass' | 'metal' | 'glow' | 'water' | 'beam';
 

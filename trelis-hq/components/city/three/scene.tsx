@@ -129,8 +129,9 @@ export function Atmosphere() {
   // light never moves (a directional light's shadow falls in line with its caster, so whatever shades
   // the view is inside the window); only the window shifts, and the static map is redrawn only when
   // the window drifts or resizes by an eighth.
-  // Acne: the receiver is pushed out along its normal by ¾ of a shadow texel (window width over the
-  // map size), plus a small depth bias (≈ 0.14 m over the shadow camera's depth range).
+  // Acne: the receiver is pushed out along its normal by one shadow texel (window width over the map
+  // size), plus a small depth bias (≈ 0.09 m over the shadow camera's ~710 m depth range: below the
+  // thinnest step between ground layers that cast onto each other, so contact shadows stay attached).
   const win = useRef({ x: NaN, y: NaN, h: 0, v: 0, m: 0 });
   const lv = useMemo(() => new THREE.Vector3(), []);
   const fitShadow = (d: THREE.DirectionalLight, gl: THREE.WebGLRenderer, cam: THREE.OrthographicCamera, ctl: { target?: THREE.Vector3 } | null, size: { width: number; height: number }) => {
@@ -155,7 +156,7 @@ export function Atmosphere() {
     sc.top = y + v;
     sc.bottom = y - v;
     sc.updateProjectionMatrix();
-    d.shadow.normalBias = ((2 * h) / m) * 0.75;
+    d.shadow.normalBias = (2 * h) / m;
     gl.shadowMap.needsUpdate = true;
   };
   return (
@@ -167,7 +168,7 @@ export function Atmosphere() {
         intensity={light.sunI[0]}
         castShadow={!lite}
         shadow-mapSize={[mapSize, mapSize]}
-        shadow-bias={-0.0002}
+        shadow-bias={-0.00012}
         shadow-camera-near={fit.near}
         shadow-camera-far={fit.far}
       />

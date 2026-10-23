@@ -164,8 +164,9 @@ export function CameraRig() {
   /** A move in progress; `hop` pulls the camera back mid-flight on long journeys (a gentle arc). */
   const fly = useRef<{ from: Pose; to: Pose; t: number; dur: number; hop: number } | null>(null);
   const radius = api.getState().layout.radius;
-  /** A sphere round everything drawn: the disc and plinth out to `radius`, clouds up to ~150 m. */
-  const BOUND = Math.hypot(radius, 150);
+  // The world's reach from its centre: the rim and plinth (radius), the clouds (up to ~266 m out and
+  // up) and the hero's spire (~210 m) all sit inside radius + 12, so the near plane is as far out as it can be.
+  const BOUND = radius + 12;
   const camRef = useRef<{ cam: THREE.OrthographicCamera; c: OrbitControls } | null>(null);
 
   // Keep the pose when the world is rebuilt (a quality change), so the view stays where it was.

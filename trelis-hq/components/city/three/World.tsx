@@ -340,7 +340,10 @@ function LabelProjector() {
     items.sort((p, q) => p.pri - q.pri || q.y - p.y);
     for (const it of items) {
       const hw = it.w / 2 + 3;
-      const tries: [number, number][] = it.building ? [[0, 0], [0, -PILL_H]] : [[0, 0], [0, -PILL_H], [hw + 4, -PILL_H / 2], [-hw - 4, -PILL_H / 2], [0, -PILL_H * 2], [0, PILL_H]];
+      // Collision avoidance: the pill tries its spot, then nearby ones (above, beside, below, then further out).
+      const tries: [number, number][] = it.building
+        ? [[0, 0], [0, -PILL_H], [hw + 4, -PILL_H / 2], [-hw - 4, -PILL_H / 2]]
+        : [[0, 0], [0, -PILL_H], [hw + 4, -PILL_H / 2], [-hw - 4, -PILL_H / 2], [0, -PILL_H * 2], [0, PILL_H], [hw + 4, -PILL_H * 1.5], [-hw - 4, -PILL_H * 1.5], [hw + 4, PILL_H / 2], [-hw - 4, PILL_H / 2], [0, -PILL_H * 3], [0, PILL_H * 2]];
       let hit: [number, number, number, number] | null = null;
       let ox = 0, oy = 0;
       for (const [tx, ty] of tries) {
@@ -352,13 +355,13 @@ function LabelProjector() {
           break;
         }
       }
-      if (!hit && it.building) {
+      // No free spot: the pill waits (hidden) until the view leaves it room, so pills never overlap.
+      // Only the focused or hovered pill (priority 0) always shows, and it always finds its spot.
+      if (!hit) {
         write(it.el, false);
         continue;
       }
-      // A district pill with no free spot left yields to the pills already placed: it stays, faded to 0.3.
-      if (!hit && it.pri > 0) it.op = Math.min(it.op, 0.3);
-      placed.push(hit ?? [it.x - hw, it.y - PILL_H, it.x + hw, it.y]);
+      placed.push(hit);
       write(it.el, true, `translate3d(${Math.round(it.x + ox)}px, ${Math.round(it.y + oy)}px, 0) translate(-50%, -100%)`, it.op.toFixed(2), it.pri === 0);
     }
   });
