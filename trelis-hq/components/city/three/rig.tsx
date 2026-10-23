@@ -163,6 +163,8 @@ export function CameraRig() {
   const offset = useRef('');
   /** A move in progress; `hop` pulls the camera back mid-flight on long journeys (a gentle arc). */
   const fly = useRef<{ from: Pose; to: Pose; t: number; dur: number; hop: number } | null>(null);
+  /** After a `look` with `orbit`: the camera circles its target slowly until the next drag or command. */
+  const orbit = useRef(false);
   const radius = api.getState().layout.radius;
   // The world's reach from its centre: the rim and plinth (radius), the clouds (up to ~266 m out and
   // up) and the hero's spire (~210 m) all sit inside radius + 12, so the near plane is as far out as it can be.
@@ -195,6 +197,7 @@ export function CameraRig() {
     if (!controls) return;
     const cancel = () => {
       fly.current = null;
+      orbit.current = false;
     };
     controls.addEventListener('start', cancel);
     return () => controls.removeEventListener('start', cancel);
@@ -301,6 +304,7 @@ export function CameraRig() {
     }
 
     for (const cmd of queue.current.splice(0)) {
+      orbit.current = false;
       const base = fly.current?.to ?? readPose(cam, c);
       const go = (to: Partial<Pose>, dur: number) => {
         const from = readPose(cam, c);
@@ -332,9 +336,20 @@ export function CameraRig() {
       } else if (cmd.kind === 'district') {
         const to = districtPose(cmd.id, base);
         if (to) go(to, travel(to));
+      } else if (cmd.kind === 'look') {
+        const to: Partial<Pose> = { target: new THREE.Vector3(cmd.x, cmd.y, cmd.z), zoom: fit * Math.min(MAX_ZOOM, cmd.zoom), el: THREE.MathUtils.clamp(cmd.el ?? base.el, MIN_EL, MAX_EL) };
+        go(to, travel(to) + 0.4);
+        orbit.current = !!cmd.orbit && !reducedMotion;
       }
     }
 
+    if (!fly.current && orbit.current) {
+      const p = readPose(cam, c);
+      applyPose({ ...p, az: p.az + dt * 0.1 }, cam, c);
+      wake(200);
+      invalidate();
+      return;
+    }
     const f = fly.current;
     if (!f) return;
     wake(200);
