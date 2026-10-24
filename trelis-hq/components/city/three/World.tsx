@@ -789,6 +789,8 @@ export default function World() {
       // Starting depth range; CameraRig then fits near and far round the world every time the camera moves.
       camera={{ position: [DIST * 0.58, DIST * 0.58, DIST * 0.58], zoom: 2, near: 1, far: 1000 }}
       gl={{ antialias: !lite, alpha: !theme.atmosphere, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, powerPreference: 'high-performance' }}
+      // Touches on the canvas are the camera's (drag, pinch), never the page's.
+      style={{ touchAction: 'none' }}
       onPointerMissed={() => api.getState().hover(null)}
       aria-label={`3D model of ${name}. Use the Directory or the library to reach every district with the keyboard.`}
       role="img"
