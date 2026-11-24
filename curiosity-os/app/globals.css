@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-electric-cyan: #00F0FF;
+  --color-deep-azure: #0055FF;
+  --color-sys-success: #10B981;
+  --color-sys-warning: #F59E0B;
+  --color-sys-error: #EF4444;
+  --animate-ring-expand: ring-expand 3s cubic-bezier(0.165, 0.84, 0.44, 1) infinite;
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+:root {
+  --background: #030712; /* Deep void */
+  --foreground: #f8fafc;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-jetbrains-mono), monospace;
+  position: relative;
+  overflow-x: hidden; 
+  min-height: 100vh;
+}
+
+@keyframes ring-expand {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* Shimmer Sweep Animation for Buttons */
+@keyframes sweep {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
