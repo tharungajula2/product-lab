@@ -1,0 +1,38 @@
+{
+  "agentic-ai-ba-cheatsheet": {
+    "h2": 38,
+    "h3": 27,
+    "h4": 0,
+    "tables": 59,
+    "svgs": 2,
+    "displayMath": 2,
+    "inlineMath": 0,
+    "mermaid": 3,
+    "codeBlocks": 14,
+    "words": 11763
+  },
+  "credit-risk-cheatsheet": {
+    "h2": 42,
+    "h3": 52,
+    "h4": 0,
+    "tables": 156,
+    "svgs": 10,
+    "displayMath": 27,
+    "inlineMath": 0,
+    "mermaid": 0,
+    "codeBlocks": 0,
+    "words": 18157
+  },
+  "my-work-cheatsheet": {
+    "h2": 14,
+    "h3": 70,
+    "h4": 36,
+    "tables": 149,
+    "svgs": 4,
+    "displayMath": 18,
+    "inlineMath": 0,
+    "mermaid": 11,
+    "codeBlocks": 3,
+    "words": 22762
+  }
+}
