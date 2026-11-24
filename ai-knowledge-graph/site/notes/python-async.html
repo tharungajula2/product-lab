@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Async/Await — AI Knowledge Graph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../assets/style.css">
+  
+</head>
+<body class="standalone-page">
+  <div class="container">
+    <header>
+      <a href="../index.html" class="brand">AI Knowledge Graph</a>
+      <div class="day-badge" id="day-badge">UNIVERSE 01 · AI ENGINEERING</div>
+    </header>
+    <nav style="margin-bottom: 24px;">
+      <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg> Brain Graph</a>
+    </nav>
+    <main>
+      
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+        <a href="../index.html" class="back-btn" style="margin-bottom:0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="margin-right:6px;"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Brain
+        </a>
+        <a href="../index.html?note=python-async" class="btn-open-app" style="text-decoration:none; padding:7px 14px; border-radius:6px; font-size:0.78rem; font-weight:600; background:rgba(62,226,226,0.15); border:1px solid rgba(62,226,226,0.4); color:var(--accent-bright); display:inline-flex; align-items:center; transition:all 0.2s ease;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="margin-right:6px;"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          Open in App Reader ⚡
+        </a>
+      </div>
+      <article class="insp-preview md" style="max-width:840px; margin:0 auto;">
+        <h1>Async/Await</h1>
+        <div class="metadata-row" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px;">
+          <span class="tag status-badge status-charging">CHARGING</span>
+          <span class="tag">Domain: foundations</span>
+          <span class="tag">v1.0.0</span>
+          <span class="tag">Updated: 2026-07-21</span>
+          <span class="tag">Revisions: 0</span>
+          
+        </div>
+        <div class="note-body md">
+          <h2 id="eli5">ELI5</h2>
+<p>A waiter takes table 1's order, walks it to the kitchen — and then just <em>stands there staring at the oven</em> until the food is done, while tables 2–8 starve. Absurd, yet that's synchronous code: when you call an LLM API (2–30 seconds!), sync code freezes the entire program to wait. <strong>Async</strong> is the sane waiter: fire the order, serve other tables, come back when the kitchen bell rings. AI apps are <em>made of</em> long waits — that's why every serious AI codebase is async.</p>
+<h2 id="the-real-explanation">The Real Explanation</h2>
+<p><strong>The one distinction that matters:</strong> CPU-bound work (crunching numbers — your code is busy) vs <strong>IO-bound</strong> work (waiting on network/disk — your code is <em>idle</em>). LLM calls, embedding calls, DB queries, web fetches: all IO-bound. Async is the tool for IO-bound concurrency: one thread, many paused-mid-wait tasks, an <strong>event loop</strong> juggling them.</p>
+<div class="code-block-wrapper block-python">
+        <div class="code-block-header"><span class="code-lang">python</span><button class="btn-code-copy" onclick="copyCodeBlock(this)">Copy</button></div>
+        <pre><code class="language-python"><span class="tok-kw">import</span> asyncio
+
+<span class="tok-kw">async</span> <span class="tok-kw">def</span> <span class="tok-fn">call_llm</span>((prompt: <span class="tok-builtin">str</span>) <span class="tok-op">-&gt;</span> <span class="tok-builtin">str</span>:      <span class="tok-comment"># async def → a coroutine</span>
+    <span class="tok-kw">await</span> asyncio.<span class="tok-fn">sleep</span>((<span class="tok-num">2</span>)                    <span class="tok-comment"># stand-in for a real API call</span>
+    <span class="tok-kw">return</span> <span class="tok-str">f"answer to: {prompt}"</span>
+
+<span class="tok-kw">async</span> <span class="tok-kw">def</span> <span class="tok-fn">main</span>(():
+    answers = <span class="tok-kw">await</span> asyncio.<span class="tok-fn">gather</span>((           <span class="tok-comment"># run all three CONCURRENTLY</span>
+        <span class="tok-fn">call_llm</span>((<span class="tok-str">"q1"</span>), <span class="tok-fn">call_llm</span>((<span class="tok-str">"q2"</span>), <span class="tok-fn">call_llm</span>((<span class="tok-str">"q3"</span>)
+    )                                         <span class="tok-comment"># 2 seconds total, not 6</span>
+    <span class="tok-builtin">print</span>(answers)
+
+asyncio.<span class="tok-fn">run</span>((<span class="tok-fn">main</span>(())</code></pre>
+      </div>
+<p>Decoder ring: <code>async def</code> marks a function pausable; <code>await</code> means "pause me here, event loop — go run someone else, resume me when this finishes"; <code>asyncio.gather</code> = "start all of these, give me all results"; <code>asyncio.run</code> starts the loop. The two laws: you can only <code>await</code> inside <code>async def</code>, and calling a coroutine without <code>await</code> does <em>nothing</em> (you get an unrun coroutine object — the #1 beginner bug, watch for the <code>RuntimeWarning: coroutine was never awaited</code>). The #2 bug: putting a <em>blocking</em> call (like <code>time.sleep</code> or the sync <code>requests</code> library) inside async code — it freezes the whole event loop, every table starves again; use async-native libraries (<code>httpx</code>, <code>aiohttp</code>) or <code>asyncio.to_thread</code> for stubborn sync code. Real-world guardrail: hitting an API with 500 concurrent calls triggers rate limits, so production code bounds concurrency with <code>asyncio.Semaphore</code> — fire in controlled batches.</p>
+
+<p><strong>Why this chapter is load-bearing for your whole brain:</strong> batch-embedding thousands of RAG chunks, multi-agent fan-out, streaming tokens to a UI, FastAPI endpoints (<code>async def</code> handlers), and your own agent-lab's async MCP bridge — one of its two "greatest hurdles" — are all this exact pattern. You are learning the hurdle's vocabulary now, calmly, before rebuilding it by hand.</p>
+<h2 id="why-it-matters">Why It Matters</h2>
+<p>Where this appears in real systems and jobs: why AI apps need it; hands-on.</p>
+<h2 id="hands-on">Hands-On</h2>
+<p>Write <code>race.py</code>: the fake <code>call_llm</code> above with a random 1–3s sleep. Run 5 calls sequentially (a plain loop with <code>await</code> one-by-one) and time it; then the same 5 via <code>gather</code> and time it. Print both durations. Then add a <code>Semaphore(2)</code> wrapper and watch 5 calls complete in ~2-call waves. Break it on purpose: call <code>call_llm("x")</code> without <code>await</code>, observe the warning, fix it. The timing printout is your artifact — it <em>proves</em> concurrency happened.</p>
+<h2 id="what-i-built-proof">What I Built / Proof</h2>
+<p>Artifacts: code links, screenshots, numbers.</p>
+<h2 id="prove-it">Prove It</h2>
+<ol>
+<li>IO-bound vs CPU-bound — define both and say which one async helps and why.</li>
+<li>Narrate exactly what happens at an <code>await</code>, mentioning the event loop.</li>
+<li>Sequential loop vs <code>gather</code> over 5 two-second calls: total time each, and why?</li>
+<li>Name the two classic async bugs and the symptom of each.</li>
+<li>Why must AI applications specifically be async? Name three concrete cases from your future domains.</li>
+</ol>
+<hr>
+<h2 id="wikilinks">Wikilinks</h2>
+<p><a class="wiki-link" data-node-id="python-classes-modules" href="python-classes-modules.html">python-classes-modules</a></p>
+<p><a class="wiki-link" data-node-id="python-craft-professional" href="python-craft-professional.html">python-craft-professional</a></p>
+<p><a class="wiki-link" data-node-id="context-windows" href="context-windows.html">context-windows</a></p>
+<h2 id="status-log">Status log</h2>
+<ul>
+<li>Started: 2026-07-21</li>
+<li>Finished: null</li>
+</ul>
+
+        </div>
+      </article>
+      
+    </main>
+  </div>
+  <script>
+    window.copyCodeBlock = function(btn) {
+      const wrapper = btn.closest('.code-block-wrapper');
+      if (!wrapper) return;
+      const codeEl = wrapper.querySelector('code');
+      if (!codeEl) return;
+      const codeText = codeEl.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codeText).then(() => {
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = codeText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      }
+    };
+
+    fetch('../brain-index.public.json')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && data.metadata && data.metadata.universe) {
+          const u = data.metadata.universe;
+          const badge = document.getElementById('day-badge');
+          if (badge) {
+            const litCount = data.nodes ? data.nodes.filter(n => n.status === 'lit' && n.type !== 'center' && n.type !== 'domain' && n.type !== 'milestone').length : 0;
+            const totalCount = data.metadata.node_count ?? 228;
+            if (u.status === 'complete' || litCount === totalCount) {
+              badge.textContent = 'UNIVERSE 01 · COMPLETE';
+            } else {
+              badge.textContent = u.title.split(' — ')[0].toUpperCase() + ' · ' + u.codename.toUpperCase();
+            }
+          }
+        }
+      }).catch(() => {});
+  </script>
+</body>
+</html>

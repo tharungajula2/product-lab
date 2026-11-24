@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Knowledge Graph — AI Engineering Curriculum</title>
+  <meta name="description" content="A living knowledge graph of one human mastering AI engineering in public. 228 planned nodes across 10 domains. Nodes light up only when the learning is real.">  
+
+  <!-- Favicon -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI Knowledge Graph — AI Engineering Curriculum">
+  <meta property="og:description" content="A living knowledge graph of one human mastering AI engineering in public. 228 planned nodes across 10 domains. Nodes light up only when the learning is real.">
+  <meta property="og:image" content="assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="index.html">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI Knowledge Graph — AI Engineering Curriculum">
+  <meta name="twitter:description" content="A living knowledge graph of one human mastering AI engineering in public. 228 planned nodes · 10 domains · Universe 01.">
+  <meta name="twitter:image" content="assets/og-image.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- D3, Marked, and Local Highlight -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="assets/highlight.min.css">
+  <script src="assets/highlight.min.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Mobile Menu Button (Visible on mobile only) -->
+<button id="mobile-menu-btn" class="glass" aria-label="Toggle Controls Menu">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+</button>
+
+<!-- Top View Toggle Bar (Graph | Library) -->
+<div id="top-view-bar" role="tablist" aria-label="View selection">
+  <button id="top-btn-graph" class="top-view-btn active" role="tab" aria-selected="true" onclick="switchViewMode('graph')">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><line x1="14" y1="10" x2="17.5" y2="7.5"/><line x1="10" y1="14" x2="6.5" y2="16.5"/></svg>
+    GRAPH
+  </button>
+  <button id="top-btn-library" class="top-view-btn" role="tab" aria-selected="false" onclick="switchViewMode('library')">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+    LIBRARY
+  </button>
+</div>
+
+<!-- Control panel -->
+<div id="ctrl" class="glass">
+  <button id="btn-ctrl-close" aria-label="Close controls">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+  </button>
+  <div class="brand-row">
+    <div class="brand">AI Knowledge Graph</div>
+    <div class="day-chip" id="day-chip">UNIVERSE 01 · AI ENGINEERING</div>
+  </div>
+
+  <!-- VIEW MODE -->
+  <div class="ctrl-group">
+    <div class="ctrl-label">View Mode</div>
+    <div class="tog-group">
+      <button class="tog on" id="btn-view-graph" onclick="switchViewMode('graph')">GRAPH</button>
+      <button class="tog" id="btn-view-library" onclick="switchViewMode('library')">LIBRARY</button>
+    </div>
+  </div>
+
+  <!-- XP & LEVEL PROGRESS -->
+  <div class="ctrl-group" id="ctrl-level" style="margin-top: 4px;">
+    <div class="ctrl-label">
+      <span id="level-title" style="font-weight: 700; color: var(--bright);">Apprentice</span>
+      <span id="xp-display" style="font-family: 'JetBrains Mono', monospace; font-size: 0.62rem;">0 / 1000 XP</span>
+    </div>
+    <div style="width: 100%; height: 6px; background: rgba(0,0,0,0.4); border: 1px solid var(--panel-border); border-radius: 3px; overflow: hidden; margin-top: 4px;">
+      <div id="level-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--teal), var(--bright)); transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 0 8px var(--teal-glow);"></div>
+    </div>
+    <div style="font-size: 0.6rem; color: var(--muted); text-align: right; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em;">Level <span id="level-num" style="color: var(--bright); font-weight: 600;">1</span></div>
+  </div>
+
+  <!-- STREAK FLAME -->
+  <div class="ctrl-group" id="ctrl-streak" style="margin-top: 4px;">
+    <div class="stats-box" style="padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; background: rgba(246, 173, 85, 0.06); border: 1px solid rgba(246, 173, 85, 0.15);">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 1.1rem; filter: drop-shadow(0 0 4px rgba(246, 173, 85, 0.6));">🔥</span>
+        <span style="font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; color: #f6ad55; text-transform: uppercase;">Daily Streak</span>
+      </div>
+      <div style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;">
+        <span id="streak-current" style="color: #f6ad55; font-weight: 700;">0</span> days <span style="color: var(--muted); font-size: 0.65rem;">(best: <span id="streak-best">0</span>)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div class="ctrl-group">
+    <div class="ctrl-label">Layout</div>
+    <div class="tog-group">
+      <button class="tog on" id="btn-rings">Rings</button>
+      <button class="tog" id="btn-force">Galaxy</button>
+    </div>
+    <div style="display: flex; gap: 8px; margin-top: 5px;">
+      <button id="btn-reset-view" class="btn-act" style="flex: 1; margin: 0; height: 32px; padding: 4px 8px; font-size: 0.7rem;">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        Reset View
+      </button>
+      <button id="btn-tour" class="btn-act" style="flex: 1; margin: 0; height: 32px; padding: 4px 8px; font-size: 0.7rem; background: rgba(246,135,179,0.12); border-color: rgba(246,135,179,0.3); color: #f687b3;">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        TOUR
+      </button>
+    </div>
+  </div>
+
+  <!-- RING SPIN (rings mode only) -->
+  <div class="ctrl-group" id="ctrl-spin">
+    <div class="ctrl-label">
+      <span>Ring Spin</span>
+      <span id="lbl-spin">0.2</span>
+    </div>
+    <input type="range" class="slider" id="sl-spin" min="0" max="10" step="1" value="2">
+  </div>
+
+  <!-- LABELS -->
+  <div class="ctrl-group">
+    <div class="ctrl-label">Labels</div>
+    <div class="tog-group">
+      <button class="tog" id="btn-lab-all">All</button>
+      <button class="tog on" id="btn-lab-smart">Smart</button>
+      <button class="tog" id="btn-lab-main">Main</button>
+      <button class="tog" id="btn-lab-none">None</button>
+    </div>
+  </div>
+
+  <!-- NODE SIZE -->
+  <div class="ctrl-group">
+    <div class="ctrl-label">
+      <span>Node Size</span>
+      <span id="lbl-size">8px</span>
+    </div>
+    <input type="range" class="slider" id="sl-size" min="4" max="16" value="8">
+  </div>
+
+  <!-- LINK DISTANCE (force only) -->
+  <div class="ctrl-group" id="ctrl-spring" style="display:none">
+    <div class="ctrl-label">
+      <span>Link Distance</span>
+      <span id="lbl-spring">80px</span>
+    </div>
+    <input type="range" class="slider" id="sl-spring" min="40" max="250" value="80">
+  </div>
+
+  <!-- STATS -->
+  <div class="ctrl-group">
+    <div class="ctrl-label">Brain Stats</div>
+    <div class="stats-box" id="stats">
+      <div class="stat-row"><span>Nodes</span><span id="st-nodes">—</span></div>
+      <div class="stat-row"><span>Lit</span><span id="st-lit">0 / 0</span></div>
+      <div class="stat-row"><span>Edges</span><span id="st-edges">—</span></div>
+      <div class="stat-row"><span>FPS</span><span id="st-fps">60</span></div>
+    </div>
+    <div style="margin-top: 6px;">
+      <button id="btn-trophy-shelf" class="btn-act" style="width: 100%; margin: 0; height: 32px; padding: 4px 8px; font-size: 0.72rem; background: rgba(212, 175, 55, 0.1); border-color: rgba(212, 175, 55, 0.3); color: #d4af37; display: flex; align-items: center; justify-content: center; gap: 6px;">
+        <span style="font-size: 0.85rem; filter: drop-shadow(0 0 3px rgba(212,175,55,0.4));">🏆</span>
+        TROPHY SHELF
+      </button>
+    </div>
+  </div>
+
+  <!-- DOMAIN LEGEND -->
+  <div class="ctrl-group">
+    <div class="ctrl-label" id="legend-toggle" style="cursor:pointer;user-select:none;">
+      <span>Ring Legend</span>
+      <span id="legend-chevron">▾</span>
+    </div>
+    <div id="legend-body">
+      <div style="font-size:.63rem;color:var(--muted);line-height:1.5;margin-bottom:6px;padding:6px 8px;background:rgba(0,0,0,.2);border-radius:5px;border:1px solid rgba(255,255,255,.04);">
+        Each <b style="color:var(--bright)">ring = a learning layer</b>. Inner rings unlock outer ones. Click any node to inspect it.
+      </div>
+      <div class="legend-list">
+        <div class="leg-row" data-domain="foundations"><span class="leg-dot" style="background:#3ee2e2;box-shadow:0 0 5px #3ee2e2;"></span><span class="leg-name">01 Foundations</span></div>
+        <div class="leg-row" data-domain="prompting-apis"><span class="leg-dot" style="background:#2a7f7f;box-shadow:0 0 5px #2a7f7f;"></span><span class="leg-name">02 Prompting &amp; APIs</span></div>
+        <div class="leg-row" data-domain="rag-retrieval"><span class="leg-dot" style="background:#4fd1c5;box-shadow:0 0 5px #4fd1c5;"></span><span class="leg-name">03 RAG &amp; Retrieval</span></div>
+        <div class="leg-row" data-domain="agents"><span class="leg-dot" style="background:#76e4f7;box-shadow:0 0 5px #76e4f7;"></span><span class="leg-name">04 Agents</span></div>
+        <div class="leg-row" data-domain="multi-agent-mcp"><span class="leg-dot" style="background:#b794f4;box-shadow:0 0 5px #b794f4;"></span><span class="leg-name">05 Multi-Agent &amp; MCP</span></div>
+        <div class="leg-row" data-domain="memory-knowledge"><span class="leg-dot" style="background:#68d391;box-shadow:0 0 5px #68d391;"></span><span class="leg-name">06 Memory &amp; Knowledge</span></div>
+        <div class="leg-row" data-domain="evals-observability"><span class="leg-dot" style="background:#fc8181;box-shadow:0 0 5px #fc8181;"></span><span class="leg-name">07 Evals &amp; Observability</span></div>
+        <div class="leg-row" data-domain="safety-security"><span class="leg-dot" style="background:#fbd38d;box-shadow:0 0 5px #fbd38d;"></span><span class="leg-name">08 Safety &amp; Security</span></div>
+        <div class="leg-row" data-domain="production"><span class="leg-dot" style="background:#f6ad55;box-shadow:0 0 5px #f6ad55;"></span><span class="leg-name">09 Production</span></div>
+        <div class="leg-row" data-domain="frontier-capstone"><span class="leg-dot" style="background:#f687b3;box-shadow:0 0 5px #f687b3;"></span><span class="leg-name">10 Frontier &amp; Capstone</span></div>
+        <div style="margin-top:7px;font-size:.61rem;color:var(--muted);line-height:1.7;border-top:1px solid rgba(255,255,255,.05);padding-top:6px;">
+          <span style="color:#3ee2e2;">&#9679;</span>&nbsp;Lit = learned &nbsp;&nbsp;
+          <span style="color:#5588aa;">&#9679;</span>&nbsp;Charging &nbsp;&nbsp;
+          <span style="color:#334;">&#9679;</span>&nbsp;Ghost = future
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK GUIDE -->
+  <div class="ctrl-group" style="margin-top: 5px; border-top: 1px solid var(--panel-border); padding-top: 10px;">
+    <div class="ctrl-label">Navigation Guide</div>
+    <div style="font-size:.63rem;color:var(--muted);line-height:1.5;padding:8px 10px;background:rgba(0,0,0,.25);border-radius:6px;border:1px solid rgba(255,255,255,.03);">
+      • <b>Zoom &amp; Pan:</b> Use mouse wheel or pinch to zoom; click &amp; drag to explore.<br>
+      • <b>Interactive Nodes:</b> Click any node to open the detailed notes inspector.<br>
+      • <b>Rings vs Galaxy:</b> Toggle views to switch between concentric learning paths and relational gravity fields.<br>
+      • <b>Text Clutter:</b> Use <b>Smart</b> or <b>Main</b> labels to focus on primary categories.
+    </div>
+    <!-- Trophy Grid -->
+    <div id="trophy-grid" style="
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 14px; margin-bottom: 10px; padding: 4px;
+    ">
+      <!-- Dynamically filled by JS -->
+    </div>
+  </div>
+</div>
+
+<div id="canvas-container">
+  <div id="starfield"></div>
+  <div id="vignette"></div>
+  <canvas id="graph-canvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none;"></canvas>
+  <svg id="graph-svg" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;">
+    <defs>
+      <!-- Nebula blur filter -->
+      <filter id="nebula-blur" x="-200%" y="-200%" width="500%" height="500%">
+        <feGaussianBlur stdDeviation="60" />
+      </filter>
+      <!-- Ring lane glow (wide blur for ring halos) -->
+      <filter id="ring-glow" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="8" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      <!-- Premium Neon glow filter for active nodes -->
+      <filter id="glow-bright" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="4" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      <!-- Muted glow filter for connections -->
+      <filter id="glow-teal" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="3.5" result="blur" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0.16   0 0 0 0 0.5   0 0 0 0 0.5  0 0 0 0.8 0" />
+        <feMerge>
+          <feMergeNode />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <!-- Background layer for domain nebulae -->
+    <g class="nebulae-layer"></g>
+  </svg>
+</div>
+
+<!-- Search -->
+<div id="search-panel" class="glass">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" style="flex-shrink:0">
+    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </svg>
+  <input type="text" id="search-input" placeholder="Search title, tag, domain..." autocomplete="off" aria-label="Search nodes">
+  <div id="search-results" role="listbox"></div>
+</div>
+
+<!-- Note Reader Overlay / Panel -->
+<div id="insp" class="glass" role="dialog" aria-label="Note reader">
+  <div id="reading-progress-bar" style="width:0%; height:3px; background:linear-gradient(90deg, var(--teal), var(--bright)); position:absolute; top:0; left:0; transition:width 0.1s ease; z-index:20;"></div>
+  <button class="btn-close" id="btn-close" aria-label="Close note reader">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+  </button>
+  <div class="inspector-header" id="reader-header">
+    <div class="insp-title" id="node-title">-</div>
+    <div class="insp-meta" id="node-meta"></div>
+  </div>
+  <div class="insp-body" id="insp-body">
+    <div class="details-grid" id="node-details"></div>
+    <div id="node-reqs"></div>
+    <div id="node-backlinks"></div>
+    <div class="insp-preview md" id="node-preview"></div>
+  </div>
+  <div class="action-row">
+    <button class="btn-act" id="btn-copy" title="Copy deep-link to this node">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span id="btn-copy-label">Copy Link</span>
+    </button>
+    <button class="btn-act" id="btn-view">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Standalone Page
+    </button>
+  </div>
+</div>
+
+<!-- Tooltip -->
+<div id="tooltip" role="tooltip">
+  <div class="tt-title" id="tt-title"></div>
+  <div class="tt-row" id="tt-domain"></div>
+  <div class="tt-row" id="tt-type"></div>
+  <div class="tt-row" id="tt-conn"></div>
+</div>
+
+<!-- Trophy Shelf Modal -->
+<div id="trophy-modal" style="
+  display:none; position:fixed; inset:0; z-index:1000;
+  background:rgba(7,9,12,0.85); backdrop-filter:blur(16px);
+  align-items:center; justify-content:center; padding:20px;
+">
+  <div class="glass" style="
+    max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto;
+    border: 1px solid rgba(212, 175, 55, 0.25); border-radius: 16px;
+    padding: 24px 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.8), 0 0 20px rgba(212,175,55,0.08);
+    position: relative; display: flex; flex-direction: column;
+  ">
+    <button id="btn-trophy-close" style="
+      position: absolute; top: 20px; right: 20px; background: none; border: none;
+      color: var(--muted); cursor: pointer; display: flex; align-items: center;
+      justify-content: center; width: 30px; height: 30px; border-radius: 50%;
+      transition: all 0.2s;
+    " aria-label="Close Trophy Shelf">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+    
+    <div style="text-align: center; margin-bottom: 20px;">
+      <h2 style="font-family: inherit; font-size: 1.5rem; font-weight: 700; color: #d4af37; letter-spacing: 0.08em; margin: 0 0 6px 0; text-shadow: 0 0 10px rgba(212,175,55,0.4);">🏆 TROPHY SHELF</h2>
+      <div style="font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;">Your AI Engineering Achievements</div>
+    </div>
+    
+    <div id="trophy-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 10px;"></div>
+  </div>
+</div>
+
+<!-- Library View Fullscreen Container -->
+<div id="library-view" class="glass" role="region" aria-label="Curriculum Library">
+  <div class="lib-container">
+    
+    <!-- Library Header & Stats Progress Strip -->
+    <div class="lib-header">
+      <div class="lib-header-top">
+        <div>
+          <div class="lib-title">Curriculum Library</div>
+          <div class="lib-subtitle" id="lib-stats-subtitle">228 Planned Nodes · 10 Domains · Zero-Dependency Learning Brain</div>
+        </div>
+      </div>
+
+      <!-- Overall & Filtered Progress Strip -->
+      <div class="lib-progress-card">
+        <div class="lib-progress-meta">
+          <span style="font-weight:600; color:var(--text);" id="lib-progress-label">Learning Progression</span>
+          <span style="font-family:'JetBrains Mono',monospace; color:var(--bright);" id="lib-progress-counts">0 LIT · 0 CHARGING · 228 DARK</span>
+        </div>
+        <div class="lib-progress-bar-bg">
+          <div class="lib-progress-segment seg-lit" id="seg-lit" style="width: 0%;"></div>
+          <div class="lib-progress-segment seg-charging" id="seg-charging" style="width: 0%;"></div>
+          <div class="lib-progress-segment seg-dark" id="seg-dark" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- "Continue" Hero Affordance Card -->
+    <div id="lib-continue-card" class="lib-continue-card">
+      <div>
+        <span class="continue-tag">⚡ Next Chapter</span>
+        <div class="continue-node-title" id="continue-node-title">Loading next node...</div>
+        <div class="continue-node-meta" id="continue-node-meta"></div>
+      </div>
+      <button class="btn-continue" id="btn-continue-node">
+        <span>Continue Note</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <!-- Search, Filters, and Sort Controls Bar -->
+    <div class="lib-controls-card">
+      <div class="lib-search-row">
+        <div class="lib-search-input-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="lib-search-input" class="lib-search-input" placeholder="Search by title, ID, domain, tag, cluster..." autocomplete="off">
+        </div>
+        <button id="lib-filter-toggle" class="btn-toggle-filters">
+          ⚡ Filters &amp; Sort
+        </button>
+      </div>
+
+      <!-- Filter Controls Grid -->
+      <div id="lib-filter-grid" class="lib-filter-grid">
+        <div class="lib-filter-group">
+          <span class="lib-filter-label">Status</span>
+          <div class="status-pills">
+            <button class="status-pill active" data-status="all">ALL</button>
+            <button class="status-pill" data-status="lit">LIT</button>
+            <button class="status-pill" data-status="charging">CHARGING</button>
+            <button class="status-pill" data-status="dark">DARK</button>
+          </div>
+        </div>
+
+        <div class="lib-filter-group">
+          <span class="lib-filter-label">Domain</span>
+          <select id="lib-filter-domain" class="lib-select">
+            <option value="all">All Domains (01–10)</option>
+            <option value="foundations">01. Foundations</option>
+            <option value="prompting-apis">02. Prompting &amp; APIs</option>
+            <option value="rag-retrieval">03. RAG &amp; Retrieval</option>
+            <option value="agents">04. Agents</option>
+            <option value="multi-agent-mcp">05. Multi-Agent &amp; MCP</option>
+            <option value="memory-knowledge">06. Memory &amp; Knowledge</option>
+            <option value="evals-observability">07. Evals &amp; Observability</option>
+            <option value="safety-security">08. Safety &amp; Security</option>
+            <option value="production">09. Production</option>
+            <option value="frontier-capstone">10. Frontier &amp; Capstone</option>
+          </select>
+        </div>
+
+        <div class="lib-filter-group">
+          <span class="lib-filter-label">Type</span>
+          <select id="lib-filter-type" class="lib-select">
+            <option value="all">All Types</option>
+            <option value="concept">Concept</option>
+            <option value="build">Build</option>
+            <option value="capstone">Capstone</option>
+            <option value="milestone">Milestone</option>
+          </select>
+        </div>
+
+        <div class="lib-filter-group">
+          <span class="lib-filter-label">Ring</span>
+          <select id="lib-filter-ring" class="lib-select">
+            <option value="all">All Rings</option>
+            <option value="1">Ring 1</option>
+            <option value="2">Ring 2</option>
+            <option value="3">Ring 3</option>
+            <option value="4">Ring 4</option>
+            <option value="5">Ring 5</option>
+            <option value="6">Ring 6</option>
+            <option value="7">Ring 7</option>
+          </select>
+        </div>
+
+        <div class="lib-filter-group">
+          <span class="lib-filter-label">Size</span>
+          <select id="lib-filter-size" class="lib-select">
+            <option value="all">All Sizes</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+          </select>
+        </div>
+
+        <div class="lib-filter-group">
+          <span class="lib-filter-label">Sort By</span>
+          <select id="lib-sort-by" class="lib-select">
+            <option value="curriculum">Curriculum Order (Domain Grouped)</option>
+            <option value="code">Chapter Code (01.01 → 10.24)</option>
+            <option value="updated">Recently Updated</option>
+            <option value="revisions">Most Revised</option>
+            <option value="ring">Ring Order</option>
+            <option value="alphabetical">A – Z</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Domain Quick Bar -->
+      <div id="lib-domain-bar" class="lib-domain-bar">
+        <button class="dom-pill active" data-domain="all">ALL DOMAINS</button>
+        <button class="dom-pill" data-domain="foundations">01 FOUNDATIONS</button>
+        <button class="dom-pill" data-domain="prompting-apis">02 PROMPTING</button>
+        <button class="dom-pill" data-domain="rag-retrieval">03 RAG</button>
+        <button class="dom-pill" data-domain="agents">04 AGENTS</button>
+        <button class="dom-pill" data-domain="multi-agent-mcp">05 MULTI-AGENT</button>
+        <button class="dom-pill" data-domain="memory-knowledge">06 MEMORY</button>
+        <button class="dom-pill" data-domain="evals-observability">07 EVALS</button>
+        <button class="dom-pill" data-domain="safety-security">08 SAFETY</button>
+        <button class="dom-pill" data-domain="production">09 PRODUCTION</button>
+        <button class="dom-pill" data-domain="frontier-capstone">10 FRONTIER</button>
+      </div>
+    </div>
+
+    <!-- Scannable Node List Container -->
+    <div class="lib-list-header">
+      <span id="lib-matching-count">Showing 228 nodes</span>
+      <span>Tap node to read</span>
+    </div>
+    <div id="lib-nodes-list" class="lib-nodes-list"></div>
+
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/graph-engine.js"></script>
+<script src="js/library-engine.js"></script>
+<script src="js/note-reader.js"></script>
+<script src="js/gamification.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

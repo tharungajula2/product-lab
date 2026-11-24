@@ -1,0 +1,31 @@
+domains:
+  - code: foundations
+    name: Foundations
+    description: how AI & LLMs actually work
+  - code: prompting-apis
+    name: Prompting & APIs
+    description: prompting, LLM APIs, tool calling
+  - code: rag-retrieval
+    name: RAG & Retrieval
+    description: embeddings, vector search, RAG
+  - code: agents
+    name: Agents
+    description: ReAct, LangGraph, single-agent systems
+  - code: multi-agent-mcp
+    name: Multi-Agent & MCP
+    description: orchestration, MCP, agent protocols
+  - code: memory-knowledge
+    name: Memory & Knowledge
+    description: agent memory, knowledge graphs, GraphRAG
+  - code: evals-observability
+    name: Evals & Observability
+    description: golden datasets, LLM-as-judge, tracing
+  - code: safety-security
+    name: Safety & Security
+    description: prompt injection, guardrails, HITL
+  - code: production
+    name: Production
+    description: FastAPI, deployment, databases, ops
+  - code: frontier-capstone
+    name: Frontier & Capstone
+    description: "the moving edge: whatever is frontier WHEN I GET THERE"

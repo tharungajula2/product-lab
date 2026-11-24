@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attention & Transformers — AI Knowledge Graph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../assets/style.css">
+  
+</head>
+<body class="standalone-page">
+  <div class="container">
+    <header>
+      <a href="../index.html" class="brand">AI Knowledge Graph</a>
+      <div class="day-badge" id="day-badge">UNIVERSE 01 · AI ENGINEERING</div>
+    </header>
+    <nav style="margin-bottom: 24px;">
+      <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg> Brain Graph</a>
+    </nav>
+    <main>
+      
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+        <a href="../index.html" class="back-btn" style="margin-bottom:0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="margin-right:6px;"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Brain
+        </a>
+        <a href="../index.html?note=attention-transformers" class="btn-open-app" style="text-decoration:none; padding:7px 14px; border-radius:6px; font-size:0.78rem; font-weight:600; background:rgba(62,226,226,0.15); border:1px solid rgba(62,226,226,0.4); color:var(--accent-bright); display:inline-flex; align-items:center; transition:all 0.2s ease;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="margin-right:6px;"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          Open in App Reader ⚡
+        </a>
+      </div>
+      <article class="insp-preview md" style="max-width:840px; margin:0 auto;">
+        <h1>Attention & Transformers</h1>
+        <div class="metadata-row" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px;">
+          <span class="tag status-badge status-charging">CHARGING</span>
+          <span class="tag">Domain: foundations</span>
+          <span class="tag">v1.0.0</span>
+          <span class="tag">Updated: 2026-07-21</span>
+          <span class="tag">Revisions: 0</span>
+          
+        </div>
+        <div class="note-body md">
+          <h2 id="eli5">ELI5</h2>
+<p>Read this: "The trophy didn't fit in the suitcase because <strong>it</strong> was too big." What does "it" mean? You resolved that instantly because your brain let "it" <em>look back at</em> every earlier word and decide which ones matter — "trophy": very relevant; "suitcase": relevant; "the": ignore. <strong>Attention</strong> is exactly that, as math: every word gets to look at every other word and take a weighted vote on what matters for understanding it. The <strong>Transformer</strong> is the architecture built around doing this, in parallel, at massive scale. It's the "T" in GPT.</p>
+<h2 id="the-real-explanation">The Real Explanation</h2>
+<p><strong>The problem it solved.</strong> Before 2017, language models (RNNs/LSTMs — full lineage in Chapter 13) read text strictly left-to-right, squeezing everything seen so far into one running memory. Two fatal flaws: long-range links faded (by word 500, word 3 is mush), and reading one-word-at-a-time can't be parallelized, so training crawled. The 2017 paper "Attention Is All You Need" threw away the sequential reading entirely.</p>
+
+<p><strong>How attention works, one level down (the Q/K/V picture).</strong> For each token, the model computes three vectors: a <strong>Query</strong> ("what am I looking for?"), a <strong>Key</strong> ("what do I contain, as an advertisement?"), and a <strong>Value</strong> ("what information do I actually carry?"). Every token's Query is scored against every other token's Key — high score means "you're relevant to me." The scores become weights (softmaxed to sum to 1), and each token's new representation is the weighted blend of everyone's Values. For "it": the Query "I'm a pronoun seeking my noun" matches hardest with the Key of "trophy," so "it"'s updated meaning is mostly trophy-flavored. This all-pairs matching is why attention cost grows with the <em>square</em> of sequence length — the reason long context is expensive (Chapter 8).</p>
+
+<p><strong>Stacking makes understanding.</strong> One attention pass = one round of "every word refines itself by consulting every other word." Transformers run many attention "heads" in parallel per layer (each head learns a different relationship-type: one tracks pronouns, one tracks syntax, one tracks rhyme...) and stack dozens of layers. Early layers resolve grammar; deep layers hold plot, logic, code semantics. Add feed-forward layers between attention layers (per-token processing), plus positional information so word order isn't lost, and that's the Transformer. Honestly — that's the whole machine behind the modern world.</p>
+
+<p><strong>Why it took over everything.</strong> Parallelism: all tokens process simultaneously, so training scales to GPU clusters and internet-sized data. Long-range: word 5000 attends to word 1 as easily as to word 4999. Generality: the same architecture, unchanged, mastered text, images (ViT), audio, protein folding. Scaling laws (bigger = predictably better) did the rest.</p>
+<h2 id="why-it-matters">Why It Matters</h2>
+<p>Where this appears in real systems and jobs: the "every word looks at every word" idea.</p>
+<h2 id="hands-on">Hands-On</h2>
+<p>Take the sentence "The bank raised interest rates because the economy was overheating." For the word "bank", play one attention head by hand: give every other word a relevance weight summing to 1 for the question "which sense of bank?" — notice "rates" and "interest" get the mass, which is <em>why</em> the model knows it's not a riverbank. Then do the same for "overheating." You just computed two rows of an attention matrix by intuition.</p>
+<h2 id="what-i-built-proof">What I Built / Proof</h2>
+<p>Artifacts: code links, screenshots, numbers.</p>
+<h2 id="prove-it">Prove It</h2>
+<ol>
+<li>What two flaws of sequential (RNN) reading did attention fix, and which one unlocked massive scale?</li>
+<li>Walk through Query, Key, Value using the trophy/suitcase sentence.</li>
+<li>Why do multiple attention heads exist? Give two example relationship-types heads learn.</li>
+<li>Why does attention cost grow quadratically with sequence length, and which everyday limit does that explain?</li>
+<li>"The same architecture works for text, images, and proteins." What does that tell you about what the Transformer actually is?</li>
+</ol>
+<hr>
+<h2 id="wikilinks">Wikilinks</h2>
+<p><a class="wiki-link" data-node-id="embeddings-intuition" href="embeddings-intuition.html">embeddings-intuition</a></p>
+<p><a class="wiki-link" data-node-id="context-windows" href="context-windows.html">context-windows</a></p>
+<p><a class="wiki-link" data-node-id="nlp-transformer-lineage" href="nlp-transformer-lineage.html">nlp-transformer-lineage</a></p>
+<p><a class="wiki-link" data-node-id="training-pipeline" href="training-pipeline.html">training-pipeline</a></p>
+<h2 id="status-log">Status log</h2>
+<ul>
+<li>Started: 2026-07-21</li>
+<li>Finished: null</li>
+</ul>
+
+        </div>
+      </article>
+      
+    </main>
+  </div>
+  <script>
+    window.copyCodeBlock = function(btn) {
+      const wrapper = btn.closest('.code-block-wrapper');
+      if (!wrapper) return;
+      const codeEl = wrapper.querySelector('code');
+      if (!codeEl) return;
+      const codeText = codeEl.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codeText).then(() => {
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = codeText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      }
+    };
+
+    fetch('../brain-index.public.json')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data && data.metadata && data.metadata.universe) {
+          const u = data.metadata.universe;
+          const badge = document.getElementById('day-badge');
+          if (badge) {
+            const litCount = data.nodes ? data.nodes.filter(n => n.status === 'lit' && n.type !== 'center' && n.type !== 'domain' && n.type !== 'milestone').length : 0;
+            const totalCount = data.metadata.node_count ?? 228;
+            if (u.status === 'complete' || litCount === totalCount) {
+              badge.textContent = 'UNIVERSE 01 · COMPLETE';
+            } else {
+              badge.textContent = u.title.split(' — ')[0].toUpperCase() + ' · ' + u.codename.toUpperCase();
+            }
+          }
+        }
+      }).catch(() => {});
+  </script>
+</body>
+</html>
