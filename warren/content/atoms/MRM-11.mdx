@@ -1,0 +1,123 @@
+---
+id: MRM-11
+title: Data Lineage and Fitness for Use
+type: procedure
+domain: model-risk
+subdomain: governance-and-lifecycle
+one_screen: >-
+  Model data is not sound merely because it is clean. It must be traceable from
+  source to model, correctly transformed, sufficiently complete, representative
+  of the intended use and governed consistently between development and
+  production; a perfectly coded model trained or run on unsuitable data remains
+  unreliable.
+prerequisites:
+  - MRM-10
+see_also:
+  - QNT-01
+  - QNT-03
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      Supervisory Guidance on Model Risk Management, Federal Reserve SR 26-2 and
+      OCC Bulletin 2026-13, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Draft Guidance on Regulatory Principles for Model
+      Risk Management, Press Release 2026-2027/528, 24 June 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+```text
+Source
+    ↓
+Extraction
+    ↓
+Cleaning / transformation
+    ↓
+Development dataset
+    ↓
+Model inputs
+    ↓
+Production feed
+```
+
+At every step ask: complete? accurate? timely? representative? reproducible? controlled?
+
+| Data property | Validation question |
+| :--- | :--- |
+| Provenance | Where did the field originate? |
+| Lineage | What transformations occurred before use? |
+| Accuracy | Does the value represent what the model assumes it represents? |
+| Completeness | Are missing observations understood and treated consistently? |
+| Representativeness | Does development evidence reflect the intended population and conditions? |
+| Stability | Has the distribution or meaning changed? |
+| Consistency | Do development and production definitions match? |
+| Access / retention | Can the evidence be reproduced and challenged later? |
+
+Synthetic data does not remove these questions; it adds questions about generation logic, realism and whether synthetic patterns distort the relationship the model is meant to learn.
+
+### Where it sits
+
+```text
+Upstream:   Purpose · Population · Data governance
+This:       Model-data lineage and fitness
+Downstream: Methodology · Developer testing · Validation · Monitoring
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Data owner | Authoritative definitions and quality controls |
+| Developer | Documents selection, transformations and exclusions |
+| Model owner | Ensures production feed remains fit for use |
+| Validation | Independently tests lineage, relevance and representativeness |
+
+### Permanent rule
+
+Data quality is purpose-dependent. The same dataset can be adequate for one model and inadequate for another because target population, horizon or required precision differ.
+
+### Never confuse [Data accuracy] and [Data representativeness]
+
+**Data accuracy** - recorded values correctly reflect the underlying observations.
+
+---
+
+**Data representativeness** - the observations collectively reflect the population and conditions for which the model will be used.
+
+### Permanent trap
+
+Treating a successful data-quality dashboard as proof of model-data suitability. Fields can be complete and internally consistent while the sample is stale, selected or irrelevant to the intended use.
+
+### Jurisdiction variants
+
+No delta. Data governance vocabulary varies, but traceability, quality, relevance and consistency between development and use are common model-development and validation expectations.
+
+<Recall
+  q="How can accurate data still create model risk?"
+  a="The data may be non-representative, stale or drawn from a population unlike the intended use, so accurate observations can still support unreliable inference."
+/>
+
+<Recall
+  q="Why must production lineage be compared with development lineage?"
+  a="A model can be validated on one field definition or transformation and then receive a subtly different production feed, creating implementation and performance risk without changing code."
+/>

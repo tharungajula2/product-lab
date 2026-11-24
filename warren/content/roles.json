@@ -1,0 +1,861 @@
+[
+  {
+    "id": "credit-model-validation",
+    "label": "Credit Model Validation",
+    "description": "Independent validation, backtesting, benchmarking, and model risk governance for credit risk models under SR 11-7 and SS1/23.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "model validation",
+      "independent validation",
+      "model risk",
+      "backtesting",
+      "benchmarking",
+      "SR 11-7",
+      "SS1/23",
+      "validation report"
+    ],
+    "atoms": [
+      {
+        "id": "MRM-01",
+        "weight": 2
+      },
+      {
+        "id": "MRM-08",
+        "weight": 3
+      },
+      {
+        "id": "MRM-15",
+        "weight": 3
+      },
+      {
+        "id": "MRM-16",
+        "weight": 3
+      },
+      {
+        "id": "MRM-12",
+        "weight": 3
+      },
+      {
+        "id": "MRM-13",
+        "weight": 3
+      },
+      {
+        "id": "QNT-04",
+        "weight": 2
+      },
+      {
+        "id": "QNT-09",
+        "weight": 2
+      },
+      {
+        "id": "QNT-22",
+        "weight": 2
+      },
+      {
+        "id": "QNT-24",
+        "weight": 2
+      },
+      {
+        "id": "QNT-25",
+        "weight": 3
+      },
+      {
+        "id": "QNT-26",
+        "weight": 3
+      },
+      {
+        "id": "QNT-29",
+        "weight": 3
+      },
+      {
+        "id": "QNT-30",
+        "weight": 3
+      },
+      {
+        "id": "MRM-17",
+        "weight": 3
+      },
+      {
+        "id": "MRM-18",
+        "weight": 2
+      }
+    ]
+  },
+  {
+    "id": "credit-model-development",
+    "label": "Credit Model Development",
+    "description": "Scorecard building, PD/LGD/EAD model quantification, rating scale calibration, and segmentation analysis.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "scorecard",
+      "PD model",
+      "LGD model",
+      "model development",
+      "rating model",
+      "segmentation",
+      "WoE",
+      "discriminatory power"
+    ],
+    "atoms": [
+      {
+        "id": "CR-20",
+        "weight": 3
+      },
+      {
+        "id": "QNT-01",
+        "weight": 3
+      },
+      {
+        "id": "QNT-02",
+        "weight": 3
+      },
+      {
+        "id": "CR-12",
+        "weight": 3
+      },
+      {
+        "id": "QNT-08",
+        "weight": 3
+      },
+      {
+        "id": "QNT-10",
+        "weight": 3
+      },
+      {
+        "id": "QNT-11",
+        "weight": 3
+      },
+      {
+        "id": "QNT-14",
+        "weight": 3
+      },
+      {
+        "id": "QNT-15",
+        "weight": 3
+      },
+      {
+        "id": "QNT-13",
+        "weight": 3
+      },
+      {
+        "id": "QNT-16",
+        "weight": 3
+      },
+      {
+        "id": "CR-14",
+        "weight": 3
+      },
+      {
+        "id": "CR-21",
+        "weight": 3
+      },
+      {
+        "id": "QNT-20",
+        "weight": 3
+      },
+      {
+        "id": "MRM-13",
+        "weight": 3
+      },
+      {
+        "id": "MRM-14",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "ifrs9-ecl",
+    "label": "IFRS 9 & ECL Modelling",
+    "description": "Expected Credit Loss calculation, staging classification, SICR triggers, and impairment provisioning under IFRS 9 / Ind AS 109.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "IFRS 9",
+      "Ind AS 109",
+      "ECL",
+      "expected credit loss",
+      "staging",
+      "SICR",
+      "impairment",
+      "CECL",
+      "provision"
+    ],
+    "atoms": [
+      {
+        "id": "FND-08",
+        "weight": 2
+      },
+      {
+        "id": "IMP-01",
+        "weight": 3
+      },
+      {
+        "id": "IMP-02",
+        "weight": 3
+      },
+      {
+        "id": "IMP-05",
+        "weight": 3
+      },
+      {
+        "id": "IMP-06",
+        "weight": 3
+      },
+      {
+        "id": "IMP-08",
+        "weight": 3
+      },
+      {
+        "id": "IMP-09",
+        "weight": 3
+      },
+      {
+        "id": "IMP-11",
+        "weight": 3
+      },
+      {
+        "id": "IMP-12",
+        "weight": 3
+      },
+      {
+        "id": "IMP-13",
+        "weight": 3
+      },
+      {
+        "id": "IMP-14",
+        "weight": 3
+      },
+      {
+        "id": "IMP-15",
+        "weight": 3
+      },
+      {
+        "id": "IMP-16",
+        "weight": 3
+      },
+      {
+        "id": "IMP-18",
+        "weight": 3
+      },
+      {
+        "id": "IMP-20",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "basel-capital-reporting",
+    "label": "Basel Capital & RWA Reporting",
+    "description": "Basel III/IV capital adequacy calculation, RWA computation across IRB and Standardised approaches, and COREP reporting.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "Basel",
+      "RWA",
+      "capital adequacy",
+      "CRR",
+      "COREP",
+      "capital calculation",
+      "output floor",
+      "IRB",
+      "standardised approach"
+    ],
+    "atoms": [
+      {
+        "id": "CAP-01",
+        "weight": 3
+      },
+      {
+        "id": "CAP-03",
+        "weight": 3
+      },
+      {
+        "id": "CAP-04",
+        "weight": 3
+      },
+      {
+        "id": "CAP-06",
+        "weight": 3
+      },
+      {
+        "id": "CAP-10",
+        "weight": 3
+      },
+      {
+        "id": "CAP-12",
+        "weight": 3
+      },
+      {
+        "id": "CAP-13",
+        "weight": 3
+      },
+      {
+        "id": "CAP-14",
+        "weight": 3
+      },
+      {
+        "id": "CAP-16",
+        "weight": 3
+      },
+      {
+        "id": "CAP-19",
+        "weight": 3
+      },
+      {
+        "id": "CAP-20",
+        "weight": 3
+      },
+      {
+        "id": "CAP-22",
+        "weight": 3
+      },
+      {
+        "id": "CAP-24",
+        "weight": 3
+      },
+      {
+        "id": "DAT-27",
+        "weight": 2
+      },
+      {
+        "id": "CAP-09",
+        "weight": 3
+      },
+      {
+        "id": "CAP-30",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "treasury-alm-liquidity",
+    "label": "Treasury ALM & Liquidity Risk",
+    "description": "Asset-liability management, interest rate risk in the banking book (IRRBB), LCR/NSFR compliance, and ILAAP liquidity stress.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "ALM",
+      "IRRBB",
+      "LCR",
+      "NSFR",
+      "liquidity risk",
+      "ILAAP",
+      "balance sheet management",
+      "funding"
+    ],
+    "atoms": [
+      {
+        "id": "TLM-01",
+        "weight": 3
+      },
+      {
+        "id": "TLM-02",
+        "weight": 3
+      },
+      {
+        "id": "TLM-04",
+        "weight": 3
+      },
+      {
+        "id": "TLM-06",
+        "weight": 3
+      },
+      {
+        "id": "TLM-07",
+        "weight": 3
+      },
+      {
+        "id": "TLM-08",
+        "weight": 3
+      },
+      {
+        "id": "TLM-10",
+        "weight": 3
+      },
+      {
+        "id": "TLM-14",
+        "weight": 3
+      },
+      {
+        "id": "TLM-15",
+        "weight": 3
+      },
+      {
+        "id": "TLM-17",
+        "weight": 3
+      },
+      {
+        "id": "TLM-18",
+        "weight": 3
+      },
+      {
+        "id": "TLM-19",
+        "weight": 3
+      },
+      {
+        "id": "TLM-20",
+        "weight": 3
+      },
+      {
+        "id": "TLM-21",
+        "weight": 3
+      },
+      {
+        "id": "TLM-29",
+        "weight": 2
+      }
+    ]
+  },
+  {
+    "id": "funds-transfer-pricing",
+    "label": "Funds Transfer Pricing (FTP)",
+    "description": "Internal balance sheet funding curves, liquidity premium allocation, and transfer pricing governance across business units.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "FTP",
+      "funds transfer pricing",
+      "transfer pricing curve",
+      "liquidity premium"
+    ],
+    "atoms": [
+      {
+        "id": "FND-02",
+        "weight": 2
+      },
+      {
+        "id": "TLM-01",
+        "weight": 2
+      },
+      {
+        "id": "TLM-02",
+        "weight": 2
+      },
+      {
+        "id": "TLM-03",
+        "weight": 2
+      },
+      {
+        "id": "TLM-10",
+        "weight": 2
+      },
+      {
+        "id": "TLM-11",
+        "weight": 2
+      },
+      {
+        "id": "TLM-16",
+        "weight": 2
+      },
+      {
+        "id": "TLM-25",
+        "weight": 2
+      },
+      {
+        "id": "TLM-26",
+        "weight": 3
+      },
+      {
+        "id": "TLM-27",
+        "weight": 3
+      },
+      {
+        "id": "TLM-28",
+        "weight": 3
+      },
+      {
+        "id": "TLM-29",
+        "weight": 2
+      }
+    ]
+  },
+  {
+    "id": "regulatory-reporting-change",
+    "label": "Regulatory Reporting & Change",
+    "description": "Regulatory return preparation (FINREP/RBI), business requirements analysis (BRD), and change management for prudential mandates.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "regulatory reporting",
+      "returns",
+      "FINREP",
+      "MAS",
+      "RBI returns",
+      "change management",
+      "BRD",
+      "requirements"
+    ],
+    "atoms": [
+      {
+        "id": "FND-24",
+        "weight": 2
+      },
+      {
+        "id": "BA-01",
+        "weight": 3
+      },
+      {
+        "id": "BA-09",
+        "weight": 3
+      },
+      {
+        "id": "BA-10",
+        "weight": 3
+      },
+      {
+        "id": "BA-11",
+        "weight": 3
+      },
+      {
+        "id": "BA-13",
+        "weight": 3
+      },
+      {
+        "id": "BA-17",
+        "weight": 3
+      },
+      {
+        "id": "BA-18",
+        "weight": 3
+      },
+      {
+        "id": "DAT-19",
+        "weight": 3
+      },
+      {
+        "id": "DAT-20",
+        "weight": 3
+      },
+      {
+        "id": "DAT-21",
+        "weight": 3
+      },
+      {
+        "id": "DAT-22",
+        "weight": 3
+      },
+      {
+        "id": "DAT-25",
+        "weight": 3
+      },
+      {
+        "id": "DAT-26",
+        "weight": 3
+      },
+      {
+        "id": "DAT-27",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "risk-data-bcbs239",
+    "label": "Risk Data & BCBS 239",
+    "description": "Risk data aggregation principles, data lineage tracing, critical data element (CDE) governance, and data quality frameworks.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "BCBS 239",
+      "data lineage",
+      "data quality",
+      "data governance",
+      "golden source",
+      "metadata",
+      "Collibra",
+      "CDE"
+    ],
+    "atoms": [
+      {
+        "id": "DAT-01",
+        "weight": 2
+      },
+      {
+        "id": "DAT-02",
+        "weight": 3
+      },
+      {
+        "id": "DAT-03",
+        "weight": 3
+      },
+      {
+        "id": "DAT-04",
+        "weight": 3
+      },
+      {
+        "id": "DAT-05",
+        "weight": 3
+      },
+      {
+        "id": "DAT-07",
+        "weight": 3
+      },
+      {
+        "id": "DAT-08",
+        "weight": 3
+      },
+      {
+        "id": "DAT-09",
+        "weight": 3
+      },
+      {
+        "id": "DAT-10",
+        "weight": 2
+      },
+      {
+        "id": "DAT-11",
+        "weight": 3
+      },
+      {
+        "id": "DAT-13",
+        "weight": 2
+      },
+      {
+        "id": "DAT-14",
+        "weight": 3
+      },
+      {
+        "id": "DAT-15",
+        "weight": 3
+      },
+      {
+        "id": "DAT-16",
+        "weight": 2
+      },
+      {
+        "id": "DAT-17",
+        "weight": 2
+      }
+    ]
+  },
+  {
+    "id": "sql-python-risk-analytics",
+    "label": "Risk Analytics & Automation (SQL/Python)",
+    "description": "Data extraction, ETL automation, pandas analytics, and dashboard reporting for risk management.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "SQL",
+      "Python",
+      "pandas",
+      "data analysis",
+      "Power BI",
+      "Tableau",
+      "automation",
+      "ETL"
+    ],
+    "atoms": [
+      {
+        "id": "TEC-01",
+        "weight": 3
+      },
+      {
+        "id": "TEC-02",
+        "weight": 3
+      },
+      {
+        "id": "TEC-04",
+        "weight": 3
+      },
+      {
+        "id": "TEC-07",
+        "weight": 3
+      },
+      {
+        "id": "TEC-10",
+        "weight": 2
+      },
+      {
+        "id": "TEC-11",
+        "weight": 3
+      },
+      {
+        "id": "TEC-12",
+        "weight": 3
+      },
+      {
+        "id": "TEC-13",
+        "weight": 3
+      },
+      {
+        "id": "TEC-14",
+        "weight": 2
+      },
+      {
+        "id": "TEC-16",
+        "weight": 2
+      },
+      {
+        "id": "TEC-17",
+        "weight": 2
+      },
+      {
+        "id": "TEC-19",
+        "weight": 3
+      },
+      {
+        "id": "TEC-20",
+        "weight": 3
+      },
+      {
+        "id": "TEC-23",
+        "weight": 3
+      },
+      {
+        "id": "TEC-24",
+        "weight": 3
+      },
+      {
+        "id": "TEC-30",
+        "weight": 2
+      }
+    ]
+  },
+  {
+    "id": "fintech-lending-product",
+    "label": "Fintech Lending Product",
+    "description": "Digital underwriting policies, credit bureau integration, digital loan origination, and retail portfolio monitoring.",
+    "jurisdiction_hint": "IN",
+    "signals": [
+      "underwriting",
+      "loan origination",
+      "credit policy",
+      "digital lending",
+      "NBFC",
+      "bureau",
+      "collections",
+      "product manager"
+    ],
+    "atoms": [
+      {
+        "id": "IND-11",
+        "weight": 3
+      },
+      {
+        "id": "IND-12",
+        "weight": 3
+      },
+      {
+        "id": "IND-09",
+        "weight": 3
+      },
+      {
+        "id": "CR-20",
+        "weight": 2
+      },
+      {
+        "id": "IND-16",
+        "weight": 3
+      },
+      {
+        "id": "IND-17",
+        "weight": 3
+      },
+      {
+        "id": "IND-18",
+        "weight": 3
+      },
+      {
+        "id": "IND-13",
+        "weight": 3
+      },
+      {
+        "id": "IND-14",
+        "weight": 3
+      },
+      {
+        "id": "IND-15",
+        "weight": 3
+      },
+      {
+        "id": "CR-06",
+        "weight": 2
+      },
+      {
+        "id": "IND-20",
+        "weight": 3
+      },
+      {
+        "id": "IND-21",
+        "weight": 3
+      },
+      {
+        "id": "IND-22",
+        "weight": 3
+      }
+    ]
+  },
+  {
+    "id": "lending-risk-platform-ba",
+    "label": "Lending Platform Business Analyst",
+    "description": "Functional specification writing, Loan IQ / LOS platform configuration, and UAT testing for commercial lending operations.",
+    "jurisdiction_hint": null,
+    "signals": [
+      "loan IQ",
+      "origination platform",
+      "LOS",
+      "UAT",
+      "functional specification",
+      "business analyst",
+      "core banking"
+    ],
+    "atoms": [
+      {
+        "id": "CR-01",
+        "weight": 3
+      },
+      {
+        "id": "CR-02",
+        "weight": 3
+      },
+      {
+        "id": "BA-06",
+        "weight": 3
+      },
+      {
+        "id": "BA-09",
+        "weight": 3
+      },
+      {
+        "id": "BA-10",
+        "weight": 3
+      },
+      {
+        "id": "BA-11",
+        "weight": 3
+      },
+      {
+        "id": "BA-16",
+        "weight": 3
+      },
+      {
+        "id": "BA-17",
+        "weight": 3
+      },
+      {
+        "id": "BA-18",
+        "weight": 3
+      },
+      {
+        "id": "IND-16",
+        "weight": 2
+      },
+      {
+        "id": "IND-17",
+        "weight": 2
+      },
+      {
+        "id": "DAT-09",
+        "weight": 2
+      },
+      {
+        "id": "DAT-11",
+        "weight": 2
+      },
+      {
+        "id": "DAT-21",
+        "weight": 2
+      },
+      {
+        "id": "BA-20",
+        "weight": 3
+      },
+      {
+        "id": "BA-22",
+        "weight": 3
+      }
+    ]
+  }
+]

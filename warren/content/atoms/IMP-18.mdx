@@ -1,0 +1,150 @@
+---
+id: IMP-18
+title: Allowance Movements and ECL Disclosures
+type: mechanism
+domain: impairment
+subdomain: governance-and-jurisdictions
+one_screen: >-
+  The closing allowance is not one opaque model output: it is the result of new
+  business, repayments, stage migration, changed risk expectations, write-offs
+  and other movements through the period. Disclosure makes those movements and
+  the major judgements behind them observable.
+prerequisites:
+  - IMP-05
+  - IMP-16
+  - IMP-17
+  - FND-06
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 7 Financial Instruments: Disclosures*, IFRS 7,
+      August 2005.
+    url: null
+    accessed: null
+  - label: 'IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, 24 July 2014.'
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Formula
+
+```text
+Closing allowance = Opening allowance + allowance on new exposures + remeasurement changes + migration effects - allowance released on derecognition - write-offs + other required movements
+
+Opening allowance = loss allowance at start of period.
+
+Remeasurement changes = changes in expected loss without requiring a separate transaction.
+
+Migration effects = allowance changes caused by moving between 12-month and lifetime treatment.
+
+Write-offs = amounts removed when there is no reasonable expectation of recovery.
+```
+
+### Core mechanism
+
+| Movement | Typical allowance effect |
+| :--- | :--- |
+| New Stage 1 loan | Adds initial allowance |
+| Stage 1 → Stage 2 | Usually increases allowance horizon materially |
+| Stage 2 → Stage 1 | Usually releases part of allowance |
+| Stage 2 → Stage 3 | Remeasures lifetime loss under credit impairment |
+| Repayment / derecognition | Removes related allowance |
+| Better forecast / recovery | Can create impairment gain |
+| Write-off | Reduces gross asset and associated allowance |
+
+### Flow
+
+```text
+Opening allowance
+    ↓
+Portfolio transactions
+    +
+Stage migration
+    +
+Risk / scenario remeasurement
+    +
+Overlays
+    -
+Write-offs / derecognition
+    ↓
+Closing allowance
+    ↓
+Disclosure reconciliation and explanation
+```
+
+### Where it sits
+
+```text
+Upstream:   Staging · Models · Scenarios · Portfolio activity
+This:       Allowance roll-forward · ECL disclosure
+Downstream: Financial statements · Audit · Investor / supervisor review
+```
+
+### Permanent rule
+
+A movement in allowance should be explainable by changes in exposures, credit state, assumptions or recognised losses.
+
+### Never confuse [Allowance reconciliation] and [Model validation]
+
+**Allowance reconciliation** — explains how the reported balance changed.
+
+---
+
+**Model validation** — tests whether the process producing that balance is fit for purpose.
+
+### Permanent trap
+
+A large unexplained “model change” or “management adjustment” line defeats the purpose of disclosure even if the arithmetic reconciliation balances.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current commercial-bank IRACP has its own provisioning disclosures. RBI’s ECL framework from 1 April 2027 introduces stage-based ECL reporting and related disclosures.
+
+#### UK (UKEB)
+IFRS 7 requires explanations of credit-risk-management practices, ECL assumptions and loss-allowance movements.
+
+#### EU (European Commission / EBA)
+EU-adopted IFRS 7 and IFRS 9 apply; EBA supervision overlays the accounting disclosures.
+
+#### US (FASB)
+ASC 326 requires allowance, credit-quality, past-due and other relevant credit-loss disclosures rather than IFRS 9 stage reconciliations.
+
+<Recall
+  q="Why can Stage 1 → Stage 2 produce a large allowance movement?"
+  a="The measurement horizon changes from 12-month to lifetime ECL."
+/>
+
+<Recall
+  q="What does a roll-forward answer?"
+  a="Why the reported allowance changed during the period."
+/>
+
+<Recall
+  q="Does disclosure prove the model is valid?"
+  a="No — disclosure explains the reported process and movements, while validation independently tests fitness for purpose."
+/>

@@ -1,0 +1,142 @@
+---
+id: CR-11
+title: 'Restructuring, forbearance and distressed concessions'
+type: concept
+domain: credit-risk
+subdomain: exposure-and-default
+one_screen: >-
+  Restructuring changes contractual terms; forbearance is a concession
+  associated with the debtor’s financial difficulty. A modification can preserve
+  value, but cannot erase the deterioration that made the original terms
+  unsustainable.
+prerequisites:
+  - CR-07
+  - CR-09
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE36, *IRB
+      approach: minimum requirements to use IRB approach*.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Income
+      Recognition, Asset Classification and Provisioning) Directions, 2025*, 28
+      November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks –
+      Resolution of Stressed Assets) Directions, 2025*, 28 November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *The EBA amends Guidelines on the definition
+      of default*, 7 May 2026, concerning EBA/GL/2026/05.
+    url: null
+    accessed: null
+  - label: >-
+      Electronic Code of Federal Regulations, 12 CFR Part 217 Subpart E,
+      *Risk-Weighted Assets—Internal Ratings-Based and Advanced Measurement
+      Approaches*.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Situation | Credit interpretation |
+| :--- | :--- |
+| Healthy commercial amendment | Terms change for ordinary business reasons; distress not implied |
+| Concession because of financial difficulty | Forbearance / distressed modification analysis required |
+| Material forgiveness or postponement | Test whether diminished financial obligation indicates UTP/default |
+| New contract after old arrears are capitalised | Preserve pre-modification history; do not reset the borrower to “new” |
+| Repeated restructuring | Escalating evidence that apparent cure may be unstable |
+
+The key question is **why terms changed and what risk the concession reveals**. Extending maturity may restore short-term affordability; capitalising arrears can clean DPD without improving cash generation; principal forgiveness changes expected recovery.
+
+### Flow
+
+```text
+Original terms → Financial difficulty → Concession / restructuring
+    ↓
+UTP / default test
+    ↓
+Revised cash flows → Performance monitoring
+    ↓
+Cure / probation OR re-default
+```
+
+### Where it sits
+
+```text
+Upstream:   Deterioration · Missed/expected missed payments · Negotiation
+This:       Modify terms → Was concession driven by financial difficulty? → Default/forbearance test
+Downstream: Revised cash flows · Default status · Cure/probation · LGD and recovery history
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Produces | Workout / relationship team documents distress, proposal and economics |
+| Approves | Restructuring authority / credit committee approves within policy |
+| Consumes | Operations, finance, default management, modelling and reporting |
+| Challenges | Independent credit risk and audit test classification and economic substance |
+
+### Permanent rule
+
+A new contractual schedule must not erase the borrower’s prior distress, default date or economic concession.
+
+### Never confuse [Restructuring] and [Forbearance]
+
+**Restructuring** — a modification of contractual credit terms.
+
+---
+
+**Forbearance** — a concession linked to the debtor’s financial difficulty; not every restructuring is forbearance.
+
+### Permanent trap
+
+Evergreening converts unpaid amounts into a formally current contract while leaving repayment capacity unchanged; operational current status is not proof of economic cure.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Commercial banks apply the IRACP Directions together with the RBI *Commercial Banks – Resolution of Stressed Assets Directions, 2025* where relevant; restructuring classification and provisioning must follow those rules rather than a generic Basel label.
+
+#### UK (PRA)
+Distressed restructuring can be an UTP indicator under the definition-of-default framework; forbearance and regulatory default remain distinct classifications.
+
+#### EU
+CRR/EBA rules distinguish forbearance, non-performing exposure and default. The May 2026 EBA amendment retains the 1% NPV-loss threshold in the relevant distressed-restructuring guidance and becomes applicable on 19 October 2026.
+
+#### US
+Accounting modification, troubled-credit treatment and regulatory default are separate determinations; Advanced Approaches default remains governed by 12 CFR Part 217.
+
+<Recall
+  q="Does every restructuring mean default?"
+  a="No. The reason for the modification and its economic effect determine the credit interpretation."
+/>
+
+<Recall
+  q="Why preserve the old repayment schedule in data?"
+  a="It reveals the distress and concession that the new schedule may otherwise conceal."
+/>
+
+<Recall
+  q="What is the central forbearance question?"
+  a="Whether a concession was granted because the debtor is in or expected to face financial difficulty."
+/>

@@ -1,0 +1,95 @@
+---
+id: DAT-02
+title: 'BCBS 239: The Fourteen-Principle Architecture'
+type: reference
+domain: risk-data
+subdomain: bcbs239-and-aggregation
+one_screen: >-
+  BCBS 239 is the Basel Committee's data aggregation and internal risk reporting
+  standard, not a capital calculation rule. Its fourteen principles form one
+  chain: governance and infrastructure enable reliable aggregation; reliable
+  aggregation enables useful reporting; supervisors assess whether the whole
+  capability works.
+prerequisites:
+  - DAT-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Principles for effective risk data
+      aggregation and risk reporting, BCBS 239, 9 January 2013.
+    url: null
+    accessed: null
+import_source: 07_DAT_risk_data_reporting.md
+---
+### Core mechanism
+
+| Group | Principles | What the group owns |
+| :--- | :--- | :--- |
+| Governance and infrastructure | 1-2 | Governance; data architecture and IT infrastructure |
+| Risk data aggregation capabilities | 3-6 | Accuracy and integrity; completeness; timeliness; adaptability |
+| Risk reporting practices | 7-11 | Accuracy; comprehensiveness; clarity and usefulness; frequency; distribution |
+| Supervisory review, tools and cooperation | 12-14 | Review; remedial action and supervisory measures; home-host cooperation |
+
+```text
+Governance and infrastructure
+    ↓
+Risk data aggregation capabilities
+    ↓
+Risk reporting practices
+    ↓
+Supervisory assessment and remediation
+```
+
+The standard was issued after the financial crisis exposed banks that could not identify group-wide exposures and concentrations fully, quickly and accurately. It initially targeted global systemically important banks, while supervisors and banks have since used its principles more broadly as a benchmark for risk-data governance.
+
+### Where it sits
+
+```text
+Upstream:   Financial-crisis aggregation failures · Enterprise risk management
+This:       BCBS 239 fourteen-principle framework
+Downstream: Governance · Data architecture · Aggregation · Reporting · Supervision
+```
+
+### Never confuse [BCBS 239] and [Basel capital rules]
+
+**BCBS 239** - sets principles for risk data aggregation and internal risk reporting capabilities.
+
+---
+
+**Basel capital rules** - determine prudential capital requirements and related calculations; DAT does not re-teach those mechanics.
+
+### Permanent rule
+
+The fourteen principles are not fourteen independent checklist items. Weakness in governance or architecture propagates into aggregation and then into reporting.
+
+### Permanent trap
+
+Reducing BCBS 239 to a data-quality programme. Data quality is essential, but the standard also owns governance, architecture, adaptability, report usefulness, distribution and supervisory remediation.
+
+### Jurisdiction variants
+
+**No delta.** The BCBS principles themselves do not change by jurisdiction; their legal and supervisory implementation can.
+
+<Recall
+  q="Which BCBS 239 group comes before data quality and aggregation mechanics?"
+  a="Governance and infrastructure. Principles 1-2 create the accountability and architecture on which reliable aggregation depends."
+/>
+
+<Recall
+  q="Why is BCBS 239 not a capital atom?"
+  a="It governs the capability to aggregate and report risk information; it does not set RWA formulas, capital minima or liquidity ratios."
+/>
+
+<Recall
+  q="What do Principles 12-14 add to the bank-facing principles?"
+  a="They establish supervisory review, remedial action and cross-border cooperation so deficiencies become governed supervisory issues rather than optional improvements."
+/>

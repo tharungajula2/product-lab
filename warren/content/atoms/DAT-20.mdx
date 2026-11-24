@@ -1,0 +1,106 @@
+---
+id: DAT-20
+title: Source-to-Target Mapping Specification
+type: procedure
+domain: risk-data
+subdomain: reporting-and-delivery
+one_screen: >-
+  A source-to-target mapping specification is the field-level implementation
+  contract between a governed source and a target dataset, report or return. It
+  must make joins, filters, transformations, classifications, defaults and
+  lineage explicit enough that development and testing can independently
+  reproduce the intended result.
+prerequisites:
+  - DAT-18
+  - DAT-19
+  - DAT-12
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      International Institute of Business Analysis, A Guide to the Business
+      Analysis Body of Knowledge, BABOK Guide Version 3, ISBN 9781927584026,
+      2015.
+    url: null
+    accessed: null
+  - label: >-
+      European Central Bank Banking Supervision, Guide on effective risk data
+      aggregation and risk reporting, reference number not stated, 3 May 2024.
+    url: null
+    accessed: null
+import_source: 07_DAT_risk_data_reporting.md
+---
+### Core mechanism
+
+| Mapping column | What it must establish |
+| :--- | :--- |
+| Requirement ID | Why the target field exists and which approved need it satisfies |
+| Target field | Name, definition, datatype, grain and mandatory status |
+| Source | System, object, field and authoritative-source status |
+| Join / key | How source records connect without duplication or loss |
+| Filter | Which records enter or leave the target population |
+| Transformation | Derivation, aggregation, sign, unit, date or currency treatment |
+| Reference mapping | Governed code conversion and version |
+| Null / default logic | What happens when source data is absent or invalid |
+| Control | Validation or reconciliation that proves implementation |
+| Version | Effective date and approved change history |
+
+```text
+Approved requirement
+    ↓
+Governed source and grain
+    ↓
+Join + filter + transformation + reference mapping
+    ↓
+Target field at defined grain
+    ↓
+Control and traceability evidence
+```
+
+A mapping should avoid hidden logic such as "standard treatment" unless that treatment is separately controlled and versioned. If logic depends on a lookup table, the lookup source and effective version belong in the specification.
+
+### Where it sits
+
+```text
+Upstream:   Requirements · Source analysis · Metadata · Reference data
+This:       Field-level source-to-target contract
+Downstream: ETL development · Test packs · UAT · Downstream validation · Lineage
+```
+
+### Never confuse [Mapping rule] and [Business definition]
+
+**Mapping rule** - how a defined concept is implemented from source fields into a target.
+
+---
+
+**Business definition** - what the concept means. A technically perfect mapping to the wrong definition is still wrong.
+
+### Permanent rule
+
+Every target field that matters must be traceable to an approved requirement and governed source logic, including handling of missing and exceptional cases.
+
+### Permanent trap
+
+Documenting only Source Field -&gt; Target Field. Most material reporting defects live in the omitted joins, filters, transformations, reference mappings and defaults.
+
+### Jurisdiction variants
+
+**No delta.** Mapping practice is universal; target templates and taxonomies differ by jurisdiction.
+
+<Recall
+  q="Why must a mapping specify join cardinality and keys?"
+  a="A correct source field can still produce wrong totals if joins duplicate or drop records; grain and key logic are part of the transformation."
+/>
+
+<Recall
+  q="What is the purpose of a requirement ID in the mapping?"
+  a="It creates vertical traceability from business or regulatory need through implementation and testing, making later change impact and defect analysis possible."
+/>

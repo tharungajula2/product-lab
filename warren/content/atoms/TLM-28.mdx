@@ -1,0 +1,126 @@
+---
+id: TLM-28
+title: FTP for behavioural and contingent products
+type: mechanism
+domain: treasury-alm
+subdomain: systemic-and-jurisdictions
+one_screen: >-
+  Behavioural products cannot be priced correctly from legal maturity alone. NMD
+  FTP needs a governed replication of stable balances and repricing behaviour;
+  prepayable assets need effective tenor that changes with expected exercise;
+  commitments need a charge for standby liquidity even before cash is drawn.
+prerequisites:
+  - TLM-10
+  - TLM-12
+  - TLM-27
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Financial Stability Institute, *Liquidity transfer pricing: a guide to
+      better practice*, FSI Occasional Paper No. 10, December 2011.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      *Interagency Guidance on Funds Transfer Pricing Related to Funding and
+      Contingent Liquidity Risks*, SR 16-3, 1 March 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Interest rate risk in the banking
+      book*, Basel Framework SRP31, updated 16 July 2024, effective 1 January
+      2026.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+#### Non-maturity deposits
+NMD balance
+    ↓ segment
+Volatile component + stable component
+    ↓                         ↓
+short-tenor FTP         behavioural maturity ladder
+                              ↓
+                         blended FTP credit
+
+The stable balance model says how long funding remains. The beta/lag model says how quickly the customer rate moves. A long-lived balance with a high beta supplies stable funding but less interest-rate benefit than a similarly stable deposit whose administered rate is sticky.
+
+#### Prepayable assets
+Contractual amortisation
+    ↓
+Scenario-dependent prepayment
+    ↓
+Effective cash-flow tenor
+    ↓
+Matched FTP charge
+
+#### Undrawn commitments
+Committed amount
+    ↓
+Stress drawdown / collateral / liquidity need
+    ↓
+Standby HQLA or funding requirement
+    ↓
+Contingent-liquidity FTP charge
+
+### Where it sits
+
+```text
+Upstream:   NMD behaviour · commitments · matched-maturity FTP
+This:       FTP where effective tenor or funding need is behavioural
+Downstream: Product pricing · model reconciliation · ALCO
+```
+
+### Formula
+
+```text
+NMD FTP credit = sum of (behavioural weight_j × FTP rate_j)
+
+Behavioural weight_j — proportion replicated to tenor j.
+
+FTP rate_j — transfer rate for tenor j.
+
+Longer stable weights can raise the credit, but only if the same behavioural position is genuinely transferred to treasury and governed consistently.
+```
+
+### Permanent rule
+
+FTP, IRRBB and liquidity may use purpose-specific overlays, but their underlying behavioural story must reconcile; otherwise the bank can manufacture profit from contradictory assumptions.
+
+### Never confuse [Stable balance] and [Sticky rate]
+
+**Stable balance** — funding amount persists.
+
+---
+
+**Sticky rate** — administered price responds slowly or partially to market rates. One does not imply the other.
+
+### Permanent trap
+
+Giving the deposit franchise a five-year transfer credit while treasury’s risk model assumes the same balances disappear in months. The inconsistency creates internal profit without economic value.
+
+### Jurisdiction variants
+
+No delta. Supervisory constraints on behavioural models can affect allowable assumptions, but the FTP logic is internal and universal.
+
+<Recall
+  q="Why can an NMD not simply receive overnight FTP?"
+  a="A stable portion may supply multi-period funding value even though the legal withdrawal right is immediate."
+/>
+
+<Recall
+  q="Why charge an undrawn line before the customer draws?"
+  a="The bank may need to maintain standby liquidity today for a cash demand that appears in stress."
+/>

@@ -1,0 +1,94 @@
+---
+id: CAP-02
+title: 'Loss Absorption: Going Concern to Resolution'
+type: concept
+domain: regulatory-capital
+subdomain: capital-stack
+one_screen: >-
+  FND-04 → capital is not liquidity: capital absorbs losses; liquidity meets
+  payments when due. Within capital itself, timing matters: going-concern
+  resources absorb loss while the bank remains viable, while gone-concern
+  resources support creditor protection and resolution after viability is lost.
+prerequisites:
+  - FND-04
+  - CAP-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CAP10 —
+      Definition of eligible capital*, CAP10, last update 5 June 2020.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, LEV20 —
+      Calculation*, LEV20, published 27 March 2020, effective 1 January 2023.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Asset loss
+    ↓
+Retained earnings / CET1 absorb first
+    ↓
+Further going-concern loss absorption
+    ↓
+Viability threatened
+    ↓
+Resolution / non-viability mechanisms
+    ↓
+Subordinated gone-concern resources absorb loss before senior claims
+```
+
+Basel classifies CET1 and AT1 within Tier 1, its going-concern layer. Tier 2 is the lower-quality layer intended principally for loss absorption at non-viability or resolution. The legal trigger and write-down or conversion mechanism depend on the applicable instrument terms and resolution law.
+
+A solvent bank can still be illiquid, and an illiquid bank can temporarily remain solvent. Therefore a strong CET1 ratio does not mean the bank holds enough cash to meet tomorrow's withdrawals.
+
+### Where it sits
+
+```text
+Upstream:   Purpose of capital · FND-04 capital versus liquidity
+This:       Timing of loss absorption
+Downstream: CET1 · AT1 · Tier 2 · regulatory eligibility
+```
+
+### Permanent rule
+
+Regulatory quality depends on whether loss absorption is reliably available when required, not on whether an instrument is called equity or subordinated debt.
+
+### Never confuse [Going-concern capital] and [Gone-concern capital]
+
+**Going-concern capital** — absorbs loss while the institution remains viable and operating.
+
+---
+
+**Gone-concern capital** — absorbs loss principally after non-viability, failure or resolution action.
+
+### Permanent trap
+
+Treating Tier 2 as equivalent to CET1 because both count in Total Capital ignores the timing and quality of their loss absorption.
+
+### Jurisdiction variants
+
+No delta in the Basel hierarchy. Resolution statutes and contractual non-viability mechanisms differ by jurisdiction.
+
+<Recall
+  q="Why is CET1 the clearest going-concern absorber?"
+  a="Losses reduce retained earnings directly while the bank continues operating."
+/>
+
+<Recall
+  q="Does capital prove that a bank can meet a cash payment tomorrow?"
+  a="No; payment capacity is a liquidity question, not a capital-ratio question."
+/>

@@ -1,0 +1,113 @@
+---
+id: FND-12
+title: 'Compounding, Rates and Timing Conventions'
+type: mechanism
+domain: foundation
+subdomain: time-value
+one_screen: >-
+  Compounding moves value forward; discounting moves it backward. The formulas
+  are simple, but financial models fail when the **rate frequency, compounding
+  convention, cash-flow dates, and period count are inconsistent**.
+prerequisites:
+  - FND-11
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, Appendix A and
+      application guidance on the effective interest method; cited as an applied
+      financial use of rate and timing consistency.
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+
+
+### Formula
+
+```text
+FV = P × (1 + r)^n
+FV = future value
+P = present amount
+r = rate per compounding period
+n = number of consistent periods
+
+PV = FV / (1 + r)^n
+PV = present value obtained by reversing the same compounding assumptions
+
+For a nominal annual rate compounded m times per year:
+
+FV = P × (1 + r_nom / m)^(m × n)
+r_nom = nominal annual rate
+m = compounding periods per year
+n = number of years
+
+The rate convention, cash-flow dates, and period count must describe the same time basis.
+```
+
+### Flow
+
+```text
+Cash-flow dates fixed
+    ↓
+Rate convention identified
+    ↓
+Convert to consistent period basis
+    ↓
+Compound forward / discount backward
+    ↓
+Aggregate comparable values
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-11 Present value
+This:       Compounding · Effective timing · Rate consistency
+Downstream: EIR · NPV · Yield calculations · Risk models
+```
+
+### Permanent rule
+
+Never apply a rate until its unit of time and compounding convention are consistent with the cash-flow timeline.
+
+### Never confuse [Nominal annual rate] and [Effective annual rate]
+
+**Nominal annual rate** — an annualised quote whose realised one-year growth depends on the stated intra-year compounding convention.
+
+---
+
+**Effective annual rate** — the actual one-year growth rate after the convention is reflected.
+
+### Permanent trap
+
+Multiplying or dividing an annual rate by 12 without checking what the quoted rate means. Some conversions are simple only under a stated convention; others require compounding logic.
+
+### Jurisdiction variants
+
+**No delta.** These are mathematical identities and consistency requirements.
+
+<Recall
+  q="What operation reverses compounding under the same assumptions?"
+  a="Discounting."
+/>
+
+<Recall
+  q="Why is “12% per year” potentially incomplete?"
+  a="The compounding and quotation convention may still be unknown."
+/>
+
+<Recall
+  q="What should be fixed before discount factors are calculated?"
+  a="Cash-flow dates and the rate convention."
+/>

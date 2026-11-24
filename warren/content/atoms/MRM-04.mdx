@@ -1,0 +1,101 @@
+---
+id: MRM-04
+title: 'The Regulatory Perimeter: US, UK, EU and India'
+type: delta
+domain: model-risk
+subdomain: model-risk-foundations
+one_screen: >-
+  There is no single global legal perimeter for MRM. The US uses broad, tailored
+  supervisory guidance; the PRA applies SS1/23 to specified firms but across
+  their model types; the EU prudential regime focuses on approved internal
+  models; and India's proposed 2026 framework is broader but remains draft as at
+  August 2026.
+prerequisites:
+  - MRM-01
+  - MRM-02
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Federal Reserve Board, Federal Reserve SR 26-2, Revised Guidance on Model
+      Risk Management, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Office of the Comptroller of the Currency, OCC Bulletin 2026-13, Model
+      Risk Management: Revised Guidance, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+  - label: 'European Central Bank, ECB Guide to internal models, 28 July 2025.'
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Draft Guidance on Regulatory Principles for Model
+      Risk Management, Press Release 2026-2027/528, 24 June 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+| Jurisdiction | Institution perimeter | Model perimeter | August 2026 status |
+| :--- | :--- | :--- | :--- |
+| US | Most relevant above USD 30bn; possible relevance below where model risk is significant | Traditional quantitative and qualifying non-generative, non-agentic AI models | Live supervisory guidance |
+| UK | Specified PRA firms with internal model approval | SS1/23 principles across model and risk types in those firms | Live supervisory statement |
+| EU | CRR institutions using permitted internal approaches | Internal credit, market and counterparty credit risk models | Live prudential framework |
+| IN | Eleven proposed categories of RBI-regulated entities | All models, including third-party and AI/ML | Draft; consultation closed |
+
+Entity → applicable instrument → model population → control obligations
+
+A bank may voluntarily govern more models than the legal minimum. That policy choice does not make the regulatory perimeters identical.
+
+### Where it sits
+
+```text
+Upstream:   Model definition · Entity type · Regulatory permissions
+This:       Applicable MRM perimeter
+Downstream: Inventory scope · Tiering · Governance · Validation obligations
+```
+
+### Permanent rule
+
+Separate three questions: "Is this a model?", "Is this institution in scope?", and "Does this instrument apply?" A yes to one does not answer the others.
+
+### Permanent trap
+
+Importing one jurisdiction's requirement into another and presenting it as universal. Scope and prescription genuinely differ here.
+
+### Jurisdiction variants
+
+| Jurisdiction | Scope | Status / delta |
+| :--- | :--- | :--- |
+| US | SR 26-2/OCC Bulletin 2026-13; most relevant above USD 30bn, potentially below where model risk is significant. | Issued 17 April 2026; replaced 2011 guidance; risk-based, non-prescriptive. |
+| UK | Specified PRA firms with internal-model approval; new permission gives 12 months to comply; principles extend beyond approved capital models. | Current SS1/23 effective 23 April 2026. |
+| EU | ECB Guide covers approved CRR internal models. | Revised 28 July 2025; supervisory CRR interpretation, not enterprise MRM code. |
+| IN | Proposed regulatory MRM framework. | Draft as at August 2026; issued 24 June 2026; comments closed 24 July 2026; placeholder circular number invalid. |
+
+<Recall
+  q="Why can the same model fall inside one regulatory perimeter and outside another?"
+  a="Jurisdictions differ in model definitions, institution scope and the uses covered by specific instruments."
+/>
+
+<Recall
+  q="What is the RBI instrument's status as at August 2026?"
+  a="It is draft guidance issued 24 June 2026. Consultation closed 24 July 2026, but it has not been finalised."
+/>

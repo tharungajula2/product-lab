@@ -1,0 +1,102 @@
+---
+id: IND-16
+title: Account Aggregator Consent Architecture
+type: mechanism
+domain: india-lending
+subdomain: co-lending-and-data-tech
+one_screen: >-
+  The Account Aggregator, or AA, framework lets a customer move financial
+  information between regulated participants through a standard consent
+  architecture. The AA is neither the lender nor the data owner: it manages
+  permissioned transmission between a Financial Information Provider and a
+  Financial Information User.
+prerequisites:
+  - IND-02
+  - DAT-05
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, Master Direction - Non-Banking Financial Company -
+      Account Aggregator, 2016, as amended.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, current post-consolidation Account Aggregator
+      directions; exact 2025-2026 reference UNVERIFIED as at 31 August 2026.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+```text
+Customer creates consent artefact
+    ↓
+Financial Information User requests specified data
+    ↓
+Account Aggregator routes consent request
+    ↓
+Financial Information Provider releases permitted information
+    ↓
+AA transmits encrypted information to the FIU
+    ↓
+Lender uses the information for the consented purpose
+```
+
+| Role | Lending relevance |
+| :--- | :--- |
+| Customer | Controls consent |
+| Financial Information Provider (FIP) | Holds source financial information |
+| Account Aggregator | Consent and transmission intermediary |
+| Financial Information User (FIU) | Receives information for a permitted purpose, such as underwriting |
+
+Consent defines scope, purpose, data type and duration under the applicable framework. The AA is designed to avoid uncontrolled credential sharing and manual statement exchange.
+
+One-line reminder: BCBS 239 and enterprise data governance belong to DAT; this atom owns the Indian consent rail.
+
+### Where it sits
+
+```text
+Upstream:   Customer financial data · Consent
+This:       AA data-sharing rail
+Downstream: Underwriting · ULI · Credit decision
+```
+
+### Permanent rule
+
+The AA cannot convert customer consent for one defined purpose into unrestricted future access to the customer's financial information.
+
+### Never confuse [Account Aggregator] and [Credit Bureau]
+
+**Account Aggregator** — transmits customer-permissioned financial information for a defined consented purpose.
+
+---
+
+**Credit Bureau** — stores and reports credit-information history under the Credit Information Companies framework.
+
+### Permanent trap
+
+Treating AA consent as a lender's right to scrape any available financial data. The consent artefact is scoped and purpose-bound.
+
+### Jurisdiction variants
+
+No within-India delta in the core AA role; participation obligations differ by whether an entity is acting as FIP, FIU or AA.
+
+<Recall
+  q="What does an Account Aggregator actually own?"
+  a="It owns the consent-and-transmission function, not the customer's underlying financial data and not the lending decision."
+/>
+
+<Recall
+  q="Why is AA different from handing a lender a bank-statement password?"
+  a="The AA uses a governed consent artefact and structured data transfer rather than unrestricted credential sharing."
+/>

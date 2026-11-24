@@ -1,0 +1,107 @@
+---
+id: BA-15
+title: Impact and Dependency Analysis
+type: mechanism
+domain: business-analysis
+subdomain: testing-uat-and-cutover
+one_screen: >-
+  A requirement can be small while its blast radius is large. Impact analysis
+  follows the change across processes, controls, systems, data, reports, models,
+  users, vendors, support teams and business-calendar dependencies so that an
+  apparently local decision does not break an upstream source or downstream
+  obligation.
+prerequisites:
+  - BA-06
+  - BA-09
+  - BA-10
+  - BA-14
+see_also:
+  - DAT-11
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 11_BA_business_analysis.md
+---
+### Core mechanism
+
+Use a dependency lens, not only a system list.
+
+| Dimension | Questions |
+| :--- | :--- |
+| Process | Which activities, handoffs, cutoffs or exceptions change? |
+| People | Which roles perform, approve, support or rely on the process? |
+| Controls | Which preventive, detective or approval controls move or disappear? |
+| Systems | Which applications send, receive, calculate or store affected information? |
+| Data | Which sources, definitions, transformations or outputs are affected? |
+| Reports | Which management, finance or regulatory outputs consume the change? |
+| Models | Does the change alter a model input, output, use or operating process? |
+| Access | Which entitlements or segregation-of-duties patterns change? |
+| Calendar | Does cutover touch day-end, month-end, quarter-end or filing windows? |
+| Operations | Which incident, reconciliation or support process must change? |
+
+One-line specialist reminders are enough: model governance remains with MRM; statistical method with QNT; SQL/Python implementation with TEC; Indian regulatory substance with IND; data sourcing and mappings with DAT.
+
+Dependencies have direction. If system A feeds B, a format change in A affects B even when B is out of build scope. Record owner, dependency, impact and required action.
+
+```text
+Changed requirement -&gt; Changed capability -&gt; Upstream dependencies + Downstream consumers -&gt; Required actions
+```
+
+### Where it sits
+
+```text
+Upstream:   Scope · Requirements · As-is process · Traceability
+This:       Blast radius · Dependencies · Required actions
+Downstream: Design challenge · Change control · Test governance · Readiness
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Produces | BA coordinates cross-domain impact analysis and dependency record |
+| Approves | Affected owners confirm impacts within their domains |
+| Consumes | Planning, design, testing, operations and governance use identified dependencies |
+| Independently challenges | Risk and control functions challenge omitted control or risk impacts |
+
+### Permanent rule
+
+Out of build scope does not mean out of impact scope. Anything the change can disrupt needs an owner and an assessed consequence.
+
+### Never confuse [Scope] and [Impact]
+
+**Scope** - what the programme commits to change or deliver.
+
+---
+
+**Impact** - everything whose behaviour, control, timing or outcome may be affected by that change.
+
+### Permanent trap
+
+Asking only "which systems change?" A system-centric impact assessment misses operating procedures, controls, access, reporting calendars and manual reconciliations that can be equally critical to production safety.
+
+### Jurisdiction variants
+
+No delta.
+
+<Recall
+  q="Why can an out-of-scope system still need action?"
+  a="Its code may not change, but its inputs, outputs, timing or users can depend on the changed process."
+/>
+
+<Recall
+  q="What specialist content should BA avoid re-teaching?"
+  a="Data controls, model governance, statistics, coding and jurisdiction-specific regulation; BA owns their change consequences."
+/>
+
+<Recall
+  q="What makes dependency analysis useful?"
+  a="Each dependency has direction, owner, consequence and required action, not merely a system name."
+/>

@@ -1,0 +1,111 @@
+---
+id: CAP-28
+title: UK and EU Basel Finalisation
+type: delta
+domain: regulatory-capital
+subdomain: pillar-2-and-jurisdictions
+one_screen: >-
+  The UK and EU share the Basel destination but not the same implementation
+  clock or every implementation choice. **As at August 2026**, EU CRR3 has
+  applied its main package since 1 January 2025, while the PRA's final UK Basel
+  3.1 rules are issued but commence on 1 January 2027.
+prerequisites:
+  - CAP-19
+  - CAP-23
+  - CAP-24
+  - CAP-27
+see_also: []
+contrast_with: []
+jurisdictions:
+  - UK
+  - EU
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-01-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Prudential Regulation Authority, *PS1/26 — Implementation of Basel 3.1:
+      Final rules*, PS1/26, 20 January 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *PRA Rulebook: CRR Firms: (CRR)
+      Instrument 2026*, PRA2026/1, 20 January 2026, effective 1 January 2027.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *PS4/26 — The Strong and Simple
+      Framework: The simplified capital regime for Small Domestic Deposit Takers
+      — final*, PS4/26, 20 January 2026.
+    url: null
+    accessed: null
+  - label: >-
+      European Union, *Regulation (EU) 2024/1623*, CRR3, Article 465, 31 May
+      2024.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *Opinion on the application of the provisions
+      relating to the boundary between trading book and banking book, and on the
+      internal risk transfer between books*, EBA/Op/2026/08, 3 August 2026.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+| Topic | UK — as at August 2026 | EU — as at August 2026 |
+| :--- | :--- | :--- |
+| Main status | Final rules; not yet commenced | CRR3 in application |
+| Main date | 1 Jan 2027 | 1 Jan 2025 |
+| Output floor in 2026 | Not yet operative | 55% |
+| Future floor | 60% in 2027; 65% in 2028; 70% in 2029; 72.5% from 2030 | 60% in 2027; 65% in 2028; 70% in 2029; 72.5% from 2030 |
+| Market-risk timing | FRTB internal-model approach from 1 Jan 2028 | 1 Jan 2027 treatment remains tied to the live delegated-act process |
+| Smaller-firm proportionality | SDDT simplified regime from 1 Jan 2027 | Separate CRR/CRD proportionality framework |
+
+The UK delay means its output-floor transition starts at the 60% 2027 step rather than replaying the EU's 2025-26 stages. For EU market risk, the Commission adopted a third FRTB Delegated Act on 4 June 2026; **as at August 2026** it remained under European Parliament and Council scrutiny, so the 1 January 2027 treatment must be read with that status attached.
+
+### Where it sits
+
+```text
+Upstream:   Basel-to-law workflow · output floor
+This:       UK/EU implementation divergence
+Downstream: Firm scope · transition planning · future rule checks
+```
+
+### Permanent rule
+
+Same Basel standard does not mean same current rule: commencement, transition, national choices and proportionality can differ.
+
+### Never confuse [Final rule with future commencement] and [Rule already in force]
+
+**Final rule with future commencement** — final policy whose operative date has not arrived.
+
+---
+
+**Rule already in force** — requirement currently applicable to the institution.
+
+### Permanent trap
+
+Using the EU's 55% 2026 floor for a UK bank, or treating UK Basel 3.1 as already in force in August 2026, mixes implementation calendars.
+
+### Jurisdiction variants
+
+#### UK
+**As at August 2026:** PS1/26 is final; main Basel 3.1 commencement is 1 January 2027; FRTB internal-model approach begins 1 January 2028. PS4/26 makes the SDDT capital regime effective 1 January 2027.
+
+#### EU
+**As at August 2026:** CRR3 is in application; output floor is 55% in 2026 with future annual steps to 72.5% from 1 January 2030. The third FRTB Delegated Act adopted 4 June 2026 remained under scrutiny; EBA material dated 3 August 2026 describes its application conditionally on entry into force.
+
+<Recall
+  q="What is the UK output-floor multiplier when Basel 3.1 begins in 2027?"
+  a="60%, under the final UK transition schedule."
+/>
+
+<Recall
+  q="What is the EU output-floor multiplier during 2026?"
+  a="55%, with future steps to 72.5% from 1 January 2030."
+/>

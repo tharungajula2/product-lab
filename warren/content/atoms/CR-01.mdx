@@ -1,0 +1,97 @@
+---
+id: CR-01
+title: 'Obligor, borrower and counterparty'
+type: concept
+domain: credit-risk
+subdomain: exposure-and-default
+one_screen: >-
+  Credit risk attaches to a person that owes performance, not to a customer
+  label. **Obligor** identifies the legal or natural person responsible for the
+  credit obligation; **borrower** and **counterparty** describe roles that may
+  coincide with the obligor but need not.
+prerequisites: []
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, BCBS d75, *Principles for the
+      Management of Credit Risk*, September 2000.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE50,
+      *Counterparty credit risk definitions and terminology*.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Object | What it means | Why credit risk cares |
+| :--- | :--- | :--- |
+| Obligor | Person contractually responsible for an obligation | Default status and wholesale borrower risk normally attach here |
+| Borrower | Person receiving or using borrowed funds | Often the obligor in loans; not a safe synonym in every structure |
+| Counterparty | Other contractual party to a transaction | Central for derivatives, securities financing and settlement exposures |
+| Commercial customer | Relationship-management label | May contain several legal obligors and therefore several credit risks |
+
+One corporate group can contain several obligors. One obligor can have many facilities. A derivative counterparty can create a credit exposure whose amount changes with market value even though no conventional loan exists.
+
+### Where it sits
+
+```text
+Upstream:   Legal identity · Contract · Transaction role
+This:       Identify the person that owes performance
+Downstream: Facility mapping · Default status · Limits · PD · Exposure aggregation
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Produces | Front office / onboarding establishes legal identity and contractual roles |
+| Approves | Credit / legal functions confirm the risk-bearing entity and structure |
+| Consumes | Underwriting, limits, modelling, collections, capital and reporting |
+| Challenges | Independent risk, legal, compliance and audit test entity mapping and aggregation |
+
+### Permanent rule
+
+Credit risk must be mapped to the legal or natural person responsible for the obligation before ratings, defaults, limits or exposures are aggregated.
+
+### Never confuse [Obligor] and [Counterparty]
+
+**Obligor** — the person responsible for a credit obligation.
+
+---
+
+**Counterparty** — the other party to a transaction; the term describes the transactional relationship and may or may not coincide with a loan borrower.
+
+### Permanent trap
+
+Using “customer”, “borrower”, “obligor” and “counterparty” as database synonyms can propagate one entity’s rating, default or limit status to legally separate persons.
+
+### Jurisdiction variants
+
+**No delta.** Legal definitions and regulatory wording vary, but identifying the person responsible for an obligation is universal.
+
+<Recall
+  q="What is the primary wholesale credit-risk object?"
+  a="The obligor: the legal or natural person responsible for the credit obligation."
+/>
+
+<Recall
+  q="Why is a commercial customer record unsafe as the default risk object?"
+  a="It can contain several legally separate obligors."
+/>
+
+<Recall
+  q="Can a derivative counterparty create credit risk without a funded loan?"
+  a="Yes. The replacement value of the transaction can become a credit exposure before settlement."
+/>

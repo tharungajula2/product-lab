@@ -1,0 +1,104 @@
+---
+id: IND-09
+title: 'Fair Lending: KFS, APR, Charges and Disclosure'
+type: mechanism
+domain: india-lending
+subdomain: iracp-npa-norms
+one_screen: >-
+  Indian lending conduct rules increasingly force price and key contractual
+  terms into a standard pre-contract disclosure. The Key Facts Statement, or
+  KFS, is the central customer-facing object: it makes the annual percentage
+  rate and material charges visible before the borrower is bound.
+prerequisites:
+  - IND-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: 'Reserve Bank of India, Key Facts Statement for Loans and Advances, 2024.'
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, entity-wise responsible business conduct and fair
+      practices Directions consolidated during 2025; exact post-consolidation
+      references UNVERIFIED as at 31 August 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Reserve Bank of India (Digital Lending) Directions,
+      2025, RBI/2025-26/36, DOR.STR.REC.19/21.07.001/2025-26, 8 May 2025.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+```text
+Loan terms determined
+    ↓
+KFS prepared in prescribed form
+    ↓
+APR and material charges disclosed
+    ↓
+Borrower receives and acknowledges terms
+    ↓
+Loan agreement and servicing must remain consistent with disclosed terms
+```
+
+| Item | Conduct purpose |
+| :--- | :--- |
+| Interest rate | Shows the contractual borrowing rate |
+| APR | Captures the all-in annualised cost using the prescribed methodology |
+| Fees and charges | Prevents undisclosed price components |
+| Penal charges | Separates a contractual penalty from disguised compounding of interest |
+| Repayment schedule | Makes timing and total repayment obligations legible |
+| Grievance contact | Gives the borrower a route to challenge conduct or servicing |
+
+KFS requirements apply across specified retail and MSME lending contexts and are also built into digital-lending controls. This atom owns the disclosure object itself; a digital channel does not create a separate economics standard.
+
+RBI reorganised responsible-business-conduct instructions in 2025. The exact cross-entity post-consolidation reference set is UNVERIFIED here as at 31 August 2026, so no unestablished coverage threshold is stated.
+
+### Where it sits
+
+```text
+Upstream:   Product pricing · Sanction terms
+This:       KFS and all-in disclosure
+Downstream: Digital lending · Customer consent · Servicing conduct
+```
+
+### Permanent rule
+
+A fee that forms part of the borrower's cost cannot be made compliant by hiding it outside the stated interest rate.
+
+### Never confuse [Interest rate] and [APR]
+
+**Interest rate** — the contractual rate charged on the loan balance.
+
+---
+
+**APR** — the prescribed annualised measure of total borrowing cost, including covered charges.
+
+### Jurisdiction variants
+
+#### Banks and covered NBFCs
+KFS and fair-practice requirements apply through the relevant RBI conduct Directions.
+
+#### Digital lending
+The same disclosure principle is reinforced through digital-lending-specific delivery and consent requirements.
+
+<Recall
+  q="Why does RBI use APR in addition to the nominal interest rate?"
+  a="APR exposes the borrower's all-in annualised cost, preventing fees from making a nominally low-rate loan materially more expensive."
+/>
+
+<Recall
+  q="Is KFS only a digital-lending requirement?"
+  a="No. Digital lending uses it, but KFS is part of the broader RBI fair-lending disclosure architecture."
+/>

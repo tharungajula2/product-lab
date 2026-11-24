@@ -1,0 +1,126 @@
+---
+id: IMP-07
+title: Significant Increase in Credit Risk
+type: mechanism
+domain: impairment
+subdomain: three-stage-architecture
+one_screen: >-
+  SICR asks whether the risk of default has increased significantly since
+  initial recognition. It is therefore principally a relative deterioration
+  test, not a test of whether current risk has crossed one universal “bad
+  borrower” threshold.
+prerequisites:
+  - IMP-05
+  - CR-10
+  - CR-11
+  - CR-16
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, paragraphs
+      5.5.9–5.5.11 and related application guidance, 24 July 2014.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *Guidelines on credit institutions’ credit
+      risk management practices and accounting for expected credit losses*,
+      EBA/GL/2017/06, 12 May 2017.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Core mechanism
+
+CR-10 → PD = likelihood of default over a defined horizon.
+
+| Step | Question |
+| :--- | :--- |
+| 1 | What was default risk at initial recognition? |
+| 2 | What is default risk at the reporting date over the relevant remaining life? |
+| 3 | Has the increase become significant? |
+| 4 | Do qualitative, forward-looking or collective indicators change the conclusion? |
+| 5 | If yes: Stage 2 and lifetime ECL; if no: Stage 1, subject to other rules |
+
+### Flow
+
+```text
+Origination risk
+    ↓ compare with
+Current lifetime default risk
+    ↓
+No significant increase → Stage 1
+Significant increase    → Stage 2
+```
+
+### Where it sits
+
+```text
+Upstream:   Origination benchmark · Current PD · Credit indicators
+This:       SICR assessment
+Downstream: Stage 1 / Stage 2 · ECL horizon
+```
+
+### Permanent rule
+
+SICR measures deterioration from the risk accepted at initial recognition.
+
+### Never confuse [Relative deterioration] and [Absolute high risk]
+
+**Relative deterioration** — how far risk has moved from the starting point.
+
+---
+
+**Absolute high risk** — how risky the exposure is today.
+
+A low-risk origination can experience SICR before becoming absolutely high risk.
+
+### Permanent trap
+
+One current-PD threshold for every exposure can miss severe deterioration in loans that began with very low risk and over-stage loans that were already risky at origination.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current commercial-bank IRACP does not use IFRS 9 SICR. RBI’s bank framework from 1 April 2027 requires assessment of significant deterioration for Stage 2. Ind AS-implementing NBFCs apply Ind AS ECL subject to RBI guidance.
+
+#### UK (UKEB)
+No accounting delta from UK-adopted IFRS 9.
+
+#### EU (European Commission / EBA)
+No accounting delta from EU-adopted IFRS 9; EBA guidance expects timely identification of deterioration.
+
+#### US (FASB)
+CECL has no SICR gateway determining whether lifetime loss begins.
+
+<Recall
+  q="What is the reference point for SICR?"
+  a="Credit risk at initial recognition."
+/>
+
+<Recall
+  q="Can a borrower with moderate current PD have SICR?"
+  a="Yes — a moderate current PD can represent a significant increase from a low origination benchmark."
+/>
+
+<Recall
+  q="Why is SICR absent from CECL?"
+  a="Lifetime expected loss is already recognised from initial recognition."
+/>

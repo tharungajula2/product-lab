@@ -1,0 +1,111 @@
+---
+id: MRM-07
+title: Aggregate Model Risk and Risk Appetite
+type: mechanism
+domain: model-risk
+subdomain: governance-and-lifecycle
+one_screen: >-
+  Managing models one by one can miss the largest exposure: several individually
+  acceptable models may rely on the same data, assumptions, vendor or economic
+  relationship and fail together. Aggregate model risk therefore combines
+  model-level risk with concentration and dependency, then compares that
+  enterprise exposure with the institution's model risk appetite and tolerance.
+prerequisites:
+  - MRM-05
+  - MRM-06
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      Supervisory Guidance on Model Risk Management, Federal Reserve SR 26-2 and
+      OCC Bulletin 2026-13, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+```text
+Individual model risk
+    ↓
+Common dependencies + correlated assumptions + shared vendors
+    ↓
+Aggregate model risk
+    ↓
+Risk appetite / tolerance
+    ↓
+Accept · Mitigate · Restrict · Diversify · Exit
+```
+
+| Aggregation lens | Example question |
+| :--- | :--- |
+| Common data | How many models depend on the same customer master or market feed? |
+| Common methodology | Would one invalid assumption impair several models? |
+| Model chains | Does an upstream output feed many downstream decisions? |
+| Vendor concentration | Could one provider outage or defect affect many models? |
+| Business concentration | Are critical decisions clustered around a small model set? |
+| Technology concentration | Do several models share one platform or implementation layer? |
+
+Risk appetite states how much model risk the institution is willing to accept in pursuit of its objectives. Tolerance converts that high-level appetite into actionable boundaries, escalation triggers or control expectations.
+
+### Where it sits
+
+```text
+Upstream:   Inventory · Dependencies · Tiering · Business strategy
+This:       Aggregate model risk and appetite
+Downstream: Governance priorities · Mitigation · Limits · Reporting
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Model owners | Report model-level risk and dependencies |
+| Enterprise MRM | Aggregates risk and identifies concentration |
+| Senior management | Operates within approved appetite |
+| Board / relevant committee | Oversees appetite and material breaches |
+
+### Permanent rule
+
+Portfolio diversification of financial exposures does not guarantee diversification of model risk. Shared models, data and assumptions can create hidden common-mode failure.
+
+### Never confuse [Model tier] and [Model risk appetite]
+
+**Model tier** - classification of one model used to scale its controls.
+
+---
+
+**Model risk appetite** - enterprise statement of how much model risk the institution is prepared to accept and under what constraints.
+
+### Permanent trap
+
+Adding model risk scores as though they were independent. Aggregation must recognise dependencies and correlated failure, not just arithmetic totals.
+
+### Jurisdiction variants
+
+No delta. The exact appetite framework is institution-specific, but assessing model risk both individually and in aggregate and governing material exposures is a common MRM principle.
+
+<Recall
+  q="How can ten individually acceptable models create unacceptable enterprise model risk?"
+  a="They may share one dataset, vendor, assumption or upstream model, creating a common failure channel that is invisible in isolated assessments."
+/>
+
+<Recall
+  q="What does model risk appetite add beyond tiering?"
+  a="Tiering scales controls for individual models; appetite determines whether the institution's total and concentrated model risk exposure is acceptable at enterprise level."
+/>

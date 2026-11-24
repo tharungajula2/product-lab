@@ -1,0 +1,115 @@
+---
+id: TLM-22
+title: Intraday liquidity and payment timing
+type: mechanism
+domain: treasury-alm
+subdomain: funds-transfer-pricing
+one_screen: >-
+  A bank can end the day with enough cash and still fail during the day because
+  payments are time-specific. Intraday liquidity is the capacity to meet payment
+  and settlement obligations when they must settle, including in the right
+  currency, before offsetting receipts arrive.
+prerequisites:
+  - TLM-04
+  - TLM-17
+  - TLM-21
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Monitoring tools for intraday
+      liquidity management*, BCBS 248, 11 April 2013.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Principles for Sound Liquidity
+      Risk Management and Supervision*, BCBS 144, 25 September 2008.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+Suppose total daily receipts = 100 and total daily payments = 100.
+
+| Time | Cash flow | Cumulative position |
+| :--- | ---: | ---: |
+| 09:00 | −60 | −60 |
+| 11:00 | −20 | −80 |
+| 14:00 | +30 | −50 |
+| 16:00 | +50 | 0 |
+| 17:00 | +20 | +20 |
+
+Daily net flow looks comfortable, yet the bank needs at least 80 of intraday resources before 14:00 in this simplified example.
+
+### Flow
+
+```text
+Opening liquidity
+    ↓
+Time-stamped payments and receipts
+    ↓
+Cumulative intraday position
+    ↓
+Peak net outflow
+    ↓
+Intraday funding/collateral requirement
+    ↓
+End-of-day position
+```
+
+### Where it sits
+
+```text
+Upstream:   Cash-timing failure · liquidity inventory · survival stress
+This:       Within-day settlement liquidity
+Downstream: Collateral/pre-positioning · CFP · operational escalation
+```
+
+### Formula
+
+```text
+Peak intraday liquidity need = absolute value of the most negative cumulative intraday cash position
+
+Earlier outflows ↑ → peak need ↑.
+
+Earlier incoming payments ↑ → peak need ↓.
+```
+
+### Permanent rule
+
+Liquidity must exist at the payment deadline, not merely by the reporting cut-off.
+
+### Never confuse [Intraday liquidity] and [End-of-day liquidity]
+
+**Intraday liquidity** — resources available through the day to settle time-critical obligations.
+
+---
+
+**End-of-day liquidity** — closing cash after all daily flows; it can hide a severe earlier deficit.
+
+### Permanent trap
+
+Using LCR or daily net cash flow as a proxy for intraday capacity. Basel developed separate intraday monitoring tools because the timing problem is different.
+
+### Jurisdiction variants
+
+No delta in mechanism. Payment-system structures, central-bank facilities and reporting requirements differ by jurisdiction.
+
+<Recall
+  q="How can a bank with positive daily net cash still have an intraday crisis?"
+  a="Large outgoing payments can settle before the receipts that ultimately make the day positive."
+/>
+
+<Recall
+  q="What operational asset feature matters especially intraday?"
+  a="Pre-positioning and settlement speed — collateral must be mobilisable before the payment deadline."
+/>

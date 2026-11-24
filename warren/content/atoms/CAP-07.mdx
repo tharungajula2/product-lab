@@ -1,0 +1,102 @@
+---
+id: CAP-07
+title: Where Allowances Meet Capital
+type: mechanism
+domain: regulatory-capital
+subdomain: capital-stack
+one_screen: >-
+  IMP-01 owns the object distinction: allowance is a reduction in an asset's
+  carrying amount; capital is loss-absorbing resource. This atom owns the
+  transmission between them. A higher credit-loss allowance reduces earnings or
+  opening retained earnings, which usually reduces CET1; prudential rules can
+  then make further capital adjustments without turning the allowance itself
+  into capital.
+prerequisites:
+  - IMP-01
+  - IMP-03
+  - FND-03
+  - CAP-06
+see_also:
+  - IMP-01
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CAP30 —
+      Regulatory adjustments*, CAP30, published 15 December 2019.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE35 — IRB
+      approach: treatment of expected losses and provisions*, CRE35, published
+      27 March 2020, effective 1 January 2023.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Expected credit loss increases
+    ↓
+Loss allowance increases
+    ↓
+Credit impairment expense or opening-equity adjustment increases
+    ↓
+Retained earnings decrease
+    ↓
+Accounting equity decreases
+    ↓
+CET1 usually decreases
+    ↓
+Apply any separate prudential treatment
+```
+
+The same economic deterioration can also raise RWA through rating migration, default treatment or changed exposure characteristics. Capital ratios can therefore weaken through both numerator and denominator.
+
+The prudential framework then asks a separate question: how much of the accounting provision is eligible for a specific regulatory-capital treatment? Under IRB, that question becomes the expected-loss-versus-eligible-provision comparison owned by CAP-08.
+
+### Where it sits
+
+```text
+Upstream:   IMP-01 allowance versus capital · impairment expense · retained earnings
+This:       Accounting-to-capital transmission
+Downstream: Provision shortfall/excess · ECL transition · stressed capital ratios
+```
+
+### Permanent rule
+
+The allowance affects capital mainly by changing earnings or equity; any regulatory recognition of provisions is a second prudential step.
+
+### Never confuse [Allowance effect on CET1] and [Allowance counted as capital]
+
+**Allowance effect on CET1** — accounting loss recognition reduces retained earnings and therefore the CET1 base.
+
+---
+
+**Allowance counted as capital** — a separate and limited prudential treatment that exists only where the capital rules permit it.
+
+### Permanent trap
+
+Saying "provisions increase capital because they absorb losses" misses the first-order accounting effect: creating the provision generally reduces profit and CET1.
+
+### Jurisdiction variants
+
+No delta in the balance-sheet transmission. The regulatory treatment of provision shortfalls, excess provisions and transitional relief differs by approach and jurisdiction.
+
+<Recall
+  q="What is the first capital effect of a new impairment charge?"
+  a="Lower earnings or retained earnings, which normally lowers CET1."
+/>
+
+<Recall
+  q="Can the same deterioration reduce CET1 and increase RWA?"
+  a="Yes; numerator loss and denominator migration can occur together."
+/>

@@ -1,0 +1,104 @@
+---
+id: DAT-19
+title: Source Discovery and ETL Sourcing Analysis
+type: procedure
+domain: risk-data
+subdomain: reporting-and-delivery
+one_screen: >-
+  Source discovery is the analysis required before a mapping can be trusted. The
+  BA or data analyst identifies candidate sources, determines their grain, keys,
+  history, authority, refresh, embedded transformations and quality limitations,
+  then documents why the selected path is appropriate for the requirement.
+prerequisites:
+  - DAT-18
+  - DAT-07
+  - DAT-11
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      International Institute of Business Analysis, A Guide to the Business
+      Analysis Body of Knowledge, BABOK Guide Version 3, ISBN 9781927584026,
+      2015.
+    url: null
+    accessed: null
+  - label: >-
+      European Central Bank Banking Supervision, Guide on effective risk data
+      aggregation and risk reporting, reference number not stated, 3 May 2024.
+    url: null
+    accessed: null
+import_source: 07_DAT_risk_data_reporting.md
+---
+### Core mechanism
+
+```text
+Start from defined target requirement
+    ↓
+Identify candidate source systems and datasets
+    ↓
+Profile grain, keys, population and history
+    ↓
+Trace upstream transformations and authority
+    ↓
+Assess quality, timing and control evidence
+    ↓
+Select governed source path and record gaps
+```
+
+| Sourcing question | Defect prevented |
+| :--- | :--- |
+| Is this source authoritative for the concept? | Choosing a convenient downstream copy over the governed source |
+| What is the row grain? | Duplicate joins and accidental aggregation |
+| Which key links to other datasets? | Orphan records and many-to-many multiplication |
+| What history is retained? | Inability to reproduce prior reporting dates |
+| Is the field raw or already transformed? | Applying the same business rule twice |
+| When is it available? | Missing reporting cut-off or using stale data |
+| What known defects exist? | Building a new report on an uncontrolled weakness |
+
+ETL sourcing analysis is not code design. It establishes the business and data facts that developers need before implementing extraction and transformation logic.
+
+### Where it sits
+
+```text
+Upstream:   Requirements · Golden sources · Lineage · Metadata
+This:       Source discovery and sourcing analysis
+Downstream: Source-to-target mapping · ETL build · Test data · Impact assessment
+```
+
+### Never confuse [Source discovery] and [Source selection]
+
+**Source discovery** - investigates all plausible sources and their characteristics.
+
+---
+
+**Source selection** - the governed decision on which path satisfies the requirement. Selection without discovery can institutionalise the first convenient answer.
+
+### Permanent rule
+
+The chosen source path must be explainable in terms of authority, grain, timing, history and quality, not personal familiarity with a system.
+
+### Permanent trap
+
+Beginning the mapping with target columns and asking developers where they can find something similar. Similar field names are weak evidence of equivalent business meaning.
+
+### Jurisdiction variants
+
+**No delta.** Source analysis is a delivery practice independent of the reporting jurisdiction.
+
+<Recall
+  q="Why must analysts determine whether a source field is already transformed?"
+  a="Applying a regulatory or business rule again can double-transform the value and create a plausible but incorrect result."
+/>
+
+<Recall
+  q="Why does history matter during sourcing?"
+  a="Regulatory and risk reports must often be reproducible at prior reference dates; a current-state source may not preserve the historical values used at filing time."
+/>

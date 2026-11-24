@@ -1,0 +1,95 @@
+---
+id: DAT-04
+title: BCBS 239 Risk Data Aggregation Capabilities
+type: mechanism
+domain: risk-data
+subdomain: bcbs239-and-aggregation
+one_screen: >-
+  BCBS 239 Principles 3-6 define what a bank's aggregation engine must achieve:
+  accurate and integral data, complete coverage, decision-useful timeliness and
+  adaptability to new questions. The standard is outcomes-based; it does not
+  create a universal 95 percent completeness threshold or a universal daily or
+  intraday frequency.
+prerequisites:
+  - DAT-02
+  - DAT-03
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Principles for effective risk data
+      aggregation and risk reporting, BCBS 239, 9 January 2013.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Implementation of the Principles
+      for effective risk data aggregation and risk reporting, BCBS Newsletter, 6
+      January 2026.
+    url: null
+    accessed: null
+import_source: 07_DAT_risk_data_reporting.md
+---
+### Core mechanism
+
+| Principle | Question it answers | Failure example |
+| :--- | :--- | :--- |
+| 3 Accuracy and integrity | Are values produced reliably, with controlled manual intervention and appropriate reconciliation? | Unexplained spreadsheet adjustments change exposure totals |
+| 4 Completeness | Are all material risks, entities, business lines and relevant dimensions captured? | A subsidiary or product is outside aggregation scope |
+| 5 Timeliness | Is information available quickly enough for the risk and decision being managed? | Stress exposure arrives after the decision window |
+| 6 Adaptability | Can the bank answer new or ad-hoc risk questions without rebuilding the data estate? | A supervisor asks for sector-by-country exposure and the bank cannot produce it promptly |
+
+```text
+Authoritative source populations
+    ↓
+Controlled transformations and reconciliation
+    ↓
+Complete material scope
+    ↓
+Refresh at decision-useful speed
+    ↓
+Flexible aggregation by required dimensions
+```
+
+Timeliness is contextual: a slowly changing structural metric and a fast-moving trading exposure can require different refresh speeds. Adaptability is likewise not limitless flexibility; the point is that common risk dimensions and detailed data are governed well enough to support credible new views.
+
+### Where it sits
+
+```text
+Upstream:   Governance · Architecture · Source data · Definitions
+This:       Accuracy · Completeness · Timeliness · Adaptability
+Downstream: Internal risk reports · Stress response · Supervisory requests
+```
+
+### Never confuse [Completeness] and [Accuracy]
+
+**Completeness** - the required material population and dimensions are present.
+
+---
+
+**Accuracy** - the values and transformations correctly represent the governed source and intended measure. A complete dataset can still be wrong.
+
+### Permanent rule
+
+Aggregation quality is fit-for-purpose across all four capabilities; excellence in one dimension does not cancel failure in another.
+
+### Jurisdiction variants
+
+**No delta.** The aggregation principles do not change by jurisdiction.
+
+<Recall
+  q="Does BCBS 239 prescribe a universal 95 percent completeness threshold?"
+  a="No. Principle 4 requires complete material risk coverage, but a universal numerical tolerance should not be invented and attributed to the standard."
+/>
+
+<Recall
+  q="What makes adaptability different from timeliness?"
+  a="Timeliness asks whether required information arrives soon enough; adaptability asks whether the bank can produce credible new views or respond to ad-hoc needs without disproportionate reconstruction."
+/>

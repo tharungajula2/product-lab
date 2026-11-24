@@ -1,0 +1,124 @@
+---
+id: IMP-03
+title: Scope and Financial-Statement Presentation
+type: mechanism
+domain: impairment
+subdomain: ecl-foundations
+one_screen: >-
+  Before measuring ECL, determine whether the instrument is inside the
+  impairment model and where the allowance is presented. The same expected-loss
+  idea can appear as a deduction from an asset, an OCI amount or a separate
+  provision depending on the instrument.
+prerequisites:
+  - IMP-02
+  - FND-01
+  - FND-06
+  - FND-07
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: 'IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, 24 July 2014.'
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Core mechanism
+
+| IFRS 9 exposure | ECL treatment | Presentation |
+| :--- | :--- | :--- |
+| Debt asset at amortised cost | In scope | Loss allowance reduces carrying amount |
+| Debt asset at FVOCI | In scope | Allowance recognised in OCI; fair-value carrying amount is not reduced |
+| Loan commitment in scope | In scope | Provision rather than asset deduction |
+| Financial guarantee contract in scope | In scope | Provision rather than asset deduction |
+| Trade receivable / contract asset | In scope | Simplified lifetime-ECL approach may apply |
+| Lease receivable | In scope | Simplified lifetime-ECL policy may apply |
+| Instrument at FVTPL | Generally outside ECL impairment model | Credit effects are reflected through fair-value measurement |
+
+### Flow
+
+```text
+Instrument
+    ↓
+Classification and measurement basis
+    ↓
+Inside impairment scope?
+    ↓
+Yes → determine ECL horizon → recognise allowance / provision
+No  → apply governing measurement basis
+```
+
+### Where it sits
+
+```text
+Upstream:   Instrument type · Accounting classification · Measurement basis
+This:       ECL scope · Balance-sheet presentation
+Downstream: Staging · Measurement · Disclosure
+```
+
+### Permanent rule
+
+Do not calculate an ECL allowance until the instrument’s accounting classification and impairment scope are known.
+
+### Never confuse [FVOCI allowance] and [Asset carrying amount reduction]
+
+**FVOCI allowance** — credit loss is recognised through the impairment mechanism and OCI.
+
+---
+
+**Asset carrying amount** — remains at fair value; the allowance does not reduce that reported fair-value amount.
+
+### Permanent trap
+
+Applying ECL to every item labelled “credit exposure” ignores instruments whose credit risk is already captured through another measurement basis.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current commercial-bank provisioning scope is governed by IRACP rather than IFRS 9 classification. From 1 April 2027, RBI’s bank ECL framework covers loans, investments, undrawn commitments and other specified credit exposures, with prudential floors.
+
+#### UK (UKEB)
+No delta from UK-adopted IFRS 9.
+
+#### EU (European Commission)
+No accounting delta from EU-adopted IFRS 9.
+
+#### US (FASB)
+ASC 326 applies CECL to financial assets measured at amortised cost and has separate credit-loss requirements for available-for-sale debt securities. Off-balance-sheet credit exposures are also addressed where the entity is exposed to credit risk.
+
+<Recall
+  q="Does an IFRS 9 FVOCI loss allowance reduce the asset’s fair-value carrying amount?"
+  a="No — the asset remains at fair value while the allowance is recognised through OCI."
+/>
+
+<Recall
+  q="Are instruments measured at FVTPL normally given a separate IFRS 9 ECL allowance?"
+  a="No — credit effects are already reflected through fair-value measurement."
+/>
+
+<Recall
+  q="Why must scope come before modelling?"
+  a="Because the measurement and presentation rules depend on the instrument."
+/>

@@ -1,0 +1,91 @@
+---
+id: IND-22
+title: 'NPA Recognition, Income Recognition and Asset Classes'
+type: mechanism
+domain: india-lending
+subdomain: enforcement-and-conduct
+one_screen: >-
+  An NPA is a prudential status, not merely an internal "bad loan" label. Once
+  the applicable RBI trigger is met, income recognition changes and the exposure
+  moves through sub-standard, doubtful and loss categories according to the
+  current entity-specific IRACP rules.
+prerequisites:
+  - IND-21
+see_also: []
+contrast_with:
+  - IMP-09
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, Prudential Norms on Income Recognition, Asset
+      Classification and Provisioning pertaining to Advances, 1 April 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, entity-wise IRACP Directions issued 28 November
+      2025; exact post-consolidation product references UNVERIFIED as at 31
+      August 2026.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+| Step | Prudential effect |
+| :--- | :--- |
+| NPA trigger reached | Exposure becomes non-performing under the applicable rule |
+| Income recognition restriction | Unrealised interest cannot continue to be treated like normal performing income |
+| Sub-standard | Initial NPA class under the prudential seasoning framework |
+| Doubtful | NPA remains unresolved beyond the prescribed period |
+| Loss | Asset is identified as uncollectible or of such little value that full recognition of loss is required |
+
+For many term-loan exposures, the familiar trigger is more than 90 days overdue. Product-specific rules matter: cash credit/overdraft facilities use "out of order" criteria, and certain agricultural or other specialised exposures can follow different tests.
+
+RBI also applies borrower/account-level disciplines intended to prevent selective treatment of one facility while another exposure to the same borrower is non-performing, subject to the applicable Direction.
+
+Exact seasoning periods and special-product rules in the post-28 November 2025 entity-wise Directions are not restated here unless established; any unresolved reference is treated as UNVERIFIED as at 31 August 2026.
+
+### Where it sits
+
+```text
+Upstream:   SMA · Product-specific delinquency test
+This:       NPA and asset class
+Downstream: Provisioning · Upgrade · Resolution · Recovery
+```
+
+### Permanent rule
+
+Once an exposure is NPA, income recognition cannot continue as though contractual accrual automatically equals realised income.
+
+### Never confuse [NPA status] and [Write-off]
+
+**NPA status** — prudential classification of a live credit exposure.
+
+---
+
+**Write-off** — accounting removal of some or all of an exposure; legal recovery rights can continue.
+
+### Jurisdiction variants
+
+#### Term lending
+More-than-90-days overdue is the core trigger for ordinary term-loan treatment.
+
+#### Revolving and specialised facilities
+Apply the product-specific "out of order" or other prescribed test.
+
+<Recall
+  q="What changes immediately when an exposure becomes NPA?"
+  a="Prudential classification changes and income recognition becomes constrained; the loan then enters the applicable sub-standard/doubtful/loss path."
+/>
+
+<Recall
+  q="Does every product use the same 90-day instalment test?"
+  a="No. Revolving and specialised exposures can use product-specific NPA criteria."
+/>

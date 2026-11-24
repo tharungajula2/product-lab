@@ -1,0 +1,86 @@
+---
+id: IND-03
+title: 'Bank versus NBFC: The Lending Boundary'
+type: delta
+domain: india-lending
+subdomain: regulatory-structure
+one_screen: >-
+  Banks and NBFCs can both make loans, but they are not interchangeable
+  regulated objects. The decisive differences are banking powers, funding
+  structure, access to the payment system and the prudential rulebook applied to
+  the resulting credit exposure.
+prerequisites:
+  - IND-02
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 1
+sources:
+  - label: 'Parliament of India, Banking Regulation Act, 1949.'
+    url: null
+    accessed: null
+  - label: 'Parliament of India, Reserve Bank of India Act, 1934.'
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, entity-wise bank and NBFC Directions consolidated
+      during 2025; exact post-consolidation references depend on entity type as
+      at 31 August 2026.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+| Dimension | Bank | NBFC |
+| :--- | :--- | :--- |
+| Core legal status | Banking company or other bank category | Company undertaking regulated non-bank financial business |
+| Demand deposits | Banking power | Generally unavailable to NBFCs |
+| Payment-system role | Direct banking role, subject to applicable access rules | Not a substitute for a bank account/payment-system participant |
+| Funding | Customer deposits plus wholesale/market funding | Primarily borrowings, market funding and permitted deposits where authorised |
+| Prudential estate | Bank-specific capital, IRACP and conduct directions | NBFC-specific prudential directions, modified by activity and SBR layer |
+| Deposit protection | Bank deposits may fall within the statutory deposit-insurance framework | NBFC liabilities are not bank deposits merely because the entity lends |
+
+The practical consequence is that a loan with identical contractual cash flows can produce different regulatory obligations depending on whether it sits in a bank or NBFC. That affects governance, provisioning, reporting and sometimes customer-facing rules.
+
+One-line reminder: RWA and regulatory capital mechanics belong to CAP; this atom only identifies which Indian rulebook owns the exposure.
+
+### Where it sits
+
+```text
+Upstream:   Entity taxonomy
+This:       Bank/NBFC regulatory boundary
+Downstream: SBR · HFC treatment · IRACP deltas · Conduct deltas
+```
+
+### Permanent rule
+
+A non-bank lender does not become a bank because it performs bank-like credit underwriting or uses a bank-like digital interface.
+
+### Permanent trap
+
+Applying a commercial-bank rule to an NBFC simply because both have the same borrower and product. The legal form of the lender determines the prudential starting point.
+
+### Jurisdiction variants
+
+#### Scheduled commercial banks
+Full bank prudential estate applies.
+
+#### NBFCs
+Scale, activity and deposit-taking status determine additional prudential deltas.
+
+<Recall
+  q="If a bank and NBFC both make the same unsecured personal loan, are the regulatory exposures identical?"
+  a="No. The borrower risk may be similar, but the lender's legal form changes the applicable prudential and supervisory rulebook."
+/>
+
+<Recall
+  q="What is the fastest way to avoid a bank/NBFC classification error?"
+  a="Identify the lender's regulatory class first, then apply the product rule within that entity-specific perimeter."
+/>

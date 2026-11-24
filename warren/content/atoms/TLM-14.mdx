@@ -1,0 +1,108 @@
+---
+id: TLM-14
+title: Hedging structural interest-rate risk
+type: mechanism
+domain: treasury-alm
+subdomain: liquidity-risk
+one_screen: >-
+  A hedge changes the bank’s exposure only if its sensitivity offsets the risk
+  being managed; matching derivative notional is not enough. ALM hedging
+  therefore aligns tenor, curve point, benchmark, optionality and scenario
+  behaviour, then checks both NII and EVE because reducing one can worsen the
+  other.
+prerequisites:
+  - TLM-13
+  - TLM-09
+  - FND-11
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Interest rate risk in the banking
+      book*, Basel Framework SRP31, updated 16 July 2024, effective 1 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Application guidance on interest
+      rate risk in the banking book*, Basel Framework SRP98, updated 16 July
+      2024, effective 1 January 2026.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Lever | Changes |
+| :--- | :--- |
+| Change asset mix | asset repricing and duration |
+| Change funding tenor/rate basis | liability repricing and duration |
+| Interest-rate swap | fixed/floating sensitivity without replacing principal funding |
+| Options / optional hedges | non-linear sensitivity where justified |
+| Securities repositioning | EVE, NII and liquidity simultaneously |
+
+Stylised swap logic for a bank exposed to rising funding rates against fixed-rate assets:
+
+Receive floating / pay fixed swap
+    ↓
+Floating receipts rise when reference rates rise
+    ↓
+Offsets part of rising floating funding cost
+
+But the hedge can leave basis risk if the funding index differs, and it can become imperfect if NMD beta or loan prepayment changes.
+
+### Where it sits
+
+```text
+Upstream:   IRRBB scenarios · duration · behavioural options
+This:       Transfer or reshape structural rate sensitivity
+Downstream: Structural FX · liquidity/funding side effects · ALCO
+```
+
+### Ownership
+
+| Role | Owns |
+| :--- | :--- |
+| ALM / treasury | hedge design and execution proposal |
+| Markets execution | transaction execution where separately organised |
+| ALCO / delegated authority | position and hedge decisions |
+| Independent risk | limit and effectiveness challenge |
+| Finance | accounting treatment and P&amp;L/OCI consequences |
+
+### Permanent rule
+
+Hedge the sensitivity you own, not the notional you can see.
+
+### Never confuse [Economic hedge] and [Hedge accounting]
+
+**Economic hedge** — changes the bank’s financial risk under relevant scenarios.
+
+---
+
+**Hedge accounting** — governs accounting recognition for a qualifying relationship; it does not itself reduce risk.
+
+### Permanent trap
+
+Optimising the accounting presentation first and calling the resulting transaction a good hedge. The risk question is whether ΔNII/EVE and residual basis/option exposure improve.
+
+### Jurisdiction variants
+
+No delta in economic mechanism. Accounting eligibility and prudential recognition differ by jurisdiction and reporting framework, so this atom does not re-teach those accounting rules.
+
+<Recall
+  q="Why is equal derivative notional not proof of a hedge?"
+  a="Sensitivity depends on tenor, benchmark, cash-flow profile and options, not notional alone."
+/>
+
+<Recall
+  q="Can a hedge improve EVE and worsen NII?"
+  a="Yes — hedging shifts the timing and basis of sensitivity, so both perspectives must be recalculated."
+/>

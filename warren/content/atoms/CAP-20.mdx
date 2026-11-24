@@ -1,0 +1,115 @@
+---
+id: CAP-20
+title: The Leverage Ratio Backstop
+type: mechanism
+domain: regulatory-capital
+subdomain: mitigation
+one_screen: >-
+  Risk-based capital asks how risky exposures are; the leverage ratio asks how
+  large the bank's exposure is relative to Tier 1 capital without ordinary
+  credit risk weighting. Basel deliberately uses it as a simple non-risk-based
+  backstop against model risk, classification risk and excessive balance-sheet
+  leverage.
+prerequisites:
+  - CAP-10
+  - CAP-11
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, LEV20 —
+      Calculation*, LEV20, published 27 March 2020, effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, LEV30 — Exposure
+      measurement*, LEV30, effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks —
+      Prudential Norms on Capital Adequacy) Directions, 2025*,
+      RBI/DOR/2025-26/151, DOR.CAP.REC.70/21-01-002/2025-26, 28 November 2025,
+      leverage-ratio provisions.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Tier 1 capital
+      ÷
+Leverage exposure measure
+      ↓
+Leverage ratio
+```
+
+The denominator is not simply total accounting assets. Basel includes prescribed treatment for on-balance-sheet exposures, derivatives, securities financing transactions and off-balance-sheet items.
+
+| Portfolio | Risk-based lens | Leverage lens |
+| :--- | :--- | :--- |
+| High-risk assets | Often high RWA | Exposure still enters denominator |
+| Very low-risk assets | May create low RWA | Still consume leverage capacity |
+| Model changes | Can alter RWA | Cannot remove the underlying exposure merely by lowering a risk weight |
+
+### Where it sits
+
+```text
+Upstream:   Tier 1 capital · exposure measurement
+This:       Non-risk-based capital backstop
+Downstream: Binding capital constraint · stress planning · local leverage requirements
+```
+
+### Formula
+
+```text
+Leverage ratio = Tier 1 capital / leverage exposure measure
+
+Basel minimum = 3% under LEV20, before jurisdiction-specific higher requirements or buffers.
+```
+
+### Permanent rule
+
+The leverage ratio complements risk-based capital; neither can be inferred from the other.
+
+### Never confuse [Total assets] and [Leverage exposure measure]
+
+**Total assets** — accounting balance-sheet quantity.
+
+---
+
+**Leverage exposure measure** — regulatory denominator including prescribed on- and off-balance-sheet exposures.
+
+### Permanent trap
+
+Using accounting assets as an exact denominator omits derivative, securities-financing and off-balance-sheet measurement rules.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+**As at August 2026:** RBI's 2025 capital directions prescribe **4% for D-SIBs and 3.5% for other covered commercial banks**. This position is in force.
+
+#### UK, EU, US
+Local leverage frameworks and overlays apply by firm category. The permanent concept is the same; exact requirements must be read from the live domestic rulebook.
+
+<Recall
+  q="Why can low-RWA assets still bind a bank?"
+  a="They may consume leverage exposure even when risk-based RWA is low."
+/>
+
+<Recall
+  q="What is the Basel leverage numerator?"
+  a="Tier 1 capital."
+/>

@@ -1,0 +1,115 @@
+---
+id: TLM-26
+title: What FTP transfers — and what bad FTP creates
+type: concept
+domain: treasury-alm
+subdomain: systemic-and-jurisdictions
+one_screen: >-
+  Funds transfer pricing gives business lines an internal price for the funding
+  and contingent-liquidity consequences they create, while treasury manages
+  those risks centrally. It is also a behavioural control: if FTP is flat, stale
+  or incomplete, rational businesses will originate the wrong assets, gather the
+  wrong deposits or sell commitments whose hidden balance-sheet cost sits in
+  treasury.
+prerequisites:
+  - TLM-01
+  - TLM-03
+  - TLM-25
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Principles for Sound Liquidity
+      Risk Management and Supervision*, BCBS 144, 25 September 2008.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      *Interagency Guidance on Funds Transfer Pricing Related to Funding and
+      Contingent Liquidity Risks*, SR 16-3, 1 March 2016.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+Simplified asset economics:
+
+Customer yield − FTP charge = business spread before other costs
+
+Simplified deposit economics:
+
+FTP credit − customer deposit rate = business funding spread before other costs
+
+| Bad FTP design | Business sees | Behaviour it encourages |
+| :--- | :--- | :--- |
+| One flat rate for all asset tenors | long loans appear cheap to fund | excess maturity transformation |
+| Same credit for all deposits | unstable deposits look as valuable as sticky funding | volume over quality |
+| No contingent charge | undrawn lines appear nearly free | excess commitments |
+| Stale curve | yesterday’s funding cost | mispriced new business |
+| Inconsistent behavioural assumptions | artificial transfer profit | model arbitrage between treasury and business |
+
+FTP centralises risk **execution**, not risk **economics**. Treasury can recognise natural offsets across businesses while the originating desk still sees the correct incremental cost or benefit in product pricing and performance.
+
+### Flow
+
+```text
+Business product decision
+    ↓
+Funding / contingent liquidity consequence
+    ↓
+FTP charge or credit
+    ↓
+Risk-adjusted product economics
+    ↓
+Origination / deposit / commitment behaviour
+    ↓
+Future balance-sheet composition
+```
+
+### Where it sits
+
+```text
+Upstream:   Funding strategy · behavioural balance sheet
+This:       Internal transfer of funding/liquidity economics and incentives
+Downstream: Matched-maturity curve · behavioural FTP · ALCO
+```
+
+### Permanent rule
+
+The best test of FTP is not whether internal accounts reconcile; it is whether the price makes risk-taking incentives consistent with the bank’s funding and liquidity appetite.
+
+### Never confuse [Risk-originating business] and [Risk-execution owner]
+
+**Risk-originating business** — creates the product decision that consumes or supplies funding/liquidity.
+
+---
+
+**Risk-execution owner** — treasury centrally funds, hedges or offsets the aggregate position.
+
+### Permanent trap
+
+Treating FTP as an after-the-fact profitability allocation. If the transfer price does not influence new-business pricing and volume, it is not performing its control function.
+
+### Jurisdiction variants
+
+No delta in economic mechanism. Some supervisors impose more explicit expectations on FTP governance for larger firms.
+
+<Recall
+  q="Why does FTP exist if treasury funds the bank centrally?"
+  a="Central funding captures portfolio offsets, while FTP returns the economic cost or benefit to the business decision that created it."
+/>
+
+<Recall
+  q="What happens when five-year assets receive overnight FTP?"
+  a="Long assets are underpriced internally, so businesses are rewarded for creating maturity transformation."
+/>

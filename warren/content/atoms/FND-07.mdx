@@ -1,0 +1,104 @@
+---
+id: FND-07
+title: Accrual Versus Cash
+type: concept
+domain: foundation
+subdomain: financial-statements
+one_screen: >-
+  Accrual accounting records the economic effects of events when the applicable
+  recognition requirements are met, which can be earlier or later than cash
+  settlement. The foundational discipline is simple: **recognition timing and
+  cash timing are different dimensions.**
+prerequisites:
+  - FND-06
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *Conceptual Framework for Financial Reporting*, revised
+      March 2018, Chapters 3–5.
+    url: null
+    accessed: null
+  - label: >-
+      IFRS Foundation, *IAS 7 Statement of Cash Flows*, current standard through
+      31 August 2026.
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+| Situation | Accounting effect | Cash effect at that moment |
+| :--- | :--- | :--- |
+| Interest earned but not yet received | Income and an asset/carrying-amount effect can arise | None yet |
+| Expense incurred but not yet paid | Expense and liability can arise | None yet |
+| Cash paid before service is consumed | Asset/prepayment can arise | Cash decreases now |
+| Borrowing received | Cash and liability increase | Cash increases without profit |
+| Non-cash impairment recognised | Expense / carrying-value effect | No equal current cash payment |
+
+Accrual accounting does not mean “book whatever is expected”. Recognition and measurement must still follow the applicable accounting framework.
+
+### Flow
+
+```text
+Economic event
+    ↓
+Recognition criteria met?
+    ↓
+Accounting entry recorded
+    ↓
+Cash may occur earlier · same time · later
+    ↓
+Cash-flow statement records actual cash timing
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-06 Financial-statement linkage
+This:       Recognition timing · Settlement timing
+Downstream: Credit-loss allowances · Interest recognition · OCI · Cash-flow analysis
+```
+
+### Permanent rule
+
+The absence of a cash movement does not prove that no income, expense, asset, or liability should be recognised.
+
+### Never confuse [Accrual] and [Cash settlement]
+
+**Accrual** — accounting recognition based on the economic event and applicable recognition rules.
+
+---
+
+**Cash settlement** — transfer of cash; its date can differ from the recognition date.
+
+### Permanent trap
+
+Rejecting a valid non-cash expense because “nothing has been paid yet”. Accounting can recognise deterioration or consumption before the related cash consequence is realised.
+
+### Jurisdiction variants
+
+**No delta.** Specific recognition rules differ between accounting frameworks, but the distinction between accrual recognition and cash timing is universal.
+
+<Recall
+  q="Can income be recognised before cash is received?"
+  a="Yes, when the applicable recognition requirements are met before cash settlement."
+/>
+
+<Recall
+  q="Can cash increase without profit increasing?"
+  a="Yes. Borrowing can increase cash and liabilities without creating income."
+/>
+
+<Recall
+  q="What statement restores visibility over actual cash timing?"
+  a="The cash-flow statement."
+/>

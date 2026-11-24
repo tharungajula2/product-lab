@@ -1,0 +1,151 @@
+---
+id: IMP-13
+title: 'EAD Paths, Commitments and Revolving Life'
+type: mechanism
+domain: impairment
+subdomain: lifetime-modelling
+one_screen: >-
+  EAD is exposure at the future point of default, not today’s balance repeated
+  through time. Amortisation, prepayment, redraws and commitments create an
+  exposure path; revolving products can also make effective credit exposure
+  outlive a simple contractual notice period.
+prerequisites:
+  - IMP-11
+  - CR-12
+  - CR-13
+  - CR-14
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, paragraphs
+      5.5.19–5.5.20 and related application guidance, 24 July 2014.
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, FDIC, NCUA and OCC,
+      *Frequently Asked Questions on the New Accounting Standard on Financial
+      Instruments—Credit Losses*, ASC 326 / ASU 2016-13, 17 December 2018,
+      updated subsequently.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Formula
+
+```text
+EAD_t = expected drawn balance_t + expected future draw_t
+
+Where a CCF architecture is used:
+
+Expected future draw_t = CCF_t × undrawn amount_t
+
+EAD_t = exposure expected if default occurs in period t.
+
+CCF_t = expected proportion of an undrawn amount drawn before default.
+
+Undrawn amount_t = available but not yet drawn credit.
+
+EAD ↑ when expected utilisation before default rises.
+```
+
+### Core mechanism
+
+| Facility | Main EAD question |
+| :--- | :--- |
+| Amortising term loan | How much principal remains at each date? |
+| Bullet loan | Does exposure remain high until maturity? |
+| Undrawn commitment | How much will be drawn before default? |
+| Revolving facility | How do drawdown, repayment, limit management and cancellation behave? |
+
+### Flow
+
+```text
+Current balance and limit
+    ↓
+Amortisation / prepayment
+    ↓
+Expected new drawings
+    ↓
+Future exposure profile
+    ↓
+Possible default date
+    ↓
+EAD at that date
+```
+
+### Where it sits
+
+```text
+Upstream:   Facility terms · Limits · Repayment · Prepayment · Drawdown behaviour
+This:       EAD path · Behavioural exposure period
+Downstream: Period ECL · Capital / provisioning exposure measures
+```
+
+### Permanent rule
+
+EAD must correspond to the exposure expected at the same future default date represented by PD.
+
+### Never confuse [Contractual notice period] and [Behavioural exposure period]
+
+**Contractual notice period** — legal period over which cancellation or repayment rights operate.
+
+---
+
+**Behavioural exposure period** — period credit exposure is expected to persist given actual behaviour and risk-management actions.
+
+### Permanent trap
+
+Using today’s balance for every future period ignores amortisation and stress-driven drawdown. Using a nominal cancellation right as the horizon without considering actual revolving behaviour can also understate risk.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI’s bank ECL framework from 1 April 2027 addresses drawn and undrawn exposures and applies prudential floors to undrawn commitments after relevant conversion.
+
+#### UK (UKEB)
+IFRS 9 contains a specific exposure-period exception for qualifying revolving instruments whose credit exposure is not effectively limited by the contractual notice period.
+
+#### EU (European Commission)
+No accounting delta from IFRS 9.
+
+#### US (FASB)
+CECL considers the contractual exposure period for off-balance-sheet commitments; no allowance is recorded for commitments the institution can unconditionally cancel.
+
+<Recall
+  q="Why is current balance not lifetime EAD?"
+  a="Exposure can amortise, prepay or increase before default."
+/>
+
+<Recall
+  q="What does a higher CCF do?"
+  a="Raises expected future draw and therefore EAD."
+/>
+
+<Recall
+  q="Why are revolving facilities special under IFRS 9?"
+  a="Their practical credit-exposure period can extend beyond a nominal cancellation notice period."
+/>

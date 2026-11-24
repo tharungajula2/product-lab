@@ -1,0 +1,125 @@
+---
+id: TLM-05
+title: The banking-book perimeter
+type: concept
+domain: treasury-alm
+subdomain: irrbb-and-mismatches
+one_screen: >-
+  The banking-book/trading-book boundary determines which prudential risk
+  machinery applies; it is not shorthand for “held long term” versus “traded
+  often”. Interest-rate sensitivity exists economically on either side, but
+  structural ALM and IRRBB focus on banking-book positions while
+  foreign-exchange capital rules can reach currency positions across the bank.
+prerequisites:
+  - TLM-01
+  - TLM-02
+  - CAP-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Interest rate risk in the banking
+      book*, Basel Framework SRP31, updated 16 July 2024, effective 1 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks –
+      Forthcoming Instructions) Directions, 2025*, RBI/DoR/2025-26/173,
+      DoR.MRG.REC.92/00-00-003/2025-26, 28 November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *Guidelines on IRRBB and CSRBB*,
+      EBA/GL/2022/14, 20 October 2022; applicable from 31 December 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System and other federal banking
+      regulators, *Interagency Advisory on Interest Rate Risk*, SR 10-1, 11
+      January 2010.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Question | Banking book | Trading book |
+| :--- | :--- | :--- |
+| Main structural lens here | IRRBB / ALM | trading market risk |
+| Typical positions | customer loans, deposits, term funding, structural securities | positions meeting trading-book assignment criteria |
+| Accounting category determines it? | No | No |
+| Rate movement changes value economically? | Yes | Yes |
+
+A fixed-rate bond does not become economically insensitive because it is placed in the banking book. The classification changes how risk is governed, measured and capitalised; it does not create the underlying sensitivity.
+
+### Flow
+
+```text
+Instrument / position
+    ↓
+Prudential assignment rules
+    ↓
+Banking book ───────────── Trading book
+    ↓                          ↓
+IRRBB / structural ALM        market-risk framework
+```
+
+### Where it sits
+
+```text
+Upstream:   Treasury mandate · ALM map · capital architecture
+This:       Prudential perimeter for structural rate analysis
+Downstream: IRRBB sources · structural FX boundary · hedging
+```
+
+### Permanent rule
+
+Prudential book classification selects the regulatory framework; it does not determine whether market prices or rates can affect economic value.
+
+### Never confuse [Prudential book classification] and [Accounting classification]
+
+**Prudential book classification** — regulatory assignment for risk and capital purposes.
+
+---
+
+**Accounting classification** — financial-reporting recognition and measurement basis.
+
+### Permanent trap
+
+Using “banking book” as a synonym for “held to maturity”. A banking-book item can be sold, fair-valued or hedged; the concepts answer different questions.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI’s prudential capital framework distinguishes trading and banking treatment, while its 2025 forthcoming IRRBB chapter applies to banking-book positions. The forthcoming IRRBB Directions are **not yet in force as at August 2026**; RBI/DoR/2025-26/173 states that the effective date will be communicated separately.
+
+#### UK (PRA)
+No mechanism delta. PRA supervision distinguishes traded market risk from IRRBB/non-trading-book risk; local rule scope and permissions govern assignment.
+
+#### EU
+No mechanism delta. CRR/CRD and EBA IRRBB rules distinguish non-trading-book IRRBB from trading market risk.
+
+#### US
+No mechanism delta. US capital and supervisory frameworks separately address market risk and structural interest-rate risk; institution-specific scope follows applicable US rules and guidance.
+
+<Recall
+  q="Does “banking book” mean an asset is held to maturity?"
+  a="No — prudential book assignment and accounting intent are different classifications."
+/>
+
+<Recall
+  q="What does the boundary change?"
+  a="The prudential framework used to measure, govern and, where applicable, capitalise the risk."
+/>

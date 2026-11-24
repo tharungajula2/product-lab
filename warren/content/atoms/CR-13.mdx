@@ -1,0 +1,140 @@
+---
+id: CR-13
+title: 'Write-off, recovery and economic loss'
+type: mechanism
+domain: credit-risk
+subdomain: risk-parameters
+one_screen: >-
+  Write-off changes the carrying amount or prudential treatment of an exposure;
+  recovery records value collected after credit failure; economic loss measures
+  what was ultimately lost after recoveries, costs and timing. None of these
+  events should erase the default lifecycle that produced them.
+prerequisites:
+  - CR-03
+  - CR-07
+  - CR-12
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Income
+      Recognition, Asset Classification and Provisioning) Directions, 2025*, 28
+      November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, DOR.STR.REC.No.6/21.06.011/2026-27, *Reserve Bank
+      of India (Commercial Banks – Asset Classification, Provisioning and Income
+      Recognition) Directions, 2026*, 27 April 2026, effective 1 April 2027.
+    url: null
+    accessed: null
+  - label: 'IFRS Foundation, *IFRS 9 Financial Instruments*, issued standard.'
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, *Interagency Policy
+      Statement on Allowances for Credit Losses*.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Lifecycle item | What it means | What must stay in history |
+| :--- | :--- | :--- |
+| Default | Governed credit state begins | Default date, trigger, EAD |
+| Provision / allowance | Loss is recognised or reserved under the applicable framework | Amount, basis, date |
+| Write-off / charge-off | Carrying amount is reduced or removed under relevant rules | Written-off amount and date |
+| Recovery | Cash or value is collected after default/write-off | Gross proceeds, source and timing |
+| Workout cost | Legal, collection, maintenance and disposal costs | Cash outflow and timing |
+| Economic loss | Net shortfall measured on a consistent basis | Final discounted loss calculation |
+
+Post-write-off recoveries are economically real. A technical write-off can coexist with continuing collection activity and legal liability; the database therefore needs both accounting status and recovery status.
+
+### Flow
+
+```text
+Default → Workout → Recoveries + workout costs
+    ↓
+Discounted net recovery → Economic loss
+
+Default
+    ↓
+Provision / allowance → Write-off when required → Post-write-off recovery can continue
+```
+
+### Where it sits
+
+```text
+Upstream:   Default · Exposure · Provisioning / accounting rules
+This:       Provision → Write-off if required → Recoveries and costs → Final economic loss
+Downstream: LGD estimation · Workout strategy · Finance · Tax / reporting
+```
+
+### Formula
+
+```text
+`Economic loss = EAD − PV(net post-default recoveries)`
+
+`Net recoveries = borrower payments + collateral/guarantee proceeds − workout costs`
+
+Longer recovery time ↑ → present value of recovery ↓ → economic loss and LGD ↑, all else equal.
+```
+
+### Permanent rule
+
+Never delete default, write-off or post-default recovery history merely because the balance sheet carrying amount has changed.
+
+### Never confuse [Write-off] and [Debt forgiveness]
+
+**Write-off** — accounting or prudential reduction/removal of carrying amount under the applicable framework.
+
+---
+
+**Debt forgiveness** — release of the debtor’s legal obligation; write-off does not necessarily produce forgiveness.
+
+### Permanent trap
+
+Using the write-off amount as “LGD” automatically ignores later recoveries, workout costs, timing and the exposure actually outstanding at default.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+The commercial-bank IRACP Directions recognise write-offs, technical write-offs and subsequent recoveries. A partial or technical write-off does not permit the remaining exposure to be shown as standard merely because part has been written off.
+
+The current IRACP provisioning regime is replaced for covered commercial banks from **1 April 2027** by RBI’s 2026 expected-credit-loss-based Asset Classification, Provisioning and Income Recognition Directions.
+
+#### UK (PRA)
+For IFRS reporters, IFRS 9 write-off requirements operate separately from prudential regulatory default. The two statuses must be mapped, not conflated.
+
+#### EU
+IFRS-reporting entities apply IFRS 9 write-off principles while CRR regulatory default remains a separate prudential state.
+
+#### US
+CECL allowance and charge-off practice is separate from regulatory default and nonaccrual classifications; modelling must preserve those distinctions.
+
+<Recall
+  q="Can a bank recover cash after write-off?"
+  a="Yes. Write-off does not necessarily terminate the legal claim or collections process."
+/>
+
+<Recall
+  q="Why discount recoveries in economic LGD?"
+  a="A delayed recovery is worth less at the default date than an immediate recovery."
+/>
+
+<Recall
+  q="What is lost if post-write-off recoveries disappear from data?"
+  a="LGD is biased upward and workout performance becomes unmeasurable."
+/>

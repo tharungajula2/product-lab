@@ -1,0 +1,100 @@
+---
+id: TEC-18
+title: Query Performance on Large Loan Tables
+type: mechanism
+domain: technical
+subdomain: pandas-analytics-and-dataframes
+one_screen: >-
+  Correct SQL still fails operationally if it scans unnecessary history,
+  multiplies rows, sorts huge intermediate results, or repeats expensive work.
+  Analyst-level tuning starts with reducing data early, preserving useful join
+  keys, and reading the execution plan instead of guessing from query
+  appearance.
+prerequisites:
+  - TEC-07
+  - TEC-14
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 1
+sources: []
+import_source: 10_TEC_sql_python.md
+---
+### Core mechanism
+
+A common mistake is to transform a filtered column inside the predicate, which can make an otherwise usable index or partition less helpful. Prefer explicit date boundaries:
+
+```sql
+SELECT account_id, outstanding_balance
+FROM loan_snapshots
+WHERE reporting_date &gt;= '2026-08-01'
+  AND reporting_date &lt; '2026-09-01';
+```
+
+Rather than selecting every column through every stage, carry only fields needed downstream:
+
+```sql
+WITH month_end AS (
+    SELECT account_id, outstanding_balance, days_past_due
+    FROM loan_snapshots
+    WHERE reporting_date = '2026-08-31'
+)
+SELECT account_id, outstanding_balance
+FROM month_end
+WHERE days_past_due &gt; 0;
+```
+
+Execution plans reveal where the engine expects to spend work: scans, join methods, sorts, aggregations, and estimated row counts. If a join expects millions of rows where the business grain suggests thousands, first suspect cardinality or missing filters before asking for an index.
+
+Performance has costs beyond elapsed time. Sorting for window functions can be expensive; `UNION` may need duplicate elimination; repeated CTE logic may be recalculated; wide `SELECT *` results move more data than necessary. Conversely, forcing premature micro-optimizations can make code unreadable without improving execution.
+
+The analyst should understand the plan well enough to diagnose query shape, then involve database specialists for physical design decisions such as indexing, partitioning, statistics maintenance, and engine-specific configuration.
+
+### Where it sits
+
+```text
+Upstream:   Correct query · Expected row counts · Large lending tables
+This:       Filter pushdown · Narrow projections · Execution plans · Cost awareness
+Downstream: Reliable scheduled runs · Faster iteration · DBA escalation
+```
+
+### Permanent rule
+
+Optimize the amount of data processed before optimizing syntax: filter early, avoid accidental row multiplication, and inspect the plan.
+
+### Never confuse [Logical correctness] and [Efficient execution]
+
+**Logical correctness** - the query returns the intended population and measures.
+
+---
+
+**Efficient execution** - the engine produces that answer with acceptable scans, memory, sorting, and runtime.
+
+### Permanent trap
+
+Assuming an index is always the answer to a slow query. A wrong join grain or missing date filter can create far more work than any index can reasonably fix.
+
+### Jurisdiction variants
+
+No delta. Performance mechanics differ by database engine, not by regulator.
+
+<Recall
+  q="What should you inspect when a join suddenly processes far more rows than expected?"
+  a="Check join cardinality, missing predicates, and estimated versus expected row counts before assuming the problem is physical indexing."
+/>
+
+<Recall
+  q="Why avoid `SELECT *` in large analytical stages?"
+  a="It carries unnecessary columns through scans, joins, sorts, and data transfer, increasing work without helping the final result."
+/>
+
+<Recall
+  q="When should an analyst escalate to a database specialist?"
+  a="After query-shape issues are understood and the remaining solution depends on physical design such as indexes, partitions, statistics, or engine configuration."
+/>

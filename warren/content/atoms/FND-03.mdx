@@ -1,0 +1,108 @@
+---
+id: FND-03
+title: How Bank Lending Creates Deposits
+type: mechanism
+domain: foundation
+subdomain: bank-mechanics
+one_screen: >-
+  When a bank originates a loan and credits the borrower's account, it can
+  create a loan asset and a deposit liability at the same moment. “Loans create
+  deposits” describes that balance-sheet mechanism; it does **not** mean lending
+  is unconstrained by funding, settlement liquidity, capital, risk, or
+  profitability.
+prerequisites:
+  - FND-01
+  - FND-02
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Bank of England, McLeay, Radia and Thomas, *Money creation in the modern
+      economy*, Quarterly Bulletin 2014 Q1, published 14 March 2014 (
+    url: null
+    accessed: null
+  - label: 'Bank of England, *How is money created?*, last updated 1 October 2019 ('
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+Suppose the bank grants a new loan of 100 and credits the proceeds to the borrower's deposit account:
+
+| Bank entry | Change |
+| :--- | ---: |
+| Loan asset | +100 |
+| Deposit liability | +100 |
+| Total assets | +100 |
+| Total liabilities | +100 |
+| Equity at origination, before fees/costs | No mechanical change |
+
+The key next step is payment. If the borrower pays someone who banks elsewhere, the newly created deposit can leave the originating bank. Interbank settlement then requires the originating bank to transfer settlement assets, normally central-bank money within the relevant payment system. The bank must manage the liquidity and funding position left behind.
+
+### Flow
+
+```text
+Loan approved
+    ↓
++ Loan asset
++ Deposit liability
+    ↓
+Borrower spends
+    ↓
+Same-bank payment → deposits move internally
+Other-bank payment → settlement outflow
+    ↓
+Funding / liquidity position must be managed
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-01 Balance sheet · FND-02 Deposits and funding
+This:       Loan-and-deposit creation · Payment-away effect
+Downstream: Liquidity · Funding cost · Earnings · Credit exposure
+```
+
+### Permanent rule
+
+Creating a deposit at loan origination and funding the resulting balance sheet are compatible truths, not competing theories.
+
+### Never confuse [Deposit creation] and [Funding]
+
+**Deposit creation** — the simultaneous increase in a loan asset and deposit liability when lending is booked in this form.
+
+---
+
+**Funding** — the liabilities and equity that support assets over time, including after customers transfer newly created deposits elsewhere.
+
+### Permanent trap
+
+Turning “banks create deposits by lending” into “banks can lend without constraint”. A bank that cannot settle payments, fund its assets, absorb losses, satisfy constraints, or earn an adequate return cannot sustainably expand lending.
+
+### Jurisdiction variants
+
+**No delta.** The double-entry mechanism is universal. Payment-system design and prudential calibration differ, but those differences do not alter the accounting logic.
+
+<Recall
+  q="What two entries arise when a new loan is credited to the borrower's account?"
+  a="A loan asset and a deposit liability both increase."
+/>
+
+<Recall
+  q="Why can the new deposit create a liquidity need?"
+  a="The borrower may transfer it to another bank, requiring interbank settlement."
+/>
+
+<Recall
+  q="Does loan-created money remove the need for funding?"
+  a="No. Created deposits can leave, so settlement liquidity and ongoing funding still matter."
+/>

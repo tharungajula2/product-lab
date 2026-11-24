@@ -1,0 +1,106 @@
+---
+id: TLM-03
+title: 'The behavioural balance sheet: the model is the assumptions'
+type: concept
+domain: treasury-alm
+subdomain: irrbb-and-mismatches
+one_screen: >-
+  For most treasury numbers, the contractual schedule is only an input; the
+  usable balance sheet is created by behavioural assumptions. Non-maturity
+  deposit persistence, deposit beta and lag, loan prepayment and committed-line
+  drawdown determine the cash flows that feed IRRBB, liquidity stress and FTP:
+  **the model is the assumption set**.
+prerequisites:
+  - TLM-02
+  - FND-02
+  - FND-13
+  - FND-17
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Interest rate risk in the banking
+      book*, Basel Framework SRP31, updated 16 July 2024, effective 1 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Principles for Sound Liquidity
+      Risk Management and Supervision*, BCBS 144, 25 September 2008.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Product | Contract says | ALM must estimate | Measures affected |
+| :--- | :--- | :--- | :--- |
+| Non-maturity deposit | withdrawable on demand | stable balance, decay, beta, lag | NII, EVE, LCR/internal stress, FTP |
+| Fixed-rate loan with prepayment right | maturity date fixed | scenario-dependent prepayment | EVE, NII, funding tenor, FTP |
+| Term deposit with early break | stated maturity | redemption propensity | NII, EVE, liquidity |
+| Revolving credit line | undrawn until customer acts | stress drawdown | liquidity, funding, FTP |
+| Origination pipeline | expected future booking | fallout, draw timing, final notional | hedge requirement, NII/EVE |
+
+Model governance therefore focuses on assumptions, not merely code. Each material behavioural assumption needs a definition, segmentation, evidence, owner, validation, sensitivity and stress treatment. A model can calculate perfectly and still be wrong because it gives contractual certainty to behaviour that disappears in stress.
+
+### Flow
+
+```text
+Contractual position
+    ↓
+Behavioural assumption set
+    ↓
+Scenario-specific effective cash flows
+    ↓
+NII / EVE / liquidity / FTP outputs
+    ↓
+Validation + stress + management challenge
+```
+
+### Where it sits
+
+```text
+Upstream:   ALM map · probability/variance/tail-risk foundations
+This:       Governed transformation from contract to expected behaviour
+Downstream: NMD model · prepayment · commitments · stress testing · FTP
+```
+
+### Ownership
+
+| Role | Produces / challenges |
+| :--- | :--- |
+| Treasury / ALM | economic specification and use |
+| Model development / analytics | estimation and implementation |
+| Business | product behaviour evidence |
+| Independent model risk / risk | validation and challenge |
+| ALCO / relevant committee | material assumptions and overlays within policy |
+
+### Permanent rule
+
+If a metric depends materially on customer behaviour, the assumption is part of the risk position, not a technical footnote.
+
+### Permanent trap
+
+Calling a behavioural estimate “the maturity” as though it were contractual fact. It is a governed hypothesis that can fail precisely when stress changes customer incentives.
+
+### Jurisdiction variants
+
+No delta in mechanism. Regulatory frameworks differ in the constraints, reporting and prescribed parameters applied to behavioural models.
+
+<Recall
+  q="What is the single most important modelling idea in this pack?"
+  a="For behavioural products, the model is the assumption set that converts legal cash flows into effective cash flows."
+/>
+
+<Recall
+  q="Why must assumptions be scenario-dependent?"
+  a="Rates, competition and stress change customer incentives, so balances, prepayments and drawdowns need not behave as in the base case."
+/>

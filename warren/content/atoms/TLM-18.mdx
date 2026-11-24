@@ -1,0 +1,137 @@
+---
+id: TLM-18
+title: Cash-flow ladders and liquidity gaps
+type: mechanism
+domain: treasury-alm
+subdomain: liquidity-risk
+one_screen: >-
+  A liquidity ladder places expected cash inflows and outflows into the periods
+  in which cash must actually move, then shows discrete and cumulative funding
+  gaps. Unlike a repricing gap, it cares about settlement cash; unlike LCR, it
+  can use institution-specific buckets and behavioural assumptions across
+  horizons longer or shorter than 30 days.
+prerequisites:
+  - TLM-03
+  - TLM-17
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, *Guidelines on Liquidity Risk Management, Liquidity
+      Risk Monitoring Tools and LCR Disclosure Standards*,
+      DBOD.BP.BC.No.56/21.04.098/2012-13, 7 November 2012.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *The PRA’s approach to supervising
+      liquidity and funding risks*, SS24/15, January 2026; effective 20 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, *Regulation YY —
+      Enhanced Prudential Standards for Bank Holding Companies and Foreign
+      Banking Organizations*, 12 CFR 252.34, as amended 1 November 2019.
+    url: null
+    accessed: null
+  - label: >-
+      European Parliament and Council, *Regulation (EU) No 575/2013 on
+      prudential requirements for credit institutions and investment firms*,
+      consolidated 1 January 2026.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+For each time bucket:
+
+Liquidity gap_i = cash inflows_i − cash outflows_i
+
+Cumulative liquidity gap_n = sum of Liquidity gap_i through bucket n
+
+| Input | Contractual starting point | Behavioural/stress adjustment |
+| :--- | :--- | :--- |
+| Deposits | legal withdrawal/maturity | runoff profile |
+| Loans | scheduled receipts | prepayment, delinquency where relevant |
+| Wholesale funding | maturity | rollover assumption |
+| Commitments | no funded cash today | drawdown assumption |
+| Derivatives | contractual settlements | margin/collateral calls |
+| Asset monetisation | not a contractual inflow | haircut + execution timing |
+
+A cumulative deficit says the bank must bridge cash by that horizon. It does not say the bank will fail: available buffers and credible funding actions may cover it.
+
+### Flow
+
+```text
+Contractual cash schedule
+    ↓
+Behavioural assumptions
+    ↓
+Cash inflow/outflow buckets
+    ↓
+Discrete gaps
+    ↓
+Cumulative gap
+    ↓
+Compare with counterbalancing capacity
+```
+
+### Where it sits
+
+```text
+Upstream:   Behavioural model · liquidity inventory
+This:       Time profile of cash mismatch
+Downstream: LCR · NSFR contrast · survival horizon · CFP
+```
+
+### Permanent rule
+
+Liquidity measurement must follow expected cash timing, not simply accounting maturity labels.
+
+### Never confuse [Liquidity gap] and [Repricing gap]
+
+**Liquidity gap** — cash entering minus cash leaving in a period.
+
+---
+
+**Repricing gap** — rate-sensitive assets minus liabilities resetting in a period.
+
+### Permanent trap
+
+Assuming every maturing wholesale liability rolls because it usually does. Rollover is a behavioural funding assumption and should deteriorate in relevant stresses.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI’s liquidity-risk framework requires the Statement of Structural Liquidity and permits behavioural placement of cash flows. It prescribes short-bucket cumulative mismatch tolerance architecture and separate foreign-currency/overseas reporting.
+
+#### UK (PRA)
+PRA liquidity supervision supplements LCR with cash-flow mismatch and firm-specific liquidity assessment, including Pillar 2 liquidity tools.
+
+#### EU
+No mechanism delta. CRR/EBA reporting and supervisory frameworks prescribe liquidity reporting beyond the simple LCR ratio.
+
+#### US
+Regulation YY requires covered bank holding companies to project short- and long-term cash flows, include behavioural assumptions and identify discrete and cumulative mismatches.
+
+<Recall
+  q="What does a cumulative negative liquidity gap mean?"
+  a="By that horizon, projected cash outflows exceed inflows and the deficit must be covered by usable liquidity or funding actions."
+/>
+
+<Recall
+  q="Why is wholesale rollover not a contractual inflow?"
+  a="It depends on future market and counterparty willingness, so it is a behavioural funding assumption."
+/>

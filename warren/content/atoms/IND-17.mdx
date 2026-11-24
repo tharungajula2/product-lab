@@ -1,0 +1,104 @@
+---
+id: IND-17
+title: 'Lending Data Rails: GSTN, ULI and the OCEN Boundary'
+type: concept
+domain: india-lending
+subdomain: co-lending-and-data-tech
+one_screen: >-
+  India's lending stack increasingly separates data access from credit
+  decisioning. GST and other public or financial data can feed underwriting
+  through consented or authorised rails, while the Unified Lending Interface, or
+  ULI, standardises access to multiple data sources; OCEN is best treated as
+  adjacent open credit-enablement infrastructure, not as an RBI-regulated
+  lender.
+prerequisites:
+  - IND-16
+  - DAT-05
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, public communications on Unified Lending Interface
+      and frictionless credit.
+    url: null
+    accessed: null
+  - label: >-
+      India Stack and ecosystem materials on Open Credit Enablement Network;
+      regulatory status and 2026 adoption details UNVERIFIED as at 31 August
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Goods and Services Tax Network, applicable consented data-sharing
+      arrangements for financial services.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+| Component | Role in lending |
+| :--- | :--- |
+| GSTN and other source systems | Originate verified business or public-sector data |
+| AA ecosystem | Carries consented financial information |
+| ULI | Provides a standardised interface for lenders to access permitted data sources |
+| OCEN | Open protocol approach for connecting borrower-facing platforms and lenders |
+| Bank/NBFC | Performs underwriting, sanctions credit and owns the loan |
+
+```text
+Permitted source data
+    ↓
+Consent or authorised access
+    ↓
+Standardised data rail
+    ↓
+Lender underwriting
+    ↓
+Credit decision by regulated lender
+```
+
+ULI and OCEN do not remove the need for a regulated lender, KFS, underwriting governance or customer consent. They reduce friction in data collection and offer distribution.
+
+The precise 2026 production status and instrument reference for every ULI/OCEN component is not established in this pack as at 31 August 2026. No unverified rollout statistic or mandatory-adoption claim is stated.
+
+### Where it sits
+
+```text
+Upstream:   AA consent · Public data
+This:       Lending data rails
+Downstream: Underwriting · Digital origination · Credit decision
+```
+
+### Permanent rule
+
+A data rail can accelerate lending, but it does not itself sanction credit or absorb borrower default risk.
+
+### Never confuse [ULI] and [Lender]
+
+**ULI** — infrastructure for standardised access to permitted lending data.
+
+---
+
+**Lender** — the regulated entity that decides, contracts and owns the credit exposure.
+
+### Jurisdiction variants
+
+No within-India delta in the infrastructure concept; actual participation depends on each entity's technical and regulatory eligibility.
+
+<Recall
+  q="What problem does ULI solve?"
+  a="It reduces fragmented data-access friction by giving lenders a standardised way to retrieve permitted information for underwriting."
+/>
+
+<Recall
+  q="Does OCEN or ULI allow an unregulated app to become a lender?"
+  a="No. Credit must still be extended by an entity with the legal authority to lend."
+/>

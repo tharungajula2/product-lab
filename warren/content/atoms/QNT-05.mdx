@@ -1,0 +1,96 @@
+---
+id: QNT-05
+title: Rare Defaults and Class Imbalance
+type: concept
+domain: quantitative
+subdomain: statistical-foundations-and-sampling
+one_screen: >-
+  Default is often a rare event relative to non-default, especially in
+  high-quality portfolios. That imbalance changes what accuracy means, how much
+  information each event contributes and how unstable estimates become; a model
+  can look excellent by predicting the majority class while learning almost
+  nothing about default.
+prerequisites:
+  - QNT-02
+  - QNT-03
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources: []
+import_source: 09_QNT_statistics_ml.md
+---
+### Core mechanism
+
+| Consequence of rarity | Credit effect |
+| :--- | :--- |
+| Majority dominance | Overall accuracy can be high even with poor default detection |
+| Sparse-event uncertainty | Default-rate and coefficient estimates become noisy |
+| Thin segments | Some grades or bins contain too few defaults for stable estimation |
+| Threshold sensitivity | Small cutoff changes can move many non-defaults and few defaults |
+| Metric dependence | Precision changes strongly with prevalence even when ranking ability is unchanged |
+
+```text
+100,000 loans
+    ↓
+1,000 defaults + 99,000 non-defaults
+    ↓
+Predict every loan non-default
+    ↓
+99 percent accuracy
+    ↓
+Zero defaults detected
+```
+
+Rare-event learning is an information problem, not merely a data-volume problem. Ten million non-defaults cannot substitute perfectly for a small number of defaults because the event observations carry the information about how the default class differs.
+
+### Where it sits
+
+```text
+Upstream:   Label horizon · Portfolio quality · Event definition
+This:       Class prevalence · Sparse events · Imbalance
+Downstream: Resampling · Confidence intervals · Precision-recall analysis
+```
+
+### Formula
+
+```text
+Default prevalence = number of defaults / total labelled observations
+Accuracy = correct predictions / total predictions
+```
+
+### Permanent rule
+
+Always interpret classification performance together with event prevalence. A metric that ignores class composition can hide failure on the event the credit model exists to distinguish.
+
+### Never confuse [Rare event] and [Small dataset]
+
+**Rare event** - the outcome of interest is scarce relative to the other class.
+
+---
+
+**Small dataset** - the total number of observations is limited. A dataset can be enormous and still contain too few defaults for a narrow segment.
+
+### Permanent trap
+
+Using raw accuracy as the headline measure for a default model. In an imbalanced portfolio, a trivial majority-class rule can achieve impressive accuracy without useful risk discrimination.
+
+### Jurisdiction variants
+
+No delta. Class imbalance is a property of the data-generating process, not the regulator.
+
+<Recall
+  q="Why can 99 percent classification accuracy be useless in a loan book?"
+  a="If only 1 percent of borrowers default, predicting non-default for everyone already achieves 99 percent accuracy while detecting no defaults."
+/>
+
+<Recall
+  q="What becomes unstable first when defaults are sparse inside a segment?"
+  a="Event-rate estimates and fitted relationships for that segment become uncertain because very few observations identify the default class."
+/>

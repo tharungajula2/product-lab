@@ -1,0 +1,91 @@
+---
+id: TEC-01
+title: 'Lending Data Grain, Keys, and Row Meaning'
+type: concept
+domain: technical
+subdomain: sql-querying-and-window-functions
+one_screen: >-
+  A lending table is meaningful only when you can say what one row represents.
+  Before writing a join or aggregate, fix the grain, identify the key that
+  should be unique at that grain, and distinguish customer, facility, account,
+  payment, schedule, and snapshot records.
+prerequisites: []
+see_also:
+  - CR-02
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 10_TEC_sql_python.md
+---
+### Core mechanism
+
+Use one mental schema throughout the pack:
+
+```sql
+SELECT account_id, reporting_date, outstanding_balance, days_past_due
+FROM loan_snapshots
+WHERE reporting_date = '2026-08-31';
+```
+
+Here `loan_snapshots` has grain **one row per account per reporting date**. The key is therefore `(account_id, reporting_date)`, not `account_id` alone. Other tables have different grains: `customers` is one row per customer; `facilities` is one row per facility; `loan_accounts` is one row per account; `repayment_schedule` is one row per account per due date; `payments` is one row per payment event identified by `payment_id`; `customer_risk` is one row per customer per effective-dated risk record. `finance_balances` is the comparison source used only for reconciliation, at account and reporting-date grain.
+
+A key question comes before every calculation: if two rows share the business identifier, are they duplicates or legitimate repeated observations? Two `loan_snapshots` rows for the same account on different month-ends are expected. Two rows for the same account and same reporting date are a duplicate at the declared grain.
+
+```sql
+SELECT account_id, reporting_date, COUNT(*) AS row_count
+FROM loan_snapshots
+GROUP BY account_id, reporting_date
+HAVING COUNT(*) &gt; 1;
+```
+
+The same logic protects monetary measures. If `outstanding_balance` is stored at account-month grain, any operation that changes that grain can change the total unless the transformation is deliberate.
+
+### Where it sits
+
+```text
+Upstream:   Lending source tables · Business identifiers
+This:       Row grain · Candidate keys · Uniqueness
+Downstream: Filtering · Joins · Aggregation · Point-in-time analysis
+```
+
+### Permanent rule
+
+State the grain in words before writing the query. A key is correct only relative to that grain.
+
+### Never confuse [Duplicate] and [Repeated observation]
+
+**Duplicate** - two or more rows occupy the same declared grain when only one should exist.
+
+---
+
+**Repeated observation** - the same entity appears legitimately at different dates, events, or child records.
+
+### Permanent trap
+
+Using `DISTINCT` to hide unexplained duplicates. It removes identical result rows but does not prove that the underlying grain or join is correct.
+
+### Jurisdiction variants
+
+No delta. Row grain and key logic do not vary by regulator.
+
+<Recall
+  q="What is the grain of a monthly loan snapshot table keyed by account and reporting date?"
+  a="One row per account per reporting date; both columns are needed to identify a unique observation."
+/>
+
+<Recall
+  q="Why is `account_id` alone not a valid key for `loan_snapshots`?"
+  a="The same account legitimately appears on many reporting dates, so `account_id` alone collapses repeated observations into apparent duplicates."
+/>
+
+<Recall
+  q="What should you test before trusting a supposed key?"
+  a="Group by the proposed key and search for counts above one; any returned row requires explanation before downstream analysis."
+/>

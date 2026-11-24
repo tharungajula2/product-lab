@@ -1,0 +1,94 @@
+---
+id: QNT-11
+title: 'Dependence, Correlation and Confounding'
+type: concept
+domain: quantitative
+subdomain: regression-and-scorecard-modelling
+one_screen: >-
+  Credit observations are rarely independent in the everyday sense: borrowers
+  share employers, regions, products and macro conditions, while borrower
+  variables also move together. Correlation measures association, confounding
+  explains how a third factor can create or distort that association, and
+  neither by itself establishes causation.
+prerequisites:
+  - QNT-08
+  - QNT-10
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 09_QNT_statistics_ml.md
+---
+### Core mechanism
+
+| Structure | Credit example | Statistical consequence |
+| :--- | :--- | :--- |
+| Positive correlation | Higher utilization and higher arrears tendency | Variables move together |
+| Negative correlation | Higher score and lower observed default rate | Variables move oppositely |
+| Common-driver dependence | Unemployment shock affects many borrowers | Loan outcomes become correlated |
+| Confounding | Income relates to both loan size and default | Apparent loan-size effect may change after controlling for income |
+| Proxy relationship | Region carries information about local economy | Predictive association need not be causal |
+
+```text
+Macro shock ↑ → borrower stress ↑ → defaults ↑
+Macro shock ↑ → utilization ↑
+Observed utilization and default therefore move together
+```
+
+Correlation can be useful for prediction even without causality, but causal language requires stronger design and assumptions. In credit models, the practical danger is to interpret a stable predictive association as a mechanism that will remain unchanged after policy, portfolio or economic conditions move.
+
+### Where it sits
+
+```text
+Upstream:   Lending variables · Event outcomes · Common macro drivers
+This:       Dependence · Correlation · Confounding
+Downstream: Regression coefficients · Multicollinearity · Generalisation
+```
+
+### Formula
+
+```text
+Correlation = covariance of X and Y / (standard deviation of X x standard deviation of Y)
+```
+
+### Permanent rule
+
+Prediction can use association; causal interpretation cannot be obtained from correlation alone.
+
+### Never confuse [Correlation] and [Causation]
+
+**Correlation** - statistical co-movement between variables.
+
+---
+
+**Causation** - changing one factor produces a change in another under a defensible causal structure.
+
+### Permanent trap
+
+Reading a regression or correlation coefficient as a policy lever. A variable may be predictive because it proxies another condition, so changing the variable itself may not change credit risk.
+
+### Jurisdiction variants
+
+No delta. Dependence and confounding are mathematical concepts.
+
+<Recall
+  q="Why do shared macro conditions matter even when a portfolio contains thousands of borrowers?"
+  a="Borrowers exposed to the same shock do not provide fully independent information, so diversification and naive uncertainty calculations can be overstated."
+/>
+
+<Recall
+  q="What does a correlation of zero establish?"
+  a="It establishes no linear correlation in the measured sample; nonlinear dependence or dependence through other variables can still exist."
+/>
+
+<Recall
+  q="How can confounding change a credit-model coefficient?"
+  a="Adding a common driver can shrink, reverse or otherwise alter the apparent effect of another variable because the original coefficient was partly carrying the confounder's association."
+/>

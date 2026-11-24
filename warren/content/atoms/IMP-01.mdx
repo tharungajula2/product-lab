@@ -1,0 +1,132 @@
+---
+id: IMP-01
+title: 'Impairment, Allowance and Write-off'
+type: concept
+domain: impairment
+subdomain: ecl-foundations
+one_screen: >-
+  Impairment recognises that a financial asset is not expected to deliver all
+  contractual value. The loss allowance measures expected non-collection; it
+  changes accounting measurement without, by itself, changing what the borrower
+  legally owes.
+prerequisites:
+  - FND-02
+  - FND-06
+  - FND-07
+  - FND-24
+  - CR-03
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: 'IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, 24 July 2014.'
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Income
+      Recognition, Asset Classification and Provisioning) Directions, 2025*,
+      DOR.STR.REC.83./21.04.048/2025-26, 28 November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Core mechanism
+
+| Object | What happens | What does not happen |
+| :--- | :--- | :--- |
+| Gross carrying amount | Contractual asset remains recorded | Borrower debt is not automatically forgiven |
+| Loss allowance | Expected credit loss is recognised | It is not a pool of capital |
+| Net carrying amount | Asset is shown net of allowance where the framework requires | Contract is not extinguished |
+| Impairment gain/loss | Change in allowance affects earnings where required | It is not the same as a cash loss |
+| Write-off | Gross asset and allowance are reduced when recovery is no longer reasonably expected | Enforcement rights need not always disappear |
+
+Performing exposure → expected loss can still exist → allowance recognised
+
+Default → expected loss usually rises → allowance rises
+
+No reasonable expectation of recovery → write-off
+
+### Where it sits
+
+```text
+Upstream:   Loan asset · Contractual cash flows · Credit risk
+This:       Impairment · Loss allowance · Write-off
+Downstream: Net carrying amount · Earnings · Regulatory capital interaction
+```
+
+### Permanent rule
+
+Impairment measures expected recoverability. It does not by itself cancel the contractual claim.
+
+### Never confuse [Loss allowance] and [Capital]
+
+**Loss allowance** — a measured reduction in the carrying amount, or a provision for an off-balance-sheet exposure, reflecting expected credit loss.
+
+---
+
+**Capital** — loss-absorbing financial resource supporting the institution against losses, including unexpected loss.
+
+They are different objects and are not substitutes.
+
+### Never confuse [Impairment] and [Default]
+
+**Impairment** — accounting or prudential recognition of expected credit loss.
+
+---
+
+**Default** — a governed credit-risk state of an obligor or facility. Impairment can exist before default.
+
+### Permanent trap
+
+“Performing” does not mean “zero allowance”. Expected-loss frameworks recognise credit loss before a borrower necessarily becomes delinquent or defaults.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Commercial banks currently use RBI’s IRACP provisioning regime; the separate RBI ECL framework starts on 1 April 2027. Ind AS-implementing NBFCs and ARCs apply Ind AS impairment subject to RBI prudential guidance.
+
+#### UK (UKEB)
+No accounting-mechanics delta: UK-adopted IFRS 9 applies the expected-credit-loss model.
+
+#### EU (European Commission)
+No accounting-mechanics delta: EU-adopted IFRS 9 applies, with EBA supervisory guidance for credit institutions.
+
+#### US (FASB)
+ASC 326 uses an allowance for credit losses but generally measures lifetime expected losses for in-scope amortised-cost assets from initial recognition.
+
+<Recall
+  q="Does an impairment allowance reduce what the borrower legally owes?"
+  a="No — it changes accounting measurement of expected recoverability, not the contractual obligation."
+/>
+
+<Recall
+  q="Can a performing loan carry an allowance?"
+  a="Yes — expected-loss frameworks recognise credit loss before default."
+/>
+
+<Recall
+  q="Is an allowance capital?"
+  a="No — allowance measures expected loss; capital is loss-absorbing resource."
+/>

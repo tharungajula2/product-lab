@@ -1,0 +1,111 @@
+---
+id: CR-15
+title: Point-in-time and through-the-cycle PD
+type: concept
+domain: credit-risk
+subdomain: risk-parameters
+one_screen: >-
+  Point-in-time and through-the-cycle describe how strongly a rating or PD
+  responds to current versus cyclical conditions. They are conditioning
+  philosophies on a spectrum, not synonyms for short-horizon and long-horizon
+  probability.
+prerequisites:
+  - CR-14
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Bank for International Settlements, Financial Stability Institute,
+      *Stability of a “through-the-cycle” rating system during a financial
+      crisis*, 8 September 2006.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE36, *IRB
+      approach: minimum requirements to use IRB approach*.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Dimension | Point-in-time tendency | Through-the-cycle tendency |
+| :--- | :--- | :--- |
+| Current borrower information | High sensitivity | Greater emphasis on persistent characteristics |
+| Current macro conditions | More direct response | Temporary cyclical effects damped |
+| Rating migration | Typically more frequent through the cycle | Typically more stable through ordinary cycles |
+| Near-term risk monitoring | Naturally responsive | Can lag rapid cyclical change if used alone |
+| Long-run calibration | May still require long-run anchoring depending on use | Does not automatically satisfy any regulatory calibration rule |
+
+A one-year PD can be PIT, TTC-like or somewhere between. Likewise, a lifetime forecast can use changing point-in-time macroeconomic paths. **Horizon and cyclical conditioning are separate axes.**
+
+### Flow
+
+```text
+Current borrower / macro conditions deteriorate
+    ↓
+PIT risk signal ↑ → PIT PD / migration ↑
+
+Cycle-neutral design ↑
+    ↓
+Cyclical responsiveness ↓ → Rating stability ↑
+```
+
+### Where it sits
+
+```text
+Upstream:   Rating drivers · Macroeconomic information · Calibration philosophy
+This:       Choose degree of current-condition sensitivity
+Downstream: PD movement · Rating migration · Pricing · Provisioning · Stress analysis
+```
+
+### Permanent rule
+
+PIT/TTC describes sensitivity to current and cyclical conditions; it does not by itself specify the PD horizon.
+
+### Never confuse [Point-in-time] and [Short horizon]
+
+**Point-in-time** — strong conditioning on information and conditions at the observation date.
+
+---
+
+**Short horizon** — a forecast interval; it says nothing by itself about how cyclical information enters the model.
+
+### Never confuse [Through-the-cycle] and [Long-run average PD]
+
+**Through-the-cycle** — a rating philosophy designed to damp temporary cyclical movements.
+
+---
+
+**Long-run average PD** — a calibration concept; averaging observed defaults is not by itself a TTC rating system.
+
+### Permanent trap
+
+Calling a multi-year average default rate “TTC” without examining rating assignment, macro sensitivity and calibration confuses statistical smoothing with rating philosophy.
+
+### Jurisdiction variants
+
+**No delta.** Supervisors and accounting standards may require particular calibration or forward-looking treatment for specific uses, but PIT/TTC remains the same conceptual distinction.
+
+<Recall
+  q="Does TTC mean lifetime PD?"
+  a="No. TTC concerns cyclical sensitivity, not forecast horizon."
+/>
+
+<Recall
+  q="Which view usually moves more when current economic conditions deteriorate?"
+  a="Point-in-time."
+/>
+
+<Recall
+  q="Can a stable grade have a changing PD?"
+  a="Yes. Grade assignment and grade-to-PD calibration can respond differently to conditions."
+/>

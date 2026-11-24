@@ -1,0 +1,138 @@
+---
+id: IMP-14
+title: 'LGD, Recoveries and Collateral'
+type: mechanism
+domain: impairment
+subdomain: lifetime-modelling
+one_screen: >-
+  LGD translates default into loss severity. For accounting ECL it must
+  represent expected discounted shortfall after relevant borrower payments,
+  collateral or guarantee recoveries and workout costs; a prudential-capital LGD
+  may be calibrated to a different objective.
+prerequisites:
+  - IMP-04
+  - IMP-11
+  - CR-12
+  - CR-14
+  - CR-17
+see_also: []
+contrast_with:
+  - CR-16
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, Appendix A and
+      Section 5.5, 24 July 2014.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Guidance on credit risk and
+      accounting for expected credit losses*, BCBS 350, December 2015.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *Guidelines on credit institutions’ credit
+      risk management practices and accounting for expected credit losses*,
+      EBA/GL/2017/06, 12 May 2017.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Formula
+
+```text
+LGD_t = discounted loss if default occurs in period t / EAD_t
+
+Discounted loss = EAD_t - present value of eligible expected recoveries
+
+Expected recoveries = borrower collections + eligible collateral recoveries + eligible guarantee recoveries - workout costs
+
+LGD ↑ when recoveries fall, recovery timing lengthens or workout costs rise.
+
+LGD ↓ when expected recoveries rise or arrive sooner.
+```
+
+### Core mechanism
+
+Default
+    ↓
+Exposure to recover
+    ↓
+Borrower payments + collateral + guarantees
+    ↓
+Recovery timing and costs
+    ↓
+Discounted shortfall
+    ↓
+Accounting LGD
+
+### Where it sits
+
+```text
+Upstream:   Default · Collateral · Guarantees · Workout strategy
+This:       Recovery cash flows · LGD
+Downstream: Period ECL · Allowance
+```
+
+### Permanent rule
+
+Collateral changes loss severity, not the borrower’s underlying obligation to repay.
+
+### Never confuse [Accounting LGD] and [Regulatory LGD]
+
+**Accounting LGD** — calibrated to the expected-loss measurement objective at the reporting date.
+
+---
+
+**Regulatory LGD** — calibrated for prudential capital purposes and may incorporate downturn requirements, floors or other conservatism.
+
+A regulatory parameter can be a starting point. It is not automatically an accounting parameter.
+
+### Permanent trap
+
+Copying a downturn regulatory LGD unchanged into accounting ECL can import prudential conservatism into a measurement that is supposed to be an unbiased expected outcome.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current commercial-bank IRACP is not an accounting-LGD model. From 1 April 2027 banks will estimate ECL under RBI’s framework while also applying RBI prudential floors; the modelled loss and the regulatory minimum therefore remain distinct.
+
+#### UK (UKEB / PRA)
+IFRS 9 accounting LGD and prudential capital LGD have different objectives.
+
+#### EU (European Commission / EBA)
+Same accounting distinction; prudential IRB parameters remain governed separately from IFRS 9 ECL.
+
+#### US (FASB)
+CECL permits LGD-based approaches but does not prescribe them.
+
+<Recall
+  q="What makes recovery timing relevant to LGD?"
+  a="Recoveries are discounted; later cash is worth less today."
+/>
+
+<Recall
+  q="Does collateral reduce PD automatically?"
+  a="No — collateral primarily changes recovery severity rather than the borrower’s default likelihood."
+/>
+
+<Recall
+  q="Can regulatory LGD be copied unchanged into accounting ECL?"
+  a="Not without demonstrating that its calibration matches the accounting objective."
+/>

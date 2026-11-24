@@ -1,0 +1,137 @@
+---
+id: CAP-13
+title: 'Standardised Credit Risk: Exposure to RWA'
+type: mechanism
+domain: regulatory-capital
+subdomain: credit-approaches
+one_screen: >-
+  CR-01/02 → obligor and facility are different risk objects. Under the
+  standardised approach, the prudential rulebook classifies the exposure,
+  determines the regulatory exposure amount and applies prescribed risk drivers
+  and weights rather than allowing the bank's own PD/LGD model to generate the
+  core capital requirement.
+prerequisites:
+  - CR-01
+  - CR-02
+  - CAP-11
+  - CAP-12
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-01-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE20 —
+      Standardised approach: individual exposures*, CRE20, last update 10 June
+      2025, effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks — Capital
+      Charge for Credit Risk — Standardised Approach) Directions, 2026*,
+      RBI/DOR/2026-27/397, DOR.CRE.REC 5/21.06.201/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *PS1/26 — Implementation of Basel 3.1:
+      Final rules*, PS1/26, 20 January 2026.
+    url: null
+    accessed: null
+  - label: 'European Union, *Regulation (EU) 2024/1623*, CRR3, 31 May 2024.'
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      *Regulatory Capital Rules: Regulatory Capital and Standardized Approach
+      for Risk-weighted Assets*, R-1888, notice of proposed rulemaking, 19 March
+      2026.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Facility / exposure
+    ↓
+Regulatory exposure class
+    ↓
+On-balance-sheet amount
+or off-balance-sheet conversion
+    ↓
+Eligible CRM
+    ↓
+Prescribed risk driver / rating where permitted
+    ↓
+Risk weight
+    ↓
+Credit RWA
+```
+
+Standardised does not mean one weight for every exposure. Sovereigns, banks, corporates, retail, real estate, defaulted exposures and specialised lending can follow different rulebook treatments. External ratings are only one possible input and are used only where the applicable framework permits them.
+
+### Where it sits
+
+```text
+Upstream:   Exposure objects · RWA arithmetic
+This:       Standardised credit-risk engine
+Downstream: CRM · IRB comparison · output-floor benchmark
+```
+
+### Formula
+
+```text
+Credit RWA = post-CRM regulatory exposure amount × prescribed risk weight
+
+For off-balance-sheet items, the regulatory exposure amount can first require a conversion factor.
+```
+
+### Permanent rule
+
+The regulator standardises the methodology; the resulting RWA can still be highly risk-sensitive across exposure classes.
+
+### Never confuse [Standardised approach] and [External rating]
+
+**Standardised approach** — supervisor-prescribed capital methodology.
+
+---
+
+**External rating** — one permitted input for specified exposures under specified conditions.
+
+### Permanent trap
+
+Assigning one default weight to every unrated corporate exposure ignores exposure-class rules, due diligence and jurisdictional implementation.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+**As at August 2026:** RBI's final revised Standardised Approach was issued 27 April 2026 and comes into force **1 April 2027**. It is a final rule with future commencement, not a proposal.
+
+#### UK (PRA)
+**As at August 2026:** final Basel 3.1 rules are issued and commence **1 January 2027**.
+
+#### EU
+**As at August 2026:** CRR3 standardised credit-risk reforms have applied since **1 January 2025**.
+
+#### US
+**As at August 2026:** revisions issued on 19 March 2026 are proposals, not implemented rules; the comment period closed 18 June 2026 and the proposals are not finalised.
+
+<Recall
+  q="Who sets the core methodology under the standardised approach?"
+  a="The applicable prudential rulebook, not the bank's internal credit model."
+/>
+
+<Recall
+  q="Is RBI's revised SA already in force in August 2026?"
+  a="No; it is final but commences on 1 April 2027."
+/>

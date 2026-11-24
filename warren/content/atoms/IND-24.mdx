@@ -1,0 +1,110 @@
+---
+id: IND-24
+title: 'IRACP versus Ind AS 109: Parallel Regimes and Prudential Floor'
+type: delta
+domain: india-lending
+subdomain: enforcement-and-conduct
+one_screen: >-
+  For Ind AS-applicable NBFCs and HFCs, accounting impairment and RBI prudential
+  asset-quality rules run in parallel. Ind AS 109 determines the accounting ECL
+  allowance; RBI IRACP still determines prudential classification and the
+  minimum regulatory requirement, with a prescribed treatment when the
+  prudential amount is higher.
+prerequisites:
+  - IND-20
+  - IND-23
+  - IMP-03
+see_also:
+  - IMP-05
+  - IMP-20
+contrast_with: []
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Ministry of Corporate Affairs, Indian Accounting Standard 109, Financial
+      Instruments.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, prudential treatment for Ind AS-compliant NBFCs and
+      HFCs; current post-consolidation reference UNVERIFIED as at 31 August
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, future prudential ECL framework for commercial
+      banks effective 1 April 2027; exact reference UNVERIFIED here as at 31
+      August 2026.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+One-line reminder: Ind AS 109 uses forward-looking ECL and staging; those mechanics belong to IMP.
+
+```text
+Ind AS 109 ECL measured
+    ↓
+RBI prudential requirement measured separately
+    ↓
+Amounts compared under the applicable RBI framework
+    ↓
+Any prudential shortfall is handled through the prescribed reserve/floor mechanism
+```
+
+| Object | Owner | Purpose |
+| :--- | :--- | :--- |
+| ECL allowance | Ind AS 109 | Accounting impairment |
+| IRACP classification | RBI | Prudential asset-quality status |
+| Prudential minimum | RBI | Regulatory loss buffer |
+| Impairment reserve / prudential shortfall treatment | RBI framework for Ind AS entities | Prevents accounting ECL below the prudential floor from weakening regulatory protection |
+
+The exact post-consolidation entity-wise wording and reserve mechanics are UNVERIFIED here as at 31 August 2026 where not separately established. No percentage or formula is inferred.
+
+Commercial banks are in a separate transition: as at 31 August 2026 the current IRACP framework remains in force, with an RBI prudential ECL framework scheduled for 1 April 2027.
+
+### Where it sits
+
+```text
+Upstream:   Ind AS 109 ECL · IRACP provision
+This:       Parallel-regime comparison
+Downstream: Impairment reserve · Regulatory reporting
+```
+
+### Permanent rule
+
+Accounting ECL does not replace RBI prudential classification for entities that must comply with both regimes.
+
+### Never confuse [Ind AS 109 staging] and [SMA/NPA]
+
+**Ind AS 109 staging** — accounting impairment status based on credit deterioration and default concepts.
+
+---
+
+**SMA/NPA** — RBI prudential repayment-stress and non-performing classifications.
+
+### Jurisdiction variants
+
+#### Ind AS-applicable NBFCs and HFCs
+Run accounting ECL and RBI prudential requirements in parallel.
+
+#### Commercial banks
+Current IRACP remains in force on 31 August 2026; prudential ECL transition begins 1 April 2027.
+
+<Recall
+  q="If Ind AS ECL is lower than RBI's prudential requirement, which amount wins economically?"
+  a="The prudential floor cannot be ignored; the prescribed RBI shortfall or reserve treatment must bridge the difference."
+/>
+
+<Recall
+  q="Does Stage 3 automatically equal NPA?"
+  a="No. Accounting staging and RBI prudential classification are related but legally distinct regimes."
+/>

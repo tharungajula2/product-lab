@@ -1,0 +1,106 @@
+---
+id: CR-19
+title: Retail versus wholesale credit modelling
+type: concept
+domain: credit-risk
+subdomain: scorecards-and-ratings
+one_screen: >-
+  Retail credit is usually managed through large pools of comparatively
+  homogeneous exposures, making repeated statistical patterns powerful evidence.
+  Wholesale credit is usually more obligor-centred because exposures are larger,
+  populations are smaller and borrower-specific financial, structural and legal
+  information matters more.
+prerequisites:
+  - CR-01
+  - CR-02
+  - CR-14
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE30, *IRB
+      approach: overview and asset class definitions*.
+    url: null
+    accessed: null
+  - label: >-
+      Electronic Code of Federal Regulations, 12 CFR Part 217 Subpart E,
+      *Risk-Weighted Assets—Internal Ratings-Based and Advanced Measurement
+      Approaches*.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Dimension | Retail tendency | Wholesale tendency |
+| :--- | :--- | :--- |
+| Number of exposures | Large | Smaller |
+| Individual exposure size | Comparatively small | Often material |
+| Homogeneity | Higher within designed segments | Lower |
+| Primary modelling unit | Pool / segment / facility behaviour | Obligor rating plus facility analysis |
+| Data evidence | Repeated behavioural observations | Financial statements, sector, management, structure, expert judgement |
+| Default application | Can permit facility/pool treatment under applicable rules | Generally obligor-centred in Basel-style wholesale frameworks |
+
+“Retail = model” and “wholesale = judgement” is too crude. Retail systems still need policy, overrides and fraud controls; wholesale ratings can use powerful quantitative models. The difference is how much **repeatable population evidence** versus **case-specific information** can support the decision.
+
+### Flow
+
+```text
+Exposure population
+    ↓
+Size + homogeneity + data density + materiality
+    ↓
+Retail-like → Pool / segment statistical treatment
+Wholesale-like → Obligor-centred rating + facility analysis
+```
+
+### Where it sits
+
+```text
+Upstream:   Exposure type · Population size · Homogeneity · Data density · Materiality
+This:       Choose pooled statistical treatment or obligor-centred assessment
+Downstream: Segmentation · Scorecards · Ratings · PD/LGD/EAD estimation · Validation
+```
+
+### Permanent rule
+
+Choose the modelling unit and method to match the economic homogeneity, data density and materiality of the exposures.
+
+### Never confuse [Retail modelling] and [Automated lending]
+
+**Retail modelling** — pool-oriented estimation using repeated observations with similar risk characteristics.
+
+---
+
+**Automated lending** — an operational decision process; retail credit can include manual review, and wholesale credit can use automation.
+
+### Permanent trap
+
+Applying a mass-retail scorecard to a small, heterogeneous set of large corporates creates apparent statistical precision without a genuinely comparable population.
+
+### Jurisdiction variants
+
+**No delta in the economic logic.** Regulatory definitions determine which exposures qualify for retail or wholesale treatment and can impose size, pooling or management criteria.
+
+<Recall
+  q="Why is statistical modelling especially natural in retail portfolios?"
+  a="Large numbers of similar exposures create repeatable observations."
+/>
+
+<Recall
+  q="Why does wholesale analysis rely more on borrower-specific evidence?"
+  a="Each exposure can be material and the population of truly comparable obligors is smaller and more heterogeneous."
+/>
+
+<Recall
+  q="Does wholesale modelling exclude quantitative models?"
+  a="No. Models can be central, but case-specific information and judgement usually carry more weight."
+/>

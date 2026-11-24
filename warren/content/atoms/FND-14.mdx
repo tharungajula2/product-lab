@@ -1,0 +1,129 @@
+---
+id: FND-14
+title: NPV and Discounted Cash Shortfalls
+type: mechanism
+domain: foundation
+subdomain: time-value
+one_screen: >-
+  Net present value (NPV) aggregates dated amounts only after translating them
+  to one valuation date. When a loss methodology discounts expected cash
+  shortfalls, **probability determines how much is expected; discounting
+  determines what the timing of that expected amount is worth today.**
+prerequisites:
+  - FND-08
+  - FND-11
+  - FND-13
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, paragraph B5.5.44 and
+      related application guidance.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, *Frequently Asked
+      Questions on the Current Expected Credit Losses Methodology* (
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks — Income
+      Recognition, Asset Classification and Provisioning) Directions, 2025*, 28
+      November 2025.
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+
+
+### Formula
+
+```text
+NPV = sum of [CF_t / (1 + r)^t] across all t
+NPV = net present value at the chosen valuation date
+CF_t = signed cash flow at time t
+r = discount rate per stated period
+t = number of consistent periods to each cash flow
+
+Probability weighting and discounting are separate operations: probability changes the expected amount; discounting changes the value of its timing.
+```
+
+### Flow
+
+```text
+Possible cash shortfalls
+    ↓
+Probability-weight where methodology requires
+    ↓
+Place on expected dates
+    ↓
+Discount where methodology requires
+    ↓
+Sum at reporting / valuation date
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-08 Loss recognition · FND-11 PV · FND-13 EIR
+This:       NPV · Timing of expected shortfalls
+Downstream: ECL methods · Valuation · Credit-risk measurement
+```
+
+### Permanent rule
+
+Do not mix uncertainty and time value into one unexplained adjustment. They are separate operations even when one framework embeds both in a single measurement process.
+
+### Never confuse [Nominal shortfall] and [Present value of shortfall]
+
+**Nominal shortfall** — difference in cash amounts at the future date.
+
+---
+
+**Present value of shortfall** — that amount translated to the valuation date under the applicable discount rule.
+
+### Permanent trap
+
+Exporting one framework's discounting rule into another framework because both use “expected credit loss” language.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Scheduled commercial-bank provisioning follows RBI prudential directions rather than an assumption that IFRS 9 EIR discounting governs bank IRACP provisioning.
+
+#### UK
+For entities applying UK-adopted IFRS 9, expected credit losses are discounted to the reporting date using the EIR determined at initial recognition or an approximation, subject to IFRS 9's instrument-specific rules.
+
+#### EU
+The same IFRS 9 principle applies where EU-adopted IFRS 9 governs the accounts.
+
+#### US
+CECL permits multiple reasonable estimation methods that achieve the Topic 326 objective; a discounted-cash-flow method is not mandatory in every case.
+
+<Recall
+  q="Why does the date of a shortfall matter?"
+  a="Discounting can give the same nominal amount a different present value at different dates."
+/>
+
+<Recall
+  q="Is probability weighting the same as discounting?"
+  a="No. Probability changes the expected amount; discounting changes the value of its timing."
+/>
+
+<Recall
+  q="Does CECL require one universal discounted-cash-flow method?"
+  a="No. Topic 326 permits multiple reasonable methods that achieve its measurement objective."
+/>

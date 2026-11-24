@@ -1,0 +1,107 @@
+---
+id: IND-08
+title: 'PSL Achievement, PSLCs and Shortfalls'
+type: mechanism
+domain: india-lending
+subdomain: iracp-npa-norms
+one_screen: >-
+  A bank can meet PSL through qualifying assets on its own book and, where
+  permitted, through the Priority Sector Lending Certificate market. PSLCs move
+  regulatory achievement between banks without transferring the underlying loan,
+  so credit risk and PSL compliance must be kept conceptually separate.
+prerequisites:
+  - IND-06
+  - IND-07
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Reserve Bank of India, Priority Sector Lending - Targets and
+      Classification Directions, 2025, RBI/FIDD/2024-25/128, 24 March 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Second Amendment to Priority Sector Lending -
+      Targets and Classification Directions, 2025, RBI/2026-27/232, 7 August
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Guidelines for Priority Sector Lending
+      Certificates, as incorporated into the current PSL framework.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+```text
+Qualifying PSL loan originated
+    ↓
+Loan remains on originating lender's balance sheet
+    ↓
+PSL achievement measured against target
+    ↓
+Surplus achievement may support PSLC sale
+    ↓
+Deficit bank may buy PSLC achievement without buying the loan
+```
+
+| Object | What transfers? | What stays? |
+| :--- | :--- | :--- |
+| Loan sale/assignment | Economic asset and agreed credit risk | Depends on transaction structure |
+| PSLC | PSL achievement for the specified certificate category | Underlying loan and borrower credit risk stay with originator |
+
+PSLCs exist in category forms aligned to the RBI framework. They allow a bank that is short in one target or sub-target to buy achievement from another institution that has excess qualifying lending.
+
+Where an institution still has a shortfall after permitted adjustments, the RBI framework can require contribution or placement into specified development or financial-inclusion arrangements. Exact current shortfall mechanics depend on entity and the 2025 Directions as amended.
+
+### Where it sits
+
+```text
+Upstream:   PSL target · Eligible exposure
+This:       PSL achievement management
+Downstream: Compliance reporting · Shortfall treatment
+```
+
+### Never confuse [PSLC] and [Loan sale]
+
+**PSLC** — a regulatory certificate transferring PSL achievement.
+
+---
+
+**Loan sale** — a transaction transferring an economic loan asset or interest in it.
+
+### Permanent rule
+
+Buying a PSLC does not make the buyer the creditor of the underlying borrower.
+
+### Permanent trap
+
+Using PSLC purchases as evidence that the buyer has acquired the corresponding credit exposure. The regulatory achievement moves; the loan does not.
+
+### Jurisdiction variants
+
+#### Banks eligible for PSLC participation
+Certificate use follows the current RBI PSL framework and the category of shortfall.
+
+#### Entities outside the PSLC framework
+No certificate treatment should be inferred merely because the entity makes priority-sector-like loans.
+
+<Recall
+  q="What problem does a PSLC solve?"
+  a="It lets a bank transfer PSL achievement to another bank without transferring the underlying credit asset."
+/>
+
+<Recall
+  q="Does a PSLC purchaser take the originating bank's borrower default risk?"
+  a="No. The underlying loan remains with the originator unless a separate asset-transfer transaction occurs."
+/>

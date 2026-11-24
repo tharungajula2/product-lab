@@ -1,0 +1,122 @@
+---
+id: CAP-18
+title: IRB Constraints and Specialised Lending
+type: mechanism
+domain: regulatory-capital
+subdomain: mitigation
+one_screen: >-
+  Internal estimates are not allowed to fall without limit or to be used for
+  every exposure. Basel constrains IRB through parameter floors, minimum data
+  and estimation rules, exposure-class restrictions and, for qualifying
+  specialised lending, a supervisory slotting route that classifies transaction
+  quality rather than relying on an ordinary corporate PD/LGD treatment.
+prerequisites:
+  - CAP-16
+  - CAP-17
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE32 — IRB
+      approach: risk components*, CRE32, effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE33 — IRB
+      approach: supervisory slotting approach for specialised lending*, CRE33,
+      effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE36 — IRB
+      approach: minimum requirements to use IRB approach*, CRE36, last update 8
+      December 2022, effective 1 January 2023.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Internal estimate
+    ↓
+Regulatory eligibility and scope
+    ↓
+Input floor / parameter constraint
+    ↓
+Permitted regulatory input
+    ↓
+IRB function
+    ↓
+RWA
+```
+
+Specialised lending branch:
+
+```text
+Project / object finance exposure
+    ↓
+Qualifies for supervisory slotting?
+    ↓
+Assess prescribed transaction factors
+    ↓
+Assign supervisory category
+    ↓
+Prescribed risk-weight / EL treatment
+```
+
+Input floors operate before the risk-weight function. The output floor in CAP-19 operates after risk calculations at aggregate RWA level. Slotting is also different from an external rating: it is a prudential classification under the specialised-lending framework.
+
+### Where it sits
+
+```text
+Upstream:   IRB function · specialised-lending exposure
+This:       Input constraints and slotting
+Downstream: Modelled RWA · output-floor comparison
+```
+
+### Permanent rule
+
+Regulatory modelling is bounded twice: first through model scope and input constraints, then through the aggregate output floor.
+
+### Never confuse [Input floor] and [Output floor]
+
+**Input floor** — lower bound or constraint on a model parameter before the risk-weight calculation.
+
+---
+
+**Output floor** — aggregate lower bound on model-based RWA relative to standardised RWA.
+
+### Never confuse [Slotting category] and [External rating]
+
+**Slotting category** — supervisory classification of qualifying specialised lending.
+
+---
+
+**External rating** — assessment issued by an eligible external credit assessment institution.
+
+### Permanent trap
+
+Calling 72.5% a "PD floor" moves an aggregate RWA backstop into the wrong stage of the calculation.
+
+### Jurisdiction variants
+
+No delta in the conceptual distinctions. IRB scope, parameter floors and specialised-lending implementation depend on local transposition and permissions.
+
+<Recall
+  q="When does an input floor operate?"
+  a="Before the IRB function, by constraining a permitted model input."
+/>
+
+<Recall
+  q="What is the core action in supervisory slotting?"
+  a="Assigning qualifying specialised lending to a prescribed supervisory quality category."
+/>

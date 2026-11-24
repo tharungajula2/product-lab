@@ -1,0 +1,101 @@
+---
+id: BA-09
+title: 'Scope: In, Out, Assumed and Deferred'
+type: mechanism
+domain: business-analysis
+subdomain: brd-functional-specs-and-user-stories
+one_screen: >-
+  Scope is a boundary around the outcome, not a list of things the project
+  happens to discuss. A bank change is controllable only when in-scope
+  obligations, explicit exclusions, assumptions and deliberately deferred work
+  are all visible enough that later discovery cannot masquerade as an old
+  commitment.
+prerequisites:
+  - BA-02
+  - BA-05
+  - BA-08
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 11_BA_business_analysis.md
+---
+### Core mechanism
+
+Four categories prevent most scope disputes.
+
+| Category | Meaning | Required discipline |
+| :--- | :--- | :--- |
+| In scope | Must be delivered in this change | Trace to requirements and acceptance |
+| Out of scope | Explicitly excluded | State why and confirm no mandatory outcome depends on it |
+| Assumed | Treated as true for current planning | Name owner and resolution date |
+| Deferred | Valid need intentionally moved to later delivery | Record authority, consequence and target owner |
+
+Scope should be bounded by business outcomes and affected capabilities, not by documents. "All fields in report X" is not sufficient if the change also alters upstream approval, reconciliation or production support.
+
+Use interfaces as scope tests: what enters the changed process, what leaves it, and which team owns each side? A system can be technically out of scope but operationally dependent on the change. That dependency belongs in impact analysis even if no build is planned there.
+
+```text
+Mandate -&gt; Scope boundary -&gt; Requirements baseline
+                     |
+                     -&gt; Exclusions · Assumptions · Deferrals
+```
+
+### Where it sits
+
+```text
+Upstream:   Mandate · Problem framing · Stakeholder decisions
+This:       Scope boundary · Exclusions · Assumptions · Deferrals
+Downstream: Requirements · Impact analysis · Change control
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Produces | BA structures scope and records boundary decisions |
+| Approves | Sponsor or accountable business owner approves scope baseline |
+| Consumes | Delivery, finance, governance, testing and operations use it to control commitments |
+| Independently challenges | Risk or compliance challenge exclusions that may undermine mandatory obligations |
+
+### Permanent rule
+
+An exclusion is safe only if its effect on the required outcome is understood. "Out of scope" cannot be used to make a dependency disappear.
+
+### Never confuse [Out of scope] and [Deferred]
+
+**Out of scope** - not part of the committed change.
+
+---
+
+**Deferred** - a recognised need intentionally postponed, with an owner and consequence.
+
+### Permanent trap
+
+Using assumptions as permanent scope shortcuts. An unresolved assumption can invalidate estimates, design and testing; if it matters, it needs an owner and resolution date.
+
+### Jurisdiction variants
+
+No delta.
+
+<Recall
+  q="Why record out-of-scope items?"
+  a="It prevents implied commitments and reveals excluded items that are still dependencies."
+/>
+
+<Recall
+  q="What makes a deferral controlled?"
+  a="It has an authorised decision, stated consequence, named owner and later delivery destination."
+/>
+
+<Recall
+  q="Why can an out-of-scope system still appear in impact analysis?"
+  a="Its code may stay unchanged while its inputs, outputs, timing or users are affected."
+/>

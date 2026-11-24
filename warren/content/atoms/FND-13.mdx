@@ -1,0 +1,115 @@
+---
+id: FND-13
+title: Effective Interest Rate
+type: mechanism
+domain: foundation
+subdomain: time-value
+one_screen: >-
+  The effective interest rate (EIR) is the single rate that makes the present
+  value of a specified future cash-flow stream equal to a specified carrying
+  amount or price. It compresses amount, timing, interest, and qualifying fees
+  or costs into one internally consistent yield **for the cash-flow definition
+  being used**.
+prerequisites:
+  - FND-11
+  - FND-12
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, Appendix A, definitions
+      of effective interest rate and effective interest method.
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+
+
+### Formula
+
+```text
+P = sum of [CF_t / (1 + i)^t] across all t
+P = specified initial carrying amount
+CF_t = relevant cash flow at time t
+i = effective interest rate per period
+t = cash-flow timing in consistent periods
+
+Solve for i.
+
+The cash-flow definition matters: changing which fees, premiums, discounts, or transaction costs belong in CF_t can change the solved rate.
+```
+
+### Flow
+
+```text
+Define initial amount
+    ↓
+Define included future cash flows
+    ↓
+Place each on timeline
+    ↓
+Solve rate making PV = initial amount
+    ↓
+Effective interest rate
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-11 PV · FND-12 Rate conventions
+This:       Single yield solving a PV equality
+Downstream: Interest recognition · Discounted cash shortfalls · Valuation
+```
+
+### Permanent rule
+
+EIR has meaning only with a specified cash-flow definition. Change the included cash flows or timing and the solved rate can change.
+
+### Never confuse [Coupon rate] and [Effective interest rate]
+
+**Coupon rate** — contractual rate or formula used to determine stated interest payments.
+
+---
+
+**Effective interest rate** — the rate solving the relevant present-value equation.
+
+### Never confuse [Effective interest rate] and [Current market yield]
+
+**Effective interest rate** — rate defined by the specified initial carrying amount and cash flows.
+
+---
+
+**Current market yield** — return implied by today's market price and expectations; it can move after origination.
+
+### Permanent trap
+
+Using the contractual coupon as EIR without checking price, fees, transaction costs, premiums, discounts, or payment timing.
+
+### Jurisdiction variants
+
+**No delta.** The rate-solving mathematics is universal. Accounting frameworks determine the exact cash-flow set and how a resulting EIR is subsequently used.
+
+<Recall
+  q="What equation defines EIR?"
+  a="PV of the specified future cash flows equals the specified initial amount."
+/>
+
+<Recall
+  q="Must EIR equal coupon?"
+  a="No. Included fees, price differences, costs, and timing can make the solved EIR differ."
+/>
+
+<Recall
+  q="Why can two EIR calculations differ for the same contract?"
+  a="They may use different included cash flows or timing conventions."
+/>

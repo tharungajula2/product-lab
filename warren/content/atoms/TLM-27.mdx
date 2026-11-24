@@ -1,0 +1,119 @@
+---
+id: TLM-27
+title: Matched-maturity FTP and the transfer curve
+type: mechanism
+domain: treasury-alm
+subdomain: systemic-and-jurisdictions
+one_screen: >-
+  Matched-maturity FTP prices an exposure against the internal cost or value of
+  funding with a comparable **effective** tenor rather than against one average
+  funding rate. The transfer curve should represent marginal balance-sheet
+  economics: what the next unit of funding or stable funding value costs now,
+  not what historical liabilities happened to cost.
+prerequisites:
+  - TLM-26
+  - TLM-25
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      *Interagency Guidance on Funds Transfer Pricing Related to Funding and
+      Contingent Liquidity Risks*, SR 16-3, 1 March 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Financial Stability Institute, *Liquidity transfer pricing: a guide to
+      better practice*, FSI Occasional Paper No. 10, December 2011.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+Conceptual transfer rate:
+
+FTP tenor rate ≈ reference term rate + bank funding/liquidity premium
+
+Then add a distinct contingent-liquidity charge where the product can generate stressed cash needs.
+
+| Product | FTP mapping |
+| :--- | :--- |
+| Bullet five-year loan | five-year effective funding point |
+| Amortising loan | weighted cash-flow strip / blended tenor |
+| Short trade asset | short point consistent with effective life |
+| Term deposit | credit for effective stable funding supplied |
+| NMD | behavioural replication, not contractual overnight rate |
+
+Matched-maturity does **not** mean treasury externally issues a bond for each loan. It is an internal pricing representation while actual funding is optimised at portfolio level.
+
+### Flow
+
+```text
+Product cash flows
+    ↓
+Effective funding tenor
+    ↓
+Marginal FTP curve point / strip
+    ↓
+Transfer charge or credit
+    ↓
+Business margin
+```
+
+### Where it sits
+
+```text
+Upstream:   FTP purpose and incentives · funding strategy
+This:       Tenor-sensitive marginal internal funding price
+Downstream: Behavioural/contingent FTP · product pricing · ALCO
+```
+
+### Formula
+
+```text
+Business asset spread = customer yield − matched-maturity FTP charge
+
+Business deposit spread = matched-maturity FTP credit − customer deposit rate
+
+Effective tenor ↑ → FTP generally reflects the economics of committing funding for longer, rather than automatically staying at the overnight rate.
+```
+
+### Permanent rule
+
+Funding cost follows effective cash-flow tenor, not the accounting period in which product profit is reported.
+
+### Never confuse [Matched-maturity FTP] and [Matched external funding]
+
+**Matched-maturity FTP** — internal pricing against comparable tenor economics.
+
+---
+
+**Matched external funding** — actually borrowing externally with cash flows mirroring an asset; this is not required transaction by transaction.
+
+### Permanent trap
+
+Using average historical funding cost because it reconciles neatly to the general ledger. Average cost can make today’s incremental asset decision look profitable even when replacing the funding would be much more expensive.
+
+### Jurisdiction variants
+
+No delta. Curve construction is institution-specific; the economic principle is universal.
+
+<Recall
+  q="Why is marginal funding cost usually more decision-useful than historical average cost?"
+  a="It better represents the economics of adding or retaining the next unit of balance-sheet exposure."
+/>
+
+<Recall
+  q="Does matched-maturity FTP require the bank to issue matching external debt for every loan?"
+  a="No — it prices the tenor internally while treasury funds the aggregate portfolio."
+/>

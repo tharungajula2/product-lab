@@ -1,0 +1,139 @@
+---
+id: IMP-04
+title: Credit Loss as a Discounted Cash Shortfall
+type: mechanism
+domain: impairment
+subdomain: ecl-foundations
+one_screen: >-
+  Under IFRS 9, the accounting target is the present value of contractual cash
+  that will not be collected, including loss caused by delayed collection. PD,
+  LGD and EAD are ways to estimate that target; they are not its definition.
+prerequisites:
+  - IMP-03
+  - FND-08
+  - FND-10
+  - FND-11
+  - CR-17
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, Appendix A and
+      Section 5.5, 24 July 2014.
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Core mechanism
+
+| Input | Measurement role |
+| :--- | :--- |
+| Contractual cash flows | Establish what is due |
+| Expected borrower payments | Reduce the shortfall |
+| Eligible recoveries | Reduce the shortfall when expected to be realised |
+| Recovery timing and costs | Change present value of collections |
+| Effective interest rate | Discounts shortfalls to the reporting date |
+
+### Flow
+
+```text
+Contractual cash flows due
+    ↓
+Cash flows expected to be received
+    ↓
+Shortfall in amount and / or timing
+    ↓
+Discount to reporting date
+    ↓
+Credit loss
+```
+
+### Formula
+
+```text
+Credit loss = PV of contractual cash flows due - PV of cash flows expected to be received
+
+PV of contractual cash flows due = present value of payments owed under the contract.
+
+PV of cash flows expected to be received = present value of expected borrower payments plus eligible expected recoveries.
+
+Discount rate = the effective interest rate required by the applicable measurement rules.
+
+Credit loss ↑ when expected collections fall, expected recovery is delayed, recovery costs rise or discounting reduces distant recoveries more heavily.
+```
+
+### Where it sits
+
+```text
+Upstream:   Contractual cash flows · Expected recoveries · EIR
+This:       Discounted cash shortfall
+Downstream: ECL engine · LGD · Allowance
+```
+
+### Permanent rule
+
+Timing is part of credit loss. Receiving the same nominal cash much later can still create a loss.
+
+### Never confuse [Credit loss] and [Fair-value loss]
+
+**Credit loss** — expected contractual cash shortfall attributable to credit risk.
+
+---
+
+**Fair-value loss** — market-value movement that can contain interest-rate, liquidity, credit and other effects.
+
+### Permanent trap
+
+Treating PD × LGD × EAD as the accounting definition can make the implementation drive the objective. The model must reproduce the required loss concept, not redefine it.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current commercial-bank IRACP is rule-based rather than an Ind AS 109 discounted-cash-shortfall model. RBI’s bank framework from 1 April 2027 introduces ECL measurement and EIR mechanics.
+
+#### UK (UKEB)
+No delta from IFRS 9.
+
+#### EU (European Commission)
+No delta from IFRS 9.
+
+#### US (FASB)
+CECL aims to reflect the net amount expected to be collected but permits several estimation techniques; discounted cash flow is not mandatory for every asset.
+
+<Recall
+  q="What is the fundamental IFRS 9 credit-loss object?"
+  a="The discounted expected contractual cash shortfall."
+/>
+
+<Recall
+  q="Can late receipt create credit loss even if nominal principal is eventually collected?"
+  a="Yes — delay reduces present value even when the nominal amount is ultimately received."
+/>
+
+<Recall
+  q="Is PD × LGD × EAD the IFRS 9 definition of ECL?"
+  a="No — it is one modelling architecture for estimating the required loss quantity."
+/>

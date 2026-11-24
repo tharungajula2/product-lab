@@ -1,0 +1,153 @@
+---
+id: IMP-17
+title: 'Validation, Backtesting and Staging Challenge'
+type: procedure
+domain: impairment
+subdomain: governance-and-jurisdictions
+one_screen: >-
+  Validation asks whether ECL is conceptually sound, correctly implemented and
+  performing appropriately. Backtesting is one component; staging needs separate
+  challenge because a good PD model can still produce late lifetime-loss
+  recognition.
+prerequisites:
+  - IMP-11
+  - IMP-12
+  - IMP-13
+  - IMP-14
+  - IMP-16
+  - FND-18
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *Thematic feedback on accounting for IFRS
+      9 expected credit losses (ECL)*, Ref: none stated, 30 September 2025.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *Guidelines on credit institutions’ credit
+      risk management practices and accounting for expected credit losses*,
+      EBA/GL/2017/06, 12 May 2017.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, FDIC, NCUA and OCC,
+      *Interagency Policy Statement on Allowances for Credit Losses*, SR 20-12,
+      8 May 2020, revised 21 April 2023.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Core mechanism
+
+| Validation layer | What is challenged |
+| :--- | :--- |
+| Conceptual soundness | Accounting objective and portfolio economics |
+| Data | Completeness, accuracy, representativeness |
+| Implementation | Code, transformations, mappings, aggregation |
+| PD | Discrimination, calibration, term structure, realised defaults |
+| LGD | Recovery amount, timing, costs, realised severity |
+| EAD | Drawdown, amortisation, exposure-at-default behaviour |
+| Staging | Migration timing, SICR triggers, rebuttals, cure |
+| Scenario / overlay | Sensitivity, weights, omitted risk, double-counting |
+| Governance | Approval, limitations, change control, challenge |
+
+### Flow
+
+```text
+Model design
+    ↓
+Independent conceptual review
+    ↓
+Implementation verification
+    ↓
+Performance testing
+    ↓
+Backtesting
+    ↓
+Staging challenge
+    ↓
+Findings
+    ↓
+Remediate · recalibrate · redevelop · monitor
+```
+
+### Where it sits
+
+```text
+Upstream:   ECL models · Staging rules · Data · Overlays
+This:       Validation · Backtesting · Independent challenge
+Downstream: Model approval · Remediation · Allowance confidence
+```
+
+### Ownership
+
+| Role | Produces / challenges |
+| :--- | :--- |
+| Model owner | Model, data, documentation |
+| Independent validation | Conceptual and quantitative challenge |
+| Finance / credit risk | Use and interpretation |
+| Internal audit | Framework and control assurance |
+| Board / committees | Oversight of material models and findings |
+
+### Permanent rule
+
+Validation tests the model against its intended use, not merely whether the developer’s calculation can be reproduced.
+
+### Never confuse [Backtesting] and [Validation]
+
+**Backtesting** — compares predictions with realised outcomes.
+
+---
+
+**Validation** — broader independent challenge of design, implementation, performance and use.
+
+### Permanent trap
+
+A plausible aggregate allowance can hide offsetting PD, LGD, EAD or staging errors. “Total ECL looks reasonable” is not validation.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI’s bank ECL framework from 1 April 2027 establishes model governance, independent validation and post-implementation backtesting.
+
+#### UK (PRA)
+PRA’s 2025 thematic feedback emphasises monitoring, validation and model operating boundaries.
+
+#### EU (EBA)
+EBA/GL/2017/06 sets expectations for sound ECL methodology and governance.
+
+#### US (Federal Reserve / FDIC / OCC / NCUA)
+Interagency guidance expects periodic validation independent of credit approval and allowance estimation, including conceptual soundness, monitoring and output analysis.
+
+<Recall
+  q="Is backtesting enough to validate an ECL model?"
+  a="No — validation also covers conceptual design, implementation, governance and intended use."
+/>
+
+<Recall
+  q="What does staging validation test?"
+  a="Whether lifetime-ECL treatment starts and ends at the right time."
+/>
+
+<Recall
+  q="Why can aggregate ECL look right while the model is wrong?"
+  a="Component errors can offset each other."
+/>

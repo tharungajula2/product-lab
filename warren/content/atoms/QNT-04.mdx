@@ -1,0 +1,96 @@
+---
+id: QNT-04
+title: Reject Inference
+type: mechanism
+domain: quantitative
+subdomain: statistical-foundations-and-sampling
+one_screen: >-
+  A lender observes repayment outcomes for booked applicants but normally not
+  for applicants it rejected. Reject inference addresses this missing-outcome
+  problem, but no statistical technique can recover rejected applicants' true
+  performance without assumptions about how approval relates to risk.
+prerequisites:
+  - QNT-01
+  - QNT-03
+  - CR-02
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources: []
+import_source: 09_QNT_statistics_ml.md
+---
+### Core mechanism
+
+CR owns the credit approval decision. QNT owns the inference problem produced when that decision determines whose outcomes become observable.
+
+| Approach | Statistical idea | Main assumption or weakness |
+| :--- | :--- | :--- |
+| Approved-only model | Fit only where outcomes exist | Estimates performance conditional on historical approval |
+| Reweighting | Give approved cases weights representing similar rejected cases | Requires observable variables to explain selection sufficiently |
+| Augmentation | Infer expected outcomes for rejects from a preliminary model | Can reinforce the preliminary model's errors |
+| Parceling-style assignment | Allocate synthetic good/bad outcomes within score bands | Strong assumption about rejected performance inside each band |
+| External outcome data | Link rejects to later bureau or market performance | Coverage and outcome definitions may differ |
+
+```text
+Applications
+    ↓
+Historical approval rule
+    ↓
+Approved → repayment outcome observed
+Rejected → repayment outcome missing
+    ↓
+Inference requires assumptions about missing outcomes
+```
+
+The missingness is usually not random. Low-scoring applicants are rejected precisely because the lender believes their risk differs, so treating rejects as if they were a random subset of approved cases is structurally wrong.
+
+### Where it sits
+
+```text
+Upstream:   Application population · Historical approval rule · Selection bias
+This:       Missing rejected outcomes · Inference assumptions
+Downstream: Score development · Population calibration · Policy change analysis
+```
+
+### Formula
+
+```text
+Weighted loss = sum over observed cases of weight x case loss
+```
+
+### Permanent rule
+
+Reject inference is assumption management, not hidden-data recovery. State what makes the missing rejected outcomes inferable before trusting the result.
+
+### Never confuse [Missing at random] and [Missing by credit policy]
+
+**Missing at random** - outcome absence can be explained without dependence on the unseen outcome after conditioning on observed information.
+
+---
+
+**Missing by credit policy** - outcome absence is created by a decision rule designed around perceived risk, making naive missing-data assumptions fragile.
+
+### Permanent trap
+
+Calling synthetic bad/good assignments "observed performance". They are model-based imputations and should remain distinguishable from realized repayment outcomes.
+
+### Jurisdiction variants
+
+No delta. The identification problem is mathematical; lending and fair-treatment constraints on how models are used sit outside this atom.
+
+<Recall
+  q="Why is reject inference needed in application credit modelling?"
+  a="Historical repayment labels exist mainly for approved applicants, while the model may be intended to rank a broader future application population that includes applicants unlike those historically booked."
+/>
+
+<Recall
+  q="What is the central weakness shared by reject-inference methods?"
+  a="They must assume something about unobserved rejected outcomes, and those assumptions cannot be proven from the approved-only performance data itself."
+/>

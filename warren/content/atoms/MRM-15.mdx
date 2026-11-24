@@ -1,0 +1,119 @@
+---
+id: MRM-15
+title: 'Independent Validation: Mandate, Independence and Timing'
+type: mechanism
+domain: model-risk
+subdomain: validation-and-metrics
+one_screen: >-
+  Independent validation asks whether the model is reliable enough for its
+  intended use, what limitations remain, and what controls or corrective actions
+  are required. Independence is substantive, not ceremonial: validators need
+  technical competence, objective incentives, access to evidence and
+  organisational standing to challenge the model owner effectively.
+prerequisites:
+  - MRM-09
+  - MRM-14
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Federal Reserve Board, FDIC and OCC, Supervisory Guidance on Model Risk
+      Management, Federal Reserve SR 26-2 and OCC Bulletin 2026-13, 17 April
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+  - label: 'European Central Bank, ECB Guide to internal models, 28 July 2025.'
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Draft Guidance on Regulatory Principles for Model
+      Risk Management, Press Release 2026-2027/528, 24 June 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+```text
+Validation mandate
+    ↓
+Independent access to model, data and documentation
+    ↓
+Critical analysis and testing
+    ↓
+Reliability + limitations + required actions
+    ↓
+Validation opinion
+    ↓
+Approval decision
+```
+
+| Independence dimension | What good looks like |
+| :--- | :--- |
+| Organisational | Validation is not controlled by model development or use |
+| Incentives | Validator is not rewarded for getting the model approved |
+| Expertise | Validator can understand and challenge the model's methods |
+| Access | Validator can obtain data, code, documentation and users |
+| Standing | Findings can reach decision-makers and delay or restrict use |
+| Scope | Validation can extend testing when developer evidence is weak |
+
+Timing should be risk-based. First-use validation is the normal control point; material changes, emerging weaknesses or changing conditions can trigger renewed validation. A fixed calendar alone is insufficient because a stable low-risk model and a rapidly changing material model should not receive identical attention.
+
+### Where it sits
+
+```text
+Upstream:   Developer evidence · Model tier · Governance roles
+This:       Independent validation mandate and timing
+Downstream: Validation work programme · Findings · Approval
+```
+
+### Permanent rule
+
+Validation must be able to reach an unfavourable conclusion without organisational pressure to approve the model.
+
+### Never confuse [Validation independence] and [Physical separation]
+
+**Validation independence** - sufficient objectivity, expertise, authority and freedom from conflicting incentives to challenge the model.
+
+---
+
+**Physical separation** - different desks, teams or reporting lines. It may support independence but does not guarantee it.
+
+### Permanent trap
+
+Using an annual validation calendar as proof of control. Frequency should respond to purpose, materiality, methodology, model change, data limitations and emerging evidence.
+
+### Jurisdiction variants
+
+| Jurisdiction | Timing / frequency | Independence / status |
+| :--- | :--- | :--- |
+| US | Scales with use, materiality, methodology, change, data limits and constraints. | Usually pre-use; urgent early use needs limits, stakeholder communication and heightened monitoring. |
+| UK | Proportionate to model risk. | Principle 4: independent validation, effective challenge, separation from development/use. |
+| EU | Ongoing assessment commensurate with prudential-model risk. | Independent validation embedded in CRR/ECB governance. |
+| IN | Proposed pre/post-deployment, after modifications/triggers and periodically. | All models; draft as at August 2026, not final. |
+
+<Recall
+  q="Why can a validator be organisationally separate yet not truly independent?"
+  a="Separation fails if incentives, access or escalation power still discourage challenge. Independence requires the practical ability to reach and defend an adverse conclusion."
+/>
+
+<Recall
+  q="What is the correct principle for validation timing?"
+  a="First-use validation is the normal gate, but subsequent timing should follow model risk, changes and new evidence rather than a blind fixed cadence."
+/>

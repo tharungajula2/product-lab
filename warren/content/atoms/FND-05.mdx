@@ -1,0 +1,122 @@
+---
+id: FND-05
+title: 'Capital, Liquidity and Solvency'
+type: concept
+domain: foundation
+subdomain: bank-mechanics
+one_screen: >-
+  Capital, liquidity, and solvency answer different questions. **Capital absorbs
+  losses; liquidity enables payments when due; solvency concerns whether the
+  value of assets is sufficient relative to obligations.** Confusing them hides
+  the two distinct ways a bank can fail: loss of value and loss of payment
+  capacity.
+prerequisites:
+  - FND-01
+  - FND-02
+  - FND-04
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework — CAP: Definition
+      of capital*, current framework (
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework — LCR: Liquidity
+      Coverage Ratio*, current framework (
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework — NSF: Net Stable
+      Funding Ratio*, current framework.
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+| Question | Concept | Failure mode |
+| :--- | :--- | :--- |
+| Can losses be absorbed? | Capital | Losses exhaust loss-absorbing resources |
+| Can obligations be paid on time? | Liquidity | Usable cash/settlement resources are insufficient when needed |
+| Are assets worth enough relative to obligations? | Solvency | Economic asset value falls below obligations |
+
+Accounting equity and regulatory capital are related but not identical. Prudential frameworks apply eligibility criteria, deductions, and adjustments when deciding what counts as regulatory capital.
+
+A solvent bank can still be illiquid: it may own valuable long-dated assets but lack immediately usable settlement resources. An institution can also hold cash and still be insolvent if total asset value is below total obligations.
+
+### Flow
+
+```text
+Asset loss
+    ↓
+Equity / eligible capital absorbs loss
+    ↓
+Loss capacity falls
+
+Payment outflow
+    ↓
+Liquid resources used
+    ↓
+Payment capacity falls
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-01 Equity · FND-02 Funding · FND-04 Earnings
+This:       Loss absorption · Payment capacity · Solvency
+Downstream: Prudential capital · Liquidity standards · Risk appetite · Supervision
+```
+
+### Permanent rule
+
+A balance-sheet resource can improve more than one resilience dimension, but the dimensions remain conceptually separate.
+
+### Never confuse [Capital] and [Liquidity]
+
+**Capital** — loss-absorbing financial resources defined under accounting or prudential rules.
+
+---
+
+**Liquidity** — capacity to meet cash and settlement obligations when they fall due.
+
+### Never confuse [Equity] and [Regulatory capital]
+
+**Equity** — the accounting residual.
+
+---
+
+**Regulatory capital** — the prudential measure after eligibility rules, deductions, and adjustments.
+
+### Permanent trap
+
+Calling a bank “well capitalised” because it has a large cash balance. Cash is an asset; capital describes loss absorption.
+
+### Jurisdiction variants
+
+**No delta.** Calibration and legal definitions vary, but capital, liquidity, and solvency remain distinct concepts in every jurisdiction.
+
+<Recall
+  q="Which concept answers “can the bank pay today?”"
+  a="Liquidity."
+/>
+
+<Recall
+  q="Which answers “can losses be absorbed?”"
+  a="Capital."
+/>
+
+<Recall
+  q="Can a solvent bank become illiquid?"
+  a="Yes. Positive net worth does not guarantee usable cash when obligations fall due."
+/>

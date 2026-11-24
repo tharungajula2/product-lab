@@ -1,0 +1,104 @@
+---
+id: FND-17
+title: Quantiles and Tail Risk
+type: concept
+domain: foundation
+subdomain: risk-language
+one_screen: >-
+  A quantile is a threshold in a distribution associated with a cumulative
+  probability. Tail risk concerns the outcomes beyond an extreme threshold, so a
+  high quantile can locate the edge of a tail without telling you how severe the
+  tail becomes.
+prerequisites:
+  - FND-15
+  - FND-16
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      National Institute of Standards and Technology, *NIST/SEMATECH e-Handbook
+      of Statistical Methods*, percentile and distributional-shape material
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+Let L be a loss variable. A 99th-percentile loss quantile is a level at or below which approximately 99% of modelled loss outcomes fall under the stated convention, leaving approximately 1% beyond it in a continuous setting.
+
+```text
+Lower loss                                      Higher loss
+0 ----------------------------------------------------→
+|&lt;---------------- about 99% ----------------&gt;| tail |
+                                               ^
+                                               |
+                                         99% quantile
+```
+
+Two distributions can share the same 99% quantile while having radically different outcomes in the worst 1%. The quantile therefore answers **where the tail begins for the chosen probability level**, not **how bad every tail outcome is**.
+
+| Change | Effect on interpretation |
+| :--- | :--- |
+| Confidence level changes | Threshold changes |
+| Horizon changes | Distribution changes |
+| Model/data changes | Estimated threshold can change |
+| Tail shape changes | Severity beyond threshold can change even if quantile is similar |
+
+### Where it sits
+
+```text
+Upstream:   FND-15 Probability · FND-16 Dispersion
+This:       Percentile threshold · Tail region
+Downstream: Unexpected loss · VaR-style measures · Stress and capital concepts
+```
+
+### Permanent rule
+
+A quantile is a distribution threshold, never a hard cap on possible outcomes.
+
+### Never confuse [Quantile] and [Maximum loss]
+
+**Quantile** — threshold associated with a cumulative probability.
+
+---
+
+**Maximum loss** — greatest possible or defined loss under a separate assumption; it is not implied by a percentile.
+
+### Never confuse [High confidence] and [Low probability of any loss]
+
+**High-confidence quantile** — leaves a small probability of outcomes beyond the stated threshold.
+
+---
+
+**Probability of any loss** — probability that loss is greater than zero, which is a different question.
+
+### Permanent trap
+
+Saying a 99% loss quantile means “there is only a 1% chance of losing money”. It means roughly 1% of modelled outcomes exceed that particular loss threshold.
+
+### Jurisdiction variants
+
+**No delta.** Quantiles and probability tails are mathematical concepts.
+
+<Recall
+  q="What lies beyond a 99% loss quantile in a continuous model?"
+  a="Approximately 1% of modelled outcomes."
+/>
+
+<Recall
+  q="Is the 99% quantile the maximum loss?"
+  a="No. Outcomes beyond the quantile remain possible and can be much more severe."
+/>
+
+<Recall
+  q="Why can two portfolios with the same quantile have different tail risk?"
+  a="Their loss distributions beyond the threshold can differ."
+/>

@@ -1,0 +1,100 @@
+---
+id: BA-18
+title: 'The Immovable Deadline: Scope, Resources and Risk'
+type: mechanism
+domain: business-analysis
+subdomain: testing-uat-and-cutover
+one_screen: >-
+  When a required implementation date cannot move, time stops being the
+  balancing variable. The programme must make explicit choices among mandatory
+  outcome, discretionary scope, sequencing, credible capacity and accepted risk
+  rather than pretending the original plan remains achievable.
+prerequisites:
+  - BA-02
+  - BA-09
+  - BA-15
+  - BA-17
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 11_BA_business_analysis.md
+---
+### Core mechanism
+
+Protect the mandatory outcome first; then choose among delivery levers without hiding their cost.
+
+```text
+Fixed date + Pressure -&gt; Reassess work -&gt; Protect mandatory outcome -&gt; Choose credible lever -&gt; Escalate residual risk
+```
+
+| Lever | Valid use | Boundary |
+| :--- | :--- | :--- |
+| De-scope | Discretionary, separable work | Mandatory obligations stay mandatory |
+| Re-sequence | Stages preserve the required end-state | Incomplete dependency is not a harmless phase |
+| Add resources | Work is parallelisable and capacity arrives in time | Onboarding and coordination can consume the gain |
+| Simplify | Simpler design still meets requirement and controls | Lower quality is not simplification |
+| Temporary control | Exposure is understood, time-bounded and owned | Workaround is not the target state |
+| Escalate | No credible plan meets date and obligation | Red status exposes the conflict; it does not solve it |
+| Decision pack | Authority must choose | Show requirement, outcome, control, dependency, evidence gap, owner and decision date |
+
+This makes consequences comparable and prevents "protect the date" from becoming permission to conceal unfinished mandatory work.
+
+### Where it sits
+
+```text
+Upstream:   Fixed mandate · Current scope · Delivery status · Dependencies
+This:       Scope-capacity-risk trade-off
+Downstream: Change decisions · Test focus · Readiness · Residual-risk acceptance
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Produces | BA frames scope and consequence options; project management supplies delivery capacity and schedule evidence |
+| Approves | Sponsor and relevant business or risk authorities approve trade-offs within mandate |
+| Consumes | Delivery, testing and operations execute the revised priorities |
+| Independently challenges | Control functions challenge weakened controls, unsupported deferrals or residual risk |
+
+### Permanent rule
+
+A fixed deadline does not make all other constraints disappear. It forces earlier, clearer decisions about what is protected, what is deferred and who owns the resulting risk.
+
+### Never confuse [Priority] and [Mandatory scope]
+
+**Priority** - the order in which work should receive attention.
+
+---
+
+**Mandatory scope** - the minimum outcome that must be delivered for the governing obligation to be satisfied.
+
+### Permanent trap
+
+Adding people as the default recovery plan. Late capacity helps only where work can be separated, knowledge transfer is feasible and coordination cost does not consume the gain.
+
+### Jurisdiction variants
+
+No delta. The actual date or externally required evidence can vary by authority; the delivery discipline does not.
+
+<Recall
+  q="What is protected first under a fixed-date squeeze?"
+  a="The mandatory outcome and essential controls; discretionary scope is challenged first."
+/>
+
+<Recall
+  q="When can a temporary manual control be valid?"
+  a="When exposure, operation, evidence, exit date and ownership are explicit and time-bounded."
+/>
+
+<Recall
+  q="Why can added resources fail to recover time?"
+  a="Sequential work, scarce expertise, onboarding and coordination can leave the critical path unchanged."
+/>

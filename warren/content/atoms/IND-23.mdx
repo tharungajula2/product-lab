@@ -1,0 +1,92 @@
+---
+id: IND-23
+title: RBI Regulatory Provisioning
+type: mechanism
+domain: india-lending
+subdomain: enforcement-and-conduct
+one_screen: >-
+  RBI prudential provisioning attaches a minimum loss buffer to an exposure's
+  regulatory classification and security position. The provision is not the same
+  object as an accounting ECL allowance, even where both respond to the same
+  borrower deterioration.
+prerequisites:
+  - IND-22
+  - IMP-03
+see_also:
+  - IMP-01
+contrast_with: []
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Reserve Bank of India, Prudential Norms on Income Recognition, Asset
+      Classification and Provisioning pertaining to Advances, 1 April 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, entity-wise prudential Directions issued 28
+      November 2025; exact post-consolidation provisioning schedules UNVERIFIED
+      as at 31 August 2026.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+| Prudential input | Effect on required provision |
+| :--- | :--- |
+| Standard versus NPA status | NPA generally attracts higher minimum provisioning |
+| Sub-standard/doubtful/loss class | More severe or seasoned classes attract stronger provisioning |
+| Secured versus unsecured portion | Realisable security can affect the applicable minimum |
+| Time spent in doubtful status | Seasoning can increase the required provision |
+| Entity type | Banks, NBFCs, HFCs and cooperative banks can sit on different schedules |
+
+The applicable provisioning percentages sit in the current entity-wise RBI Directions. The exact post-consolidation reference and full percentage schedule for every entity are not established here as at 31 August 2026. They remain UNVERIFIED rather than being copied from the legacy pack.
+
+That means this atom teaches the invariant mechanism without inventing a number: classification, security and seasoning determine the prudential floor. A lender may hold a higher provision under internal policy or accounting rules.
+
+One-line reminder: ECL measurement and staging belong to IMP.
+
+### Where it sits
+
+```text
+Upstream:   IRACP asset class · Security assessment
+This:       Prudential minimum provision
+Downstream: P&amp;L/capital effects · Ind AS comparison · Resolution
+```
+
+### Permanent rule
+
+RBI prudential provisions are minimum regulatory requirements; a lower accounting estimate does not automatically eliminate the prudential floor.
+
+### Never confuse [Prudential provision] and [ECL allowance]
+
+**Prudential provision** — RBI-prescribed minimum buffer linked to the prudential classification framework.
+
+---
+
+**ECL allowance** — accounting impairment measured under Ind AS 109 for entities to which it applies.
+
+### Jurisdiction variants
+
+#### Commercial banks
+Apply the bank provisioning schedule in the current entity-wise IRACP Directions.
+
+#### NBFCs and HFCs
+Apply the applicable entity-wise prudential schedule; exact post-consolidation references and percentages are UNVERIFIED here as at 31 August 2026.
+
+<Recall
+  q="What three variables most directly drive an IRACP provision?"
+  a="Regulatory asset class, the secured/unsecured or realisable-security position, and the applicable seasoning rule."
+/>
+
+<Recall
+  q="Why are no legacy percentages repeated here?"
+  a="RBI reorganised the prudential Directions, and unverified percentages are deliberately omitted rather than guessed."
+/>

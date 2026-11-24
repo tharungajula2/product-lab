@@ -1,0 +1,118 @@
+---
+id: CR-17
+title: Exposure at default and credit conversion factors
+type: mechanism
+domain: credit-risk
+subdomain: risk-parameters
+one_screen: >-
+  Exposure at default estimates or prescribes how much is exposed when default
+  occurs, not how much is drawn today. Credit conversion factors translate
+  undrawn or contingent amounts into exposure, making pre-default utilisation
+  behaviour part of credit risk.
+prerequisites:
+  - CR-03
+  - CR-07
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE32, *IRB
+      approach: risk components*.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE36, *IRB
+      approach: minimum requirements to use IRB approach*.
+    url: null
+    accessed: null
+  - label: 'Electronic Code of Federal Regulations, 12 CFR 217.101, *Definitions*.'
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Facility component | Credit question |
+| :--- | :--- |
+| Current drawn amount | What is already exposed? |
+| Undrawn commitment | How much can still be drawn before default? |
+| Contingent item | What amount can crystallise into a claim? |
+| Accrued interest/fees | What additional amount may be outstanding at default under the chosen basis? |
+| Limit cancellation / draw-stop behaviour | How much future drawdown is actually possible? |
+
+For a fully drawn amortising loan, EAD can be close to expected balance at default. For cards, overdrafts and revolving commitments, distressed borrowers may draw further before failure, so current utilisation can materially understate EAD.
+
+### Flow
+
+```text
+Current drawn amount + Undrawn / contingent amount
+    ↓
+Apply drawdown / CCF logic
+    ↓
+Additional pre-default exposure
+    ↓
+EAD at default
+```
+
+### Where it sits
+
+```text
+Upstream:   Facility limit · Drawn balance · Undrawn amount · Behaviour · Default date
+This:       Convert relevant off-balance / undrawn amount → add to default exposure
+Downstream: Expected loss · LGD denominator · Regulatory RWA · Limit analysis
+```
+
+### Formula
+
+```text
+Teaching decomposition:
+
+`CCF = additional pre-default drawing / undrawn amount at reference date`
+
+`EAD = current drawn amount + CCF × undrawn amount`
+
+CCF ↑ → EAD ↑, all else equal. This is not a universal regulatory formula; applicable frameworks prescribe treatment by exposure type and approach.
+```
+
+### Permanent rule
+
+EAD is anchored to the default event. Current balance is an input, not the definition.
+
+### Never confuse [EAD] and [Current utilisation]
+
+**EAD** — exposure expected or prescribed at default.
+
+---
+
+**Current utilisation** — amount drawn now, often expressed relative to the facility limit.
+
+### Permanent trap
+
+Estimating revolving-credit loss on today’s balance while LGD is measured against default-date exposure creates a denominator mismatch and usually understates drawdown risk.
+
+### Jurisdiction variants
+
+**No delta in the mechanism.** Regulatory conversion factors, modelling permissions and off-balance-sheet exposure rules differ by jurisdiction and prudential approach.
+
+<Recall
+  q="Why can EAD exceed today’s drawn balance?"
+  a="Further drawings or contingent claims can arise before default."
+/>
+
+<Recall
+  q="What does a CCF convert?"
+  a="An eligible undrawn or contingent amount into credit exposure under the stated method."
+/>
+
+<Recall
+  q="Why must the EAD reference date be preserved in model data?"
+  a="CCF depends on the undrawn amount and available limit before default, not only the final balance."
+/>

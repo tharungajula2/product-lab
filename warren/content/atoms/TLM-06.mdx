@@ -1,0 +1,99 @@
+---
+id: TLM-06
+title: Where IRRBB comes from
+type: mechanism
+domain: treasury-alm
+subdomain: irrbb-and-mismatches
+one_screen: >-
+  IRRBB is one structural risk with several mechanisms: repricing mismatch,
+  yield-curve shape, basis and optionality. Closing one mechanism does not close
+  the others, so an apparently “matched” banking book can still move materially
+  in earnings or economic value.
+prerequisites:
+  - TLM-05
+  - TLM-02
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Interest rate risk in the banking
+      book*, Basel Framework SRP31, updated 16 July 2024, effective 1 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Application guidance on interest
+      rate risk in the banking book*, Basel Framework SRP98, updated 16 July
+      2024, effective 1 January 2026.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Mechanism | What is mismatched | Typical failure of intuition |
+| :--- | :--- | :--- |
+| Repricing / gap risk | reset timing | fixed asset funded by fast-reset liability |
+| Yield-curve risk | movement at different tenors | hedge works for parallel move but not twist |
+| Basis risk | different indices / bases | both sides float, but not one-for-one |
+| Optionality risk | cash-flow amount/timing changes with behaviour | prepayment or deposit behaviour changes in scenario |
+
+A three-month floating asset and three-month floating liability can have almost no timing gap and still have basis risk if one references a different benchmark or reprices with different conventions. A five-year fixed loan and five-year fixed funding can appear maturity matched but retain optionality if the borrower can prepay.
+
+### Flow
+
+```text
+Banking-book positions
+    ↓
+Repricing + curve + basis + option exposures
+    ↓
+Scenario changes cash flows / discount rates / margins
+    ↓
+NII and economic value change
+```
+
+### Where it sits
+
+```text
+Upstream:   Banking-book perimeter · ALM map
+This:       Economic sources of IRRBB
+Downstream: NII/EVE dual view · gaps · duration · behavioural options · stress
+```
+
+### Permanent rule
+
+Matching reset dates removes only timing gap risk; curve, basis and option risks can remain.
+
+### Never confuse [Repricing risk] and [Basis risk]
+
+**Repricing risk** — rates reset at different times.
+
+---
+
+**Basis risk** — rates reset on different reference bases that do not move together, even when timing is similar.
+
+### Permanent trap
+
+Calling two floating-rate positions a hedge because they share the same tenor. Index, spread behaviour, floors, caps and reset conventions can leave material residual exposure.
+
+### Jurisdiction variants
+
+No delta. Basel and major national frameworks recognise the same underlying mechanisms; prescribed shocks and measurement constraints vary.
+
+<Recall
+  q="What four mechanisms create IRRBB?"
+  a="Repricing, yield-curve, basis and optionality risk."
+/>
+
+<Recall
+  q="Why can a matched contractual maturity still leave IRRBB?"
+  a="Rates may reset differently and behavioural options can change the effective cash flows."
+/>

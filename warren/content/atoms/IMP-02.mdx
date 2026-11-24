@@ -1,0 +1,135 @@
+---
+id: IMP-02
+title: Three Expected-Loss Architectures
+type: delta
+domain: impairment
+subdomain: ecl-foundations
+one_screen: >-
+  IFRS 9, US CECL and RBI provisioning answer the same economic question—how
+  much credit loss should be recognised now—but they do not use the same
+  recognition architecture. Learn the framework before learning the calculation.
+prerequisites:
+  - IMP-01
+  - FND-19
+  - FND-20
+  - FND-21
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: 'IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, 24 July 2014.'
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Deferral of Implementation of Indian Accounting
+      Standards (Ind AS)*, RBI/2018-2019/146, DBR.BP.BC.No.29/21.07.001/2018-19,
+      22 March 2019.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Implementation of Indian Accounting Standards*,
+      RBI/2019-20/170, DOR (NBFC).CC.PD.No.109/22.10.106/2019-20, 13 March 2020.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Core mechanism
+
+| Framework | Initial performing exposure | Deteriorated exposure | Credit-impaired/defaulted exposure |
+| :--- | :--- | :--- | :--- |
+| IFRS 9 | Stage 1: 12-month ECL | Stage 2: lifetime ECL after SICR | Stage 3: lifetime ECL |
+| US CECL | Lifetime expected loss | Re-estimated lifetime loss | Re-estimated lifetime loss |
+| RBI commercial banks: current | IRACP classification and prescribed provisioning | IRACP rules | NPA classification and prescribed provisioning |
+| RBI commercial banks: from 1 Apr 2027 | Stage 1: 12-month ECL, subject to prudential floors | Stage 2: lifetime ECL | Stage 3: lifetime ECL, with NPA rules retained |
+| Ind AS-implementing NBFCs / ARCs | Ind AS 109 ECL | Ind AS 109 ECL | Ind AS 109 ECL, plus RBI prudential safeguards |
+
+### Flow
+
+```text
+Economic credit risk
+    ↓
+Applicable accounting / prudential framework
+    ↓
+Recognition horizon
+    ↓
+Measurement method
+    ↓
+Loss allowance / provision
+    ↓
+Earnings and capital interaction
+```
+
+### Where it sits
+
+```text
+Upstream:   Accounting framework · Prudential framework · Entity type
+This:       IFRS 9 · CECL · RBI IRACP / RBI ECL
+Downstream: Staging · Measurement horizon · Provision · Capital effects
+```
+
+### Permanent rule
+
+Similar terminology does not make two frameworks equivalent. Recognition horizon, staging, scope and prudential floors can create materially different allowances on the same economics.
+
+### Never confuse [Accounting standard] and [Prudential provisioning regime]
+
+**Accounting standard** — determines financial-statement recognition and measurement.
+
+---
+
+**Prudential provisioning regime** — regulatory requirements designed for safety and soundness, which may prescribe floors or classifications beyond accounting measurement.
+
+### Permanent trap
+
+Calling CECL “IFRS 9 without stage labels” misses the central difference: CECL generally recognises lifetime expected loss from initial recognition instead of waiting for SICR.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Three tracks coexist: current bank IRACP, Ind AS for applicable NBFCs/ARCs, and the final RBI bank ECL framework effective 1 April 2027.
+
+#### UK (UKEB)
+UK-adopted IFRS 9 supplies the accounting architecture.
+
+#### EU (European Commission / EBA)
+EU-adopted IFRS 9 supplies accounting measurement; EBA guidance overlays supervisory expectations.
+
+#### US (FASB)
+ASC 326 CECL uses lifetime expected-loss recognition for in-scope amortised-cost assets without an IFRS 9 SICR gateway.
+
+<Recall
+  q="Which framework starts an ordinary performing asset with 12-month ECL?"
+  a="IFRS 9, and RBI’s bank ECL framework from 1 April 2027."
+/>
+
+<Recall
+  q="Which framework generally starts with lifetime expected loss?"
+  a="US CECL."
+/>
+
+<Recall
+  q="Are Indian commercial banks currently applying Ind AS 109?"
+  a="No — RBI deferred bank Ind AS implementation, so current bank provisioning remains under IRACP."
+/>

@@ -1,0 +1,102 @@
+---
+id: DAT-01
+title: Risk Data as an Enterprise Discipline
+type: concept
+domain: risk-data
+subdomain: bcbs239-and-aggregation
+one_screen: >-
+  Risk data management is the discipline of making risk information reliable
+  enough to steer a bank, not merely storing data or producing reports. It
+  connects governed source data to aggregation, decisions, internal risk
+  reporting and supervisory reporting, with evidence that the chain can still
+  work under stress.
+prerequisites: []
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Principles for effective risk data
+      aggregation and risk reporting, BCBS 239, 9 January 2013.
+    url: null
+    accessed: null
+  - label: >-
+      European Central Bank Banking Supervision, Guide on effective risk data
+      aggregation and risk reporting, reference number not stated, 3 May 2024.
+    url: null
+    accessed: null
+import_source: 07_DAT_risk_data_reporting.md
+---
+### Core mechanism
+
+```text
+Business events and positions
+    ↓
+Source data and reference data
+    ↓
+Governed definitions, ownership and controls
+    ↓
+Risk data aggregation
+    ↓
+Risk reports and regulatory returns
+    ↓
+Decisions, challenge and supervisory action
+```
+
+A risk-data framework therefore controls four linked questions:
+
+| Question | Control objective |
+| :--- | :--- |
+| What does the datum mean? | Common definition, metadata and glossary |
+| Where did it come from? | Authoritative source and lineage |
+| Can it be relied on? | Data quality rules, reconciliation and issue management |
+| Who is accountable? | Owner, steward, producer, consumer and challenge roles |
+
+Risk measures themselves remain owned elsewhere: PD, LGD, EAD and RWA are credit and capital concepts; ECL staging is impairment; LCR and NSFR are liquidity. DAT owns the enterprise data chain that carries such measures into decisions and reporting.
+
+### Where it sits
+
+```text
+Upstream:   Business events · Source systems · Reference data
+This:       Enterprise risk data discipline
+Downstream: Risk aggregation · Management reporting · Regulatory returns · Decisions
+```
+
+### Ownership
+
+| Role | Core accountability |
+| :--- | :--- |
+| Producer | Creates or transforms data |
+| Data owner | Accountable for governed meaning and fitness for use |
+| Data steward | Operates standards, monitoring and remediation |
+| Consumer | Uses data and identifies fitness-for-use failures |
+| Challenge | Independently tests whether controls and evidence deserve reliance |
+
+### Permanent rule
+
+A report cannot be more trustworthy than the data, definitions, controls and accountability that produced it.
+
+### Permanent trap
+
+Treating risk data as an IT problem because systems store it. Technology operates the plumbing; business accountability determines meaning, materiality and acceptable quality.
+
+### Jurisdiction variants
+
+**No delta.** The enterprise mechanics do not change by jurisdiction; local regulators differ mainly in reporting requirements and supervisory enforcement.
+
+<Recall
+  q="What makes risk data management different from report production?"
+  a="It governs meaning, source, quality, lineage and accountability before a report exists, so the report can be reproduced and challenged rather than merely delivered."
+/>
+
+<Recall
+  q="Who owns the calculation mechanics of RWA or LCR in this pack?"
+  a="Not DAT. DAT owns the enterprise data chain that supplies and reports those measures; CAP and TLM own their calculation mechanics."
+/>

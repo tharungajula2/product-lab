@@ -1,0 +1,132 @@
+---
+id: FND-06
+title: The Financial Statements and How They Link
+type: mechanism
+domain: foundation
+subdomain: financial-statements
+one_screen: >-
+  Financial statements separate **position**, **performance**, **cash
+  movement**, and **equity movement**. Profit can change equity without matching
+  cash, financing can change cash without creating profit, and every recognised
+  closing position ultimately appears in the closing balance sheet.
+prerequisites:
+  - FND-01
+  - FND-04
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *Conceptual Framework for Financial Reporting*, revised
+      March 2018, Chapter 3.
+    url: null
+    accessed: null
+  - label: 'IFRS Foundation, *IAS 7 Statement of Cash Flows* ('
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks —
+      Financial Statements: Presentation and Disclosures) Directions, 2025*,
+      RBI/DOR/2025-26/167, DOR.ACC.REC.No.86/21.04.018/2025-26, 28 November
+      2025.
+    url: null
+    accessed: null
+  - label: >-
+      UK Endorsement Board, *UK-Adopted International Accounting Standards
+      (Consolidated)*, text at 1 January 2026 (
+    url: null
+    accessed: null
+  - label: >-
+      European Union, Commission Regulation (EU) 2023/1803 adopting certain
+      international accounting standards, consolidated text in force.
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Codification*
+      and FASB standard-setting mandate.
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+| Statement / component | Owns | Time basis |
+| :--- | :--- | :--- |
+| Balance sheet / statement of financial position | Assets · Liabilities · Equity | At a date |
+| Profit and loss / income statement | Recognised income · Expenses | Over a period |
+| Cash-flow statement | Cash receipts · Cash payments | Over a period |
+| Changes in equity | Movements among equity components | Over a period |
+
+“Three statements” is practitioner shorthand, not a claim that a complete statutory set contains only three documents.
+
+### Flow
+
+```text
+Opening balance sheet
+    ↓
+Transactions and economic events
+    ↓
+Profit / loss + Other recognised movements + Cash flows
+    ↓
+Asset / liability / equity changes
+    ↓
+Closing balance sheet
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-01 Balance sheet · FND-04 Earnings
+This:       Position · Performance · Cash · Equity linkage
+Downstream: Accruals · Provisions · OCI · Balance-sheet analysis
+```
+
+### Permanent rule
+
+Profit is not cash, and a cash movement is not automatically income or expense. Recognition and cash timing are separate questions.
+
+### Never confuse [Profit] and [Cash flow]
+
+**Profit** — recognised income minus recognised expenses for a period.
+
+---
+
+**Cash flow** — cash received or paid; accruals, non-cash items, financing, and investing transactions make it differ from profit.
+
+### Permanent trap
+
+Forcing the change in cash to equal profit. Borrowing can increase cash and liabilities without income; impairment can reduce profit without an equal current-period cash payment.
+
+### Jurisdiction variants
+
+| Jurisdiction | Reporting boundary |
+| :--- | :--- |
+| IN | Commercial banks follow the Banking Regulation Act framework and RBI financial-statement directions; Ind AS should not be assumed for scheduled commercial banks. |
+| UK | Entities within scope use the applicable UK-adopted accounting framework, including UK-adopted international accounting standards where relevant. |
+| EU | Accounts within the IAS Regulation's scope use EU-adopted international accounting standards. |
+| US | Entities subject to US GAAP use the FASB Accounting Standards Codification under their applicable reporting requirements. |
+
+<Recall
+  q="Which statement is a snapshot?"
+  a="The balance sheet, because it reports recognised position at a specified date."
+/>
+
+<Recall
+  q="Why can borrowing increase cash without increasing profit?"
+  a="Borrowing increases an asset and a liability rather than creating income."
+/>
+
+<Recall
+  q="Does “three statements” mean a complete statutory set literally contains only three statements?"
+  a="No. Complete reporting sets can also include changes in equity, notes, and other required information."
+/>

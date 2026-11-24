@@ -1,0 +1,131 @@
+---
+id: TLM-15
+title: Structural foreign exchange in the banking book
+type: mechanism
+domain: treasury-alm
+subdomain: liquidity-risk
+one_screen: >-
+  Structural FX is the banking-book problem created when assets, liabilities,
+  capital interests and funding needs sit in different currencies. A bank can
+  hedge spot FX value yet remain dependent on FX-swap markets for funding, and
+  it can hold ample aggregate liquidity while being unable to deliver the
+  currency that must settle.
+prerequisites:
+  - TLM-02
+  - TLM-04
+  - TLM-14
+  - CAP-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Liquidity risk management and
+      supervision*, Basel Consolidated Guidelines LQY10, consolidated 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Definitions and application of
+      market risk*, Basel Framework MAR11, 27 March 2020; effective 1 January
+      2023.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Guidelines on Liquidity Risk Management, Liquidity
+      Risk Monitoring Tools and LCR Disclosure Standards*,
+      DBOD.BP.BC.No.56/21.04.098/2012-13, 7 November 2012.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, *Regulation YY —
+      Enhanced Prudential Standards for Bank Holding Companies and Foreign
+      Banking Organizations*, 12 CFR 252.34, as amended 1 November 2019.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Issue | Mechanism | Failure mode |
+| :--- | :--- | :--- |
+| Asset/liability currency mismatch | assets and liabilities denominated differently | FX value sensitivity |
+| Cross-currency funding | borrow currency A, swap into B | swap rollover/basis dependence |
+| Foreign investment capital | foreign net assets translate into home currency | capital-ratio volatility |
+| Currency liquidity mismatch | liquid resources sit in wrong currency | payment failure despite aggregate surplus |
+
+USD asset
+    ↓ funded by
+INR borrowing + INR/USD FX swap
+    ↓
+Swap matures before asset
+    ↓
+Need swap rollover or USD funding
+    ↓
+Swap market closes / basis widens
+    ↓
+USD liquidity stress
+
+Basel also permits national supervisors, subject to conditions, to exclude qualifying **structural** FX positions from net open FX capital calculations where the position genuinely hedges exchange-rate sensitivity of the capital ratio. That prudential treatment does not remove the economic position.
+
+### Where it sits
+
+```text
+Upstream:   ALM map · cash-timing failure · structural rate hedging
+This:       Currency mismatch, cross-currency funding and capital hedging
+Downstream: Funding liquidity · HQLA by currency · stress · collateral
+```
+
+### Permanent rule
+
+Liquidity is currency-specific at payment: surplus currency A covers currency B only if conversion or transfer remains executable in time and in stress.
+
+### Never confuse [FX position hedge] and [Currency funding hedge]
+
+**FX position hedge** — reduces sensitivity of value to exchange-rate moves.
+
+---
+
+**Currency funding hedge** — secures the required currency over the required horizon; an FX swap can reduce spot exposure while creating rollover dependence.
+
+### Permanent trap
+
+Netting all currencies into one liquidity number. Convertibility, swap depth, legal-entity restrictions and settlement timing can prevent an apparent surplus from covering the short currency.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI liquidity guidance requires monitoring across currencies and foreign-currency structural-liquidity reporting; local open-position/capital rules apply separately.
+
+#### UK (PRA)
+No delta.
+
+#### EU
+No delta.
+
+#### US
+Regulation YY requires covered firms to reflect currency exposure in cash-flow projections and monitor significant-currency liquidity where appropriate.
+
+<Recall
+  q="How can a bank be liquid in aggregate but fail in USD?"
+  a="Its usable liquidity may be in another currency and the conversion, swap or transfer channel may fail before USD settlement."
+/>
+
+<Recall
+  q="Why can FX-swap funding remain risky after spot FX is hedged?"
+  a="The swap may mature before the asset, forcing rollover in a market whose basis and availability can deteriorate."
+/>
+
+<Recall
+  q="What does a structural capital hedge protect?"
+  a="The home-currency capital ratio from exchange-rate changes in foreign operations or net assets."
+/>

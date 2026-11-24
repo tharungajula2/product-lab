@@ -1,0 +1,103 @@
+---
+id: TLM-25
+title: 'Funding strategy, maturity concentration and rollover risk'
+type: mechanism
+domain: treasury-alm
+subdomain: funds-transfer-pricing
+one_screen: >-
+  Funding strategy determines which liabilities support the asset base before
+  stress begins: source, tenor, currency, instrument and counterparty
+  concentration all shape resilience. The central danger is rollover
+  dependence—assets remain outstanding while funding reaches maturity and must
+  be replaced at a price or in a market the bank does not control.
+prerequisites:
+  - TLM-20
+  - TLM-21
+  - TLM-24
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Principles for Sound Liquidity
+      Risk Management and Supervision*, BCBS 144, 25 September 2008.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Guidelines on Liquidity Risk Management, Liquidity
+      Risk Monitoring Tools and LCR Disclosure Standards*,
+      DBOD.BP.BC.No.56/21.04.098/2012-13, 7 November 2012.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Funding dimension | More resilient pattern | Fragile pattern |
+| :--- | :--- | :--- |
+| Tenor | staggered maturities | maturity wall / cliff |
+| Source | diversified deposits and wholesale channels | one market or counterparty type |
+| Currency | natural or durable currency funding | repeated FX-swap rollover |
+| Secured/unsecured | multiple executable channels | dependence on one collateral class |
+| Investor base | broad and tested | concentrated / confidence-sensitive |
+
+Rollover risk mechanism:
+
+Long-lived asset
+    ↓ funded with
+Shorter liability
+    ↓
+Liability matures before asset returns cash
+    ↓
+Need to refinance
+    ↓
+Market unavailable or spread ↑
+    ↓
+Liquidity shortfall or margin compression
+
+A funding plan therefore looks forward: expected asset growth, deposit behaviour, debt maturities, planned issuance, collateral capacity and stress alternatives must fit together rather than be managed one maturity at a time.
+
+### Where it sits
+
+```text
+Upstream:   NSFR · liquidity stress · CFP
+This:       Ex ante liability structure and refinancing dependence
+Downstream: FTP · ALCO · integrated jurisdictional constraints
+```
+
+### Permanent rule
+
+A funding source is not stable merely because it is available today; resilience depends on its tenor, concentration and behaviour when the bank or market is under stress.
+
+### Never confuse [Funding concentration] and [Maturity concentration]
+
+**Funding concentration** — excessive dependence on a source, counterparty, market, currency or instrument type.
+
+---
+
+**Maturity concentration** — too much funding comes due in the same time window, even if raised from several sources.
+
+### Permanent trap
+
+Optimising current funding cost by repeatedly issuing at the shortest cheap tenor. The apparent margin gain can be payment for taking hidden refinancing risk.
+
+### Jurisdiction variants
+
+No delta in mechanism. Supervisory limits, reporting and acceptable concentration metrics vary.
+
+<Recall
+  q="What is rollover risk?"
+  a="The risk that funding matures before the asset and cannot be replaced on acceptable terms when needed."
+/>
+
+<Recall
+  q="Why can diversified counterparties still leave a maturity problem?"
+  a="Many different funders can all mature in the same week, creating one refinancing cliff."
+/>

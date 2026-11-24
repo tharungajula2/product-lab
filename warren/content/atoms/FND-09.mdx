@@ -1,0 +1,131 @@
+---
+id: FND-09
+title: 'Profit, OCI and Equity'
+type: concept
+domain: foundation
+subdomain: financial-statements
+one_screen: >-
+  Recognised gains and losses do not all have to travel through current profit
+  or loss. Accounting frameworks can require specified items to be presented in
+  **other comprehensive income (OCI)** or another reserve route, but that route
+  exists because the governing framework prescribes it—not because management
+  prefers less earnings volatility.
+prerequisites:
+  - FND-06
+  - FND-07
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks —
+      Classification, Valuation, and Operation of Investment Portfolio)
+      Directions, 2025*, RBI/DOR/2025-26/162,
+      DOR.MRG.REC.No.81/00-00-001/2025-26, 28 November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      UK Endorsement Board, *UK-Adopted International Accounting Standards
+      (Consolidated)*, text at 1 January 2026 (
+    url: null
+    accessed: null
+  - label: >-
+      European Union, Commission Regulation (EU) 2023/1803 adopting certain
+      international accounting standards, consolidated text in force.
+    url: null
+    accessed: null
+  - label: >-
+      IFRS Foundation, *IFRS 18 Presentation and Disclosure in Financial
+      Statements*, issued April 2024; effective for annual periods beginning on
+      or after 1 January 2027 and replacing IAS 1 from that date (
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+| Route | Current-period effect | Where accumulation appears |
+| :--- | :--- | :--- |
+| Profit or loss | Included in current profit | Retained earnings after closing and distributions |
+| OCI under an applicable IFRS/US GAAP requirement | Outside current profit or loss | Accumulated within equity, subject to the framework |
+| Direct reserve/equity route under another framework | Depends on governing rule | Relevant reserve within equity |
+
+Some OCI items are later **reclassified** (“recycled”) into profit or loss when the relevant standard requires it; others are not. The instrument and governing rule determine the treatment.
+
+India requires a naming discipline: the RBI **AFS-Reserve** used for commercial-bank investment valuation is a prescribed reserve mechanism. It should not automatically be relabelled “IFRS 9 OCI”.
+
+### Flow
+
+```text
+Recognised gain / loss
+    ↓
+Applicable framework determines route
+    ├─→ Profit or loss
+    ├─→ OCI
+    └─→ Other prescribed reserve / equity route
+                 ↓
+           Equity changes
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-06 Statements · FND-07 Accrual
+This:       Profit route · OCI route · Equity accumulation
+Downstream: Balance-sheet analysis · Capital · Investment accounting
+```
+
+### Permanent rule
+
+Management preference cannot create OCI eligibility. Presentation follows the applicable accounting or regulatory framework.
+
+### Never confuse [OCI] and [Any reserve outside P&L]
+
+**OCI** — a defined financial-reporting category under frameworks that use it.
+
+---
+
+**Other reserve** — a separately prescribed equity route that may have different recognition and recycling mechanics.
+
+### Permanent trap
+
+Calling every valuation movement outside profit or loss “OCI”. That collapses distinct accounting and regulatory mechanisms into one label.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI's 2025 commercial-bank investment directions prescribe an **AFS-Reserve** for qualifying AFS valuation gains and losses rather than routing those movements through profit or loss. Debt-instrument amounts are transferred to profit or loss on sale or maturity; designated equity treatment differs.
+
+#### UK
+UK-adopted international accounting standards use the IFRS architecture of profit or loss and OCI for entities applying that framework.
+
+#### EU
+EU-adopted IFRS uses the same architecture for accounts within scope.
+
+#### US
+US GAAP contains comprehensive-income and accumulated-OCI requirements, but the qualifying items and reclassification rules come from US GAAP, not IFRS.
+
+<Recall
+  q="Can management move an inconvenient loss to OCI by choice?"
+  a="No. The governing accounting framework determines whether an item enters OCI."
+/>
+
+<Recall
+  q="Does every item outside profit or loss belong to OCI?"
+  a="No. Some items can go directly to equity or another framework-specific reserve instead."
+/>
+
+<Recall
+  q="What is the correct Indian bank label for relevant RBI AFS valuation movements?"
+  a="AFS-Reserve."
+/>

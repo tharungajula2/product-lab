@@ -1,0 +1,118 @@
+---
+id: MRM-14
+title: Developer Testing and the Pre-Validation Evidence Pack
+type: procedure
+domain: model-risk
+subdomain: validation-and-metrics
+one_screen: >-
+  Developer testing is first-line evidence that the model behaves as intended
+  before independent validation begins. It should expose weaknesses rather than
+  manufacture a pass: the pre-validation pack must show what was tested, what
+  failed, what changed, what remains limited and why the developer still
+  believes the model is fit to be challenged for its intended use.
+prerequisites:
+  - MRM-10
+  - MRM-11
+  - MRM-12
+  - MRM-13
+see_also:
+  - QNT-20
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      Supervisory Guidance on Model Risk Management, Federal Reserve SR 26-2 and
+      OCC Bulletin 2026-13, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+| Evidence area | Developer question |
+| :--- | :--- |
+| Data | Are quality, selection and transformations tested? |
+| Logic | Does implementation match the specification? |
+| Sensitivity | Do outputs move plausibly when important inputs or assumptions move? |
+| Robustness | Does performance depend excessively on one sample or choice? |
+| Generalisation | Does evidence hold outside the fitting sample where appropriate? |
+| Alternatives | Were reasonable competing assumptions or methods considered? |
+| Edge cases | What happens under unusual, missing or extreme inputs? |
+| Limitations | What known weakness remains after development? |
+
+```text
+Build
+    ↓
+Test
+    ↓
+Diagnose failure
+    ↓
+Revise or document limitation
+    ↓
+Freeze candidate version
+    ↓
+Submit evidence for independent validation
+```
+
+Out-of-sample and out-of-time tests may be useful, but this atom does not teach their statistics. The point is governance: development evidence must be relevant to the model's stated purpose and difficult enough to reveal failure.
+
+### Where it sits
+
+```text
+Upstream:   Purpose · Data · Method · Implementation
+This:       First-line developmental evidence
+Downstream: Independent validation · Findings · Approval
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Developer | Designs, executes and documents testing |
+| Model owner | Confirms evidence pack is complete |
+| Business user | Provides practical challenge and unusual-use cases |
+| Validation | Reviews and independently extends the testing where needed |
+
+### Permanent rule
+
+Developer testing is necessary evidence, but it is not independent validation. The person proving the model was built carefully is not the final challenger of that proof.
+
+### Never confuse [Developer testing] and [Independent validation]
+
+**Developer testing** - first-line testing used to design, debug and evidence the candidate model.
+
+---
+
+**Independent validation** - objective challenge of the model and the sufficiency of the developer's evidence, supplemented by independent analysis where warranted.
+
+### Permanent trap
+
+Removing failed tests from the final pack. A documented failure and reasoned remediation is evidence of control; a polished record that hides development weaknesses deprives validators of the most informative evidence.
+
+### Jurisdiction variants
+
+No delta. The 2026 US guidance expressly recognises model testing as a core development activity and scales rigor to complexity and materiality; the underlying first-line versus independent-challenge distinction is universal.
+
+<Recall
+  q="What is the most important difference between developer testing and validation?"
+  a="Developer testing is evidence produced by the first line while building the model; validation independently challenges both the model and whether that evidence is sufficient for the intended use."
+/>
+
+<Recall
+  q="Why should failed development tests remain visible?"
+  a="They reveal where the model was fragile, what was changed and which limitations may remain, giving validators better evidence about residual model risk."
+/>

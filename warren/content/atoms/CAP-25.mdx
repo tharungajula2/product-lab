@@ -1,0 +1,131 @@
+---
+id: CAP-25
+title: 'Using the Stack: Distribution Constraints and Headroom'
+type: mechanism
+domain: regulatory-capital
+subdomain: pillar-2-and-jurisdictions
+one_screen: >-
+  Regulatory buffers are designed to be usable, but using them is not
+  consequence-free. As CET1 falls from management headroom into regulatory
+  buffers, restrictions on dividends, variable remuneration and other
+  distributions conserve capital before minimum requirements are breached.
+prerequisites:
+  - FND-13
+  - CAP-24
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, RBC30 — Buffers
+      above the regulatory minimum*, RBC30, published 15 December 2019.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks —
+      Prudential Norms on Capital Adequacy) Directions, 2025*,
+      RBI/DOR/2025-26/151, DOR.CAP.REC.70/21-01-002/2025-26, 28 November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *CP9/24 — Streamlining the Pillar 2A
+      capital framework and the capital communications process*, CP9/24, 12
+      September 2024.
+    url: null
+    accessed: null
+  - label: >-
+      European Union, *Directive 2013/36/EU*, Directive 2013/36/EU, 26 June
+      2013, as amended and in force as at August 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, *Federal Reserve Board
+      finalizes hypothetical scenarios for its annual stress test and votes to
+      maintain the current stress test-related capital requirements until public
+      feedback can be considered*, 4 February 2026.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Management target / headroom
+    ↓ loss
+Regulatory buffer entered
+    ↓
+Distribution constraints begin or intensify
+    ↓ further loss
+Buffer depleted
+    ↓
+Capital requirements approached
+    ↓
+Supervisory intervention escalates
+```
+
+Management headroom is voluntary capital held above the regulatory stack to protect against forecast error, volatility, strategy execution and market expectations. It is not itself a regulatory buffer.
+
+Under the Basel conservation framework, the deeper capital falls into the conservation-buffer range, the greater the proportion of earnings that must be retained. EU and ordinary UK terminology commonly uses maximum distributable amount mechanics for specified distributions when the combined buffer is not met. The US uses a different stress-capital-buffer structure.
+
+### Where it sits
+
+```text
+Upstream:   Buffer stack · risk appetite
+This:       Buffer usability and distribution consequences
+Downstream: Capital actions · recovery planning · stress management
+```
+
+### Permanent rule
+
+Entering a buffer is less severe than breaching a minimum, but it is not the same as having unrestricted excess capital.
+
+### Never confuse [Management headroom] and [Regulatory buffer]
+
+**Management headroom** — internally chosen margin above the regulatory stack.
+
+---
+
+**Regulatory buffer** — rule-based CET1 cushion with defined prudential consequences when used.
+
+### Never confuse [MDA] and [Capital stock]
+
+**MDA** — maximum amount permitted for specified distributions under the applicable regime.
+
+---
+
+**Capital stock** — amount of qualifying regulatory capital held by the bank.
+
+### Permanent trap
+
+Treating the buffer as unusable because distributions are constrained defeats its purpose; treating it as free surplus ignores the conservation mechanism.
+
+### Jurisdiction variants
+
+#### IN
+RBI applies capital-conservation restrictions as CET1 moves through prescribed buffer ranges.
+
+#### UK / EU
+MDA-style restrictions apply under their respective ordinary combined-buffer frameworks; exact calculations are jurisdictional.
+
+#### US
+Stress capital buffer rules produce a different large-bank distribution and capital architecture.
+
+<Recall
+  q="What is consumed before regulatory buffers if management holds extra capital?"
+  a="Management headroom, which is voluntary margin above the regulatory stack."
+/>
+
+<Recall
+  q="Why do distribution restrictions start before minimums are breached?"
+  a="To conserve earnings and rebuild capital while the buffer is being used."
+/>

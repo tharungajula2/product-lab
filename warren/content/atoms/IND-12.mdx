@@ -1,0 +1,88 @@
+---
+id: IND-12
+title: Digital Lending Transaction and Customer Controls
+type: procedure
+domain: india-lending
+subdomain: priority-sector
+one_screen: >-
+  RBI's digital-lending rules control the customer journey as well as the
+  lender's legal perimeter. The core idea is traceability: the borrower should
+  know the regulated lender, understand the price, consent to data use, and have
+  funds and repayments move through permitted channels.
+prerequisites:
+  - IND-11
+  - IND-09
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, Reserve Bank of India (Digital Lending) Directions,
+      2025, RBI/2025-26/36, DOR.STR.REC.19/21.07.001/2025-26, 8 May 2025.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+```text
+Borrower applies through DLA
+    ↓
+RE/LSP collects only permitted data with required consent
+    ↓
+Offer and KFS delivered before binding acceptance
+    ↓
+Loan disbursed through permitted direct flow
+    ↓
+Repayments move through permitted direct flow
+    ↓
+Servicing, cooling-off and grievance rights continue
+```
+
+| Control | Why it exists |
+| :--- | :--- |
+| KFS and offer disclosure | Prevents hidden pricing and lender ambiguity |
+| Explicit consent | Restricts unnecessary or covert data access |
+| Need-based data collection | Limits data extraction unrelated to lending |
+| Direct disbursal/repayment | Reduces uncontrolled pass-through handling by LSPs |
+| Cooling-off or look-up period where applicable | Gives the borrower a defined exit route |
+| Grievance officer and escalation | Keeps digital delivery inside normal accountability |
+
+Permitted exceptions to direct fund flow exist only where the Directions expressly allow them. The operational default is not "money may pass through the fintech because the fintech sourced the customer."
+
+### Where it sits
+
+```text
+Upstream:   RE/LSP/DLA perimeter · KFS
+This:       Digital loan operating controls
+Downstream: Servicing · Data governance · DLG · Recovery
+```
+
+### Permanent rule
+
+Digital convenience does not displace borrower consent, price transparency or the regulated entity's responsibility.
+
+### Permanent trap
+
+Treating an LSP collection account as the natural centre of the transaction. RBI's design generally keeps loan disbursal and repayment tied directly to the regulated lender and borrower, subject only to specified exceptions.
+
+### Jurisdiction variants
+
+No within-India delta in the core digital control logic; entity-specific prudential treatment continues underneath the digital channel.
+
+<Recall
+  q="What is the regulatory purpose of direct digital loan fund flow?"
+  a="It keeps the economic transaction traceable between borrower and regulated lender and limits uncontrolled handling by intermediaries."
+/>
+
+<Recall
+  q="Does customer consent allow an LSP to collect any device or personal data it finds useful?"
+  a="No. Data collection must remain within the permitted, need-based and consented framework of the Directions."
+/>

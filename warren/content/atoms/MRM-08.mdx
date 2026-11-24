@@ -1,0 +1,126 @@
+---
+id: MRM-08
+title: The Model Lifecycle and Its Control Gates
+type: mechanism
+domain: model-risk
+subdomain: governance-and-lifecycle
+one_screen: >-
+  A model lifecycle is not a project plan; it is a sequence of governed states
+  in which evidence must be sufficient before the model can move forward. The
+  key control idea is the gate: development does not grant use, validation does
+  not grant approval, approval does not end monitoring, and change can reopen
+  earlier gates.
+prerequisites:
+  - MRM-05
+  - MRM-06
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      Supervisory Guidance on Model Risk Management, Federal Reserve SR 26-2 and
+      OCC Bulletin 2026-13, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Draft Guidance on Regulatory Principles for Model
+      Risk Management, Press Release 2026-2027/528, 24 June 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+```text
+Selection / development
+    ↓
+Developer testing
+    ↓
+Independent validation
+    ↓
+Approval
+    ↓
+Deployment and use
+    ↓
+Ongoing monitoring
+    ↓
+Change / recalibration / redevelopment
+    ↓
+Revalidation and reapproval where required
+    ↓
+Retirement
+```
+
+| Gate | Minimum decision |
+| :--- | :--- |
+| Development complete | Is the evidence pack sufficient for independent challenge? |
+| Validation complete | Is the model reliable enough for its intended use, with known limitations? |
+| Approval | Is residual model risk acceptable and use authorised? |
+| Deployment | Does production reproduce the approved model? |
+| Monitoring | Does evidence still support continued use? |
+| Change | Does the change reopen validation or approval? |
+| Retirement | Can use cease without breaking dependencies or records? |
+
+Lifecycle controls are recursive. A material change can return an active model to development, validation and approval rather than allowing an informal production patch.
+
+### Where it sits
+
+```text
+Upstream:   Inventory · Tiering · Governance policy
+This:       Lifecycle states and gates
+Downstream: Development · Validation · Approval · Monitoring · Change · Retirement
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Model owner | Coordinates the model through lifecycle stages |
+| Developer | Produces development and change evidence |
+| Validation / MRM | Independently challenges relevant stages |
+| Approval authority | Authorises use and material changes |
+| Business user | Operates only within approved conditions |
+
+### Permanent rule
+
+A lifecycle stage creates evidence; a gate creates authority. Evidence from one stage is not authority to skip the next.
+
+### Never confuse [Validation] and [Approval]
+
+**Validation** - independent assessment of reliability, limitations and fitness for intended use.
+
+---
+
+**Approval** - governance decision to accept residual risk and authorise specified use, possibly with conditions.
+
+### Permanent trap
+
+Treating "live" as the final state. Production use begins a new control phase in which monitoring, issue management, change and eventual retirement remain governed.
+
+### Jurisdiction variants
+
+No delta. The cited regimes use different language and degrees of prescription, but the lifecycle logic of development, challenge, approval, use, monitoring, change and exit is common.
+
+<Recall
+  q="Why is a lifecycle better understood as a sequence of gates than as a timeline?"
+  a="Because progression depends on evidence and authority, not merely elapsed time. A model cannot become acceptable just because development has finished."
+/>
+
+<Recall
+  q="What happens to the lifecycle after a material model change?"
+  a="The relevant earlier gates reopen. The changed model may require renewed testing, independent validation and approval before unrestricted use continues."
+/>

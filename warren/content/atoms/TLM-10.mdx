@@ -1,0 +1,133 @@
+---
+id: TLM-10
+title: 'Non-maturity deposits: balance life, beta and lag'
+type: mechanism
+domain: treasury-alm
+subdomain: irrbb-and-mismatches
+one_screen: >-
+  A non-maturity deposit can be legally withdrawable now yet behave as
+  persistent funding whose administered rate reprices slowly. ALM must model
+  **two separate objects**—balance persistence and rate response—because a
+  stable balance can still be highly rate-sensitive, and a sticky rate does not
+  prove the balance will remain.
+prerequisites:
+  - TLM-03
+  - TLM-08
+  - TLM-09
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Interest rate risk in the banking
+      book*, Basel Framework SRP31, updated 16 July 2024, effective 1 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks –
+      Forthcoming Instructions) Directions, 2025*, RBI/DoR/2025-26/173,
+      DoR.MRG.REC.92/00-00-003/2025-26, 28 November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *Guidelines on IRRBB and CSRBB*,
+      EBA/GL/2022/14, 20 October 2022; applicable from 31 December 2023.
+    url: null
+    accessed: null
+  - label: >-
+      European Commission, *Commission Delegated Regulation (EU) 2024/857*, 1
+      December 2023; applicable from 14 May 2024.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System and other federal banking
+      regulators, *Interagency Advisory on Interest Rate Risk*, SR 10-1, 11
+      January 2010.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Object | ALM question | Key assumptions |
+| :--- | :--- | :--- |
+| Balance | How much remains, for how long? | core share, decay, attrition |
+| Rate | How does customer pricing follow market rates? | beta, lag, asymmetry, floors |
+| Segment | Which balances behave alike? | retail/wholesale, transactional/rate-shopping, concentration |
+
+Balance life drives effective tenor and EVE; beta and lag drive repricing and near-term NII. Legal product labels cannot replace behavioural segmentation.
+
+### Flow
+
+```text
+NMD accounts
+    ↓
+Behavioural segmentation
+    ↓
+Balance persistence model + repricing model
+    ↓
+Scenario-specific cash flows and rates
+    ↓
+ΔNII · ΔEVE · liquidity · FTP
+```
+
+### Where it sits
+
+```text
+Upstream:   Behavioural balance sheet · gap analysis · duration
+This:       NMD balance and rate behaviour
+Downstream: IRRBB stress · liquidity runoff · behavioural FTP
+```
+
+### Formula
+
+```text
+Deposit beta = Δdeposit rate / Δreference rate
+
+Beta ↑ → more market-rate movement passes to customer rate → funding cost is more rate-sensitive.
+
+Lag ↑ → pass-through occurs later → near-term NII response is slower, all else equal.
+```
+
+### Permanent rule
+
+NMD contractual maturity does not determine its ALM tenor, and balance life must be modelled separately from rate beta and lag.
+
+### Permanent trap
+
+Giving a deposit a long behavioural maturity because it has historically been stable while ignoring that digital access, competition or stress can change both balance decay and repricing behaviour.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI’s 2025 forthcoming IRRBB framework includes prescribed constraints for NMD treatment in the standardised methodology. **As at August 2026 it is not yet in force**; the Directions state that the implementation date will be communicated separately.
+
+#### UK (PRA)
+No economic delta. PRA firms must support behavioural assumptions within IRRBB and liquidity risk management; firm-specific supervisory expectations sit within the PRA framework.
+
+#### EU
+EBA/GL/2022/14 and Commission Delegated Regulation (EU) 2024/857 specify detailed behavioural constraints for IRRBB standardised approaches. The Delegated Regulation has applied since 14 May 2024.
+
+#### US
+US interagency IRR guidance expects assumptions to be reasonable, supportable and commensurate with the institution’s risk; no EU-style universal NMD calibration is imposed through that guidance.
+
+<Recall
+  q="What two NMD behaviours must never be collapsed into one number?"
+  a="Balance persistence and administered-rate repricing."
+/>
+
+<Recall
+  q="What does deposit beta measure?"
+  a="The proportion of a reference-rate move passed through to the deposit rate."
+/>

@@ -1,0 +1,96 @@
+---
+id: CAP-12
+title: The RWA Engines
+type: reference
+domain: regulatory-capital
+subdomain: credit-approaches
+one_screen: >-
+  Total RWA is not produced by one universal risk-weight formula. Separate
+  prudential engines measure credit, market, operational and CVA-related risks
+  under their own rules, then feed a common risk-based capital denominator.
+prerequisites:
+  - CAP-11
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, RBC20 —
+      Calculation of minimum risk-based capital requirements*, RBC20, last
+      update 26 November 2020, effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, MAR50 — Credit
+      valuation adjustment framework*, MAR50, effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, OPE25 —
+      Standardised approach*, OPE25, effective 1 January 2023.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Credit risk RWA ─────────┐
+Market risk RWA ─────────┤
+Operational risk RWA ────┼→ Total risk-based RWA
+CVA risk requirement ────┘   under the applicable framework
+```
+
+| Engine | Risk captured | Typical object |
+| :--- | :--- | :--- |
+| Credit risk | Obligor, issuer or counterparty failure to perform | Banking-book loans, securities, counterparty exposures |
+| Market risk | Adverse moves in market risk factors | Trading-book positions |
+| Operational risk | Failed processes, people, systems or external events | Bank-wide operational activity |
+| CVA risk | Change in credit valuation adjustment | Covered derivative counterparty positions |
+
+CVA risk is not merely default risk under another name. Counterparty default capital addresses failure to perform; CVA capital addresses valuation changes caused by counterparty credit spread and related risk before or without default.
+
+### Where it sits
+
+```text
+Upstream:   Risk weights · exposure measures
+This:       Multiple RWA engines
+Downstream: Standardised credit risk · IRB · market/operational/CVA aggregation
+```
+
+### Permanent rule
+
+Each risk engine must be measured under its own prudential methodology before aggregation.
+
+### Never confuse [Counterparty default risk] and [CVA risk]
+
+**Counterparty default risk** — loss because the counterparty fails to perform.
+
+---
+
+**CVA risk** — loss from changes in the market value of the credit valuation adjustment.
+
+### Permanent trap
+
+Applying a loan-style risk weight to operational or market risk ignores that those risk types have separate capital methodologies.
+
+### Jurisdiction variants
+
+No delta in the architecture. Implementation dates and detailed approaches can differ; those differences belong to local rulebooks.
+
+<Recall
+  q="Why is total RWA not one calculation?"
+  a="Different risk types require different prudential measurement engines before aggregation."
+/>
+
+<Recall
+  q="What distinguishes CVA risk from counterparty default risk?"
+  a="CVA captures valuation change from credit deterioration; default risk captures failure to perform."
+/>

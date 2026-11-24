@@ -1,0 +1,138 @@
+---
+id: TLM-17
+title: 'The liquidity inventory: cash, HQLA and monetisable assets'
+type: concept
+domain: treasury-alm
+subdomain: liquidity-risk
+one_screen: >-
+  A liquidity buffer is not the nominal value of “safe securities”; it is the
+  cash value of assets that are eligible, unencumbered, operationally available
+  and monetisable in the required currency under stress. HQLA is the regulatory
+  LCR subset; internal counterbalancing capacity may be broader but must reflect
+  real execution constraints.
+prerequisites:
+  - TLM-16
+  - TLM-15
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Liquidity Coverage Ratio —
+      High-quality liquid assets*, Basel Framework LCR30, consolidated
+      framework.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Basel III Framework on Liquidity Standards –
+      Liquidity Coverage Ratio (LCR)*, RBI/2022-23/25,
+      DOR.LRG.REC.19/21.04.098/2022-23, 18 April 2022.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Basel III Framework on Liquidity Standards – LCR –
+      Review of haircuts on HQLA and review of composition and run-off rates on
+      certain categories of deposits*, RBI/2025-26/27,
+      DOR.LRG.REC.18/03.10.001/2025-26, 21 April 2025; effective 1 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      European Commission, *Commission Delegated Regulation (EU) 2015/61 with
+      regard to liquidity coverage requirement for Credit Institutions*, 10
+      October 2014.
+    url: null
+    accessed: null
+  - label: >-
+      Office of the Comptroller of the Currency, Board of Governors of the
+      Federal Reserve System and Federal Deposit Insurance Corporation,
+      *Applicability Thresholds for Regulatory Capital and Liquidity
+      Requirements: Final Rule*, OCC Bulletin 2019-52, 1 November 2019;
+      effective 31 December 2019.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *The PRA’s approach to supervising
+      liquidity and funding risks*, SS24/15, January 2026; effective 20 January
+      2026.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Gate | What must hold before value counts as usable liquidity |
+| :--- | :--- |
+| Availability | eligible · unencumbered · legally available |
+| Execution | positioned/transferable · settlement arrives in time |
+| Value | credible market/repo depth · manageable concentration · haircut applied |
+| Location | cash emerges in required currency and legal entity |
+
+Fail any gate → nominal value overstates liquidity.
+
+### Where it sits
+
+```text
+Upstream:   Funding/market liquidity · structural FX
+This:       Inventory of usable liquidity resources
+Downstream: Liquidity ladder · LCR · stress · collateral
+```
+
+### Formula
+
+```text
+Usable liquidity value ≈ market value × (1 − applicable haircut)
+
+Market value ↑ → potential liquidity ↑, subject to eligibility and caps.
+
+Haircut ↑ → usable liquidity ↓.
+```
+
+### Permanent rule
+
+Liquidity value is what can actually become spendable cash in the required place and currency within the horizon.
+
+### Never confuse [HQLA] and [All monetisable assets]
+
+**HQLA** — assets meeting applicable LCR eligibility and composition rules.
+
+---
+
+**All monetisable assets** — broader assets that may generate cash but with larger haircuts, delays or uncertainty.
+
+### Permanent trap
+
+Counting the same security at full value in several funding channels. Once pledged, sold or committed, residual capacity changes.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Specified government securities within mandatory SLR can count as Level 1 HQLA through MSF/FALLCR. **As at August 2026: 2% of NDTL through MSF + 16% through FALLCR = 18% total carve-out.** RBI’s revised government-security haircut treatment has been in force since **1 April 2026**.
+
+#### UK (PRA)
+UK firms follow PRA liquidity/LCR rules plus Pillar 2 liquidity assessment. No economic delta.
+
+#### EU
+EU HQLA eligibility and composition follow CRR and Commission Delegated Regulation (EU) 2015/61, as amended.
+
+#### US
+US LCR defines HQLA for covered firms; applicability is tailored rather than universal.
+
+<Recall
+  q="Why is an eligible security not automatically usable liquidity?"
+  a="It may be encumbered, in the wrong currency/entity, operationally unavailable or haircut heavily."
+/>
+
+<Recall
+  q="Does India’s 18% MSF/FALLCR figure create a second separate buffer?"
+  a="No — it permits specified securities within mandatory SLR to overlap with LCR HQLA."
+/>

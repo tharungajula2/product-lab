@@ -1,0 +1,125 @@
+---
+id: IMP-10
+title: Purchased or Originated Credit-Impaired Assets
+type: mechanism
+domain: impairment
+subdomain: three-stage-architecture
+one_screen: >-
+  A purchased or originated credit-impaired asset is already credit-impaired
+  when first recognised. IFRS 9 therefore does not treat its initial expected
+  loss as ordinary post-origination deterioration: the starting economics
+  already incorporate impaired expected cash flows.
+prerequisites:
+  - IMP-04
+  - IMP-09
+  - FND-11
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, Appendix A and
+      paragraphs 5.4.1, 5.5.13–5.5.14, 24 July 2014.
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Core mechanism
+
+| Ordinary asset | POCI asset |
+| :--- | :--- |
+| Not credit-impaired at initial recognition | Credit-impaired at initial recognition |
+| Ordinary EIR | Credit-adjusted EIR |
+| Stage migration can occur after origination | Initial impairment is embedded in starting economics |
+| Allowance reflects required ECL under staging | Subsequent cumulative change in lifetime ECL is recognised |
+
+### Flow
+
+```text
+Credit-impaired at initial recognition?
+    ├─ No → ordinary IFRS 9 staging
+    └─ Yes
+         ↓
+       POCI
+         ↓
+Expected credit losses embedded in initial expected cash flows
+         ↓
+Credit-adjusted EIR
+         ↓
+Recognise subsequent changes in lifetime ECL
+```
+
+### Where it sits
+
+```text
+Upstream:   Acquisition / origination · Credit impairment · Purchase economics
+This:       POCI treatment
+Downstream: Credit-adjusted EIR · Subsequent ECL change
+```
+
+### Permanent rule
+
+POCI starts from an impaired credit state; it is not an ordinary new asset that happens to be placed directly into Stage 3.
+
+### Never confuse [POCI] and [Asset that later becomes Stage 3]
+
+**POCI** — credit-impaired when first recognised by the reporting entity.
+
+---
+
+**Later Stage 3 asset** — not credit-impaired initially, but becomes credit-impaired after recognition.
+
+### Permanent trap
+
+Adding a conventional Day-1 Stage 3 allowance on top of pricing that already reflects expected credit impairment can double-count the initial credit loss under IFRS 9.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current commercial-bank IRACP has no Ind AS 109 POCI model. RBI’s bank ECL framework from 1 April 2027 separately identifies POCI-type treatment. Applicable Ind AS NBFCs follow Ind AS requirements.
+
+#### UK (UKEB)
+No delta from IFRS 9 POCI accounting.
+
+#### EU (European Commission)
+No delta from IFRS 9 POCI accounting.
+
+#### US (FASB)
+ASC 326 uses purchased credit deteriorated, or PCD, accounting. The acquisition-date allowance is added to purchase price to establish the initial amortised-cost basis: a different architecture from IFRS 9 POCI.
+
+<Recall
+  q="What is special about POCI at initial recognition?"
+  a="The asset is already credit-impaired."
+/>
+
+<Recall
+  q="Which interest rate is used under IFRS 9?"
+  a="A credit-adjusted effective interest rate."
+/>
+
+<Recall
+  q="Is US PCD accounting identical to POCI?"
+  a="No — US PCD uses an acquisition-date allowance gross-up rather than IFRS 9’s POCI architecture."
+/>

@@ -1,0 +1,101 @@
+---
+id: BA-06
+title: Discovering the As-Is Process and Control Reality
+type: procedure
+domain: business-analysis
+subdomain: ba-foundations-and-elicitation
+one_screen: >-
+  The documented process is often cleaner than the live process. In banking
+  change, the BA must discover the real sequence of work, decisions, controls,
+  exceptions, handoffs and manual repairs because the hidden step is often the
+  step that fails after migration or at period-end.
+prerequisites:
+  - BA-03
+  - BA-05
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 11_BA_business_analysis.md
+---
+### Core mechanism
+
+Reconstruct the present state before designing the future state, using evidence from both policy and operation.
+
+```text
+Documents -&gt; SME walkthrough -&gt; User observation -&gt; Exceptions and controls -&gt; Reconciled as-is
+```
+
+| Examine | What to establish |
+| :--- | :--- |
+| Trigger and inputs | What starts work and what must already exist |
+| Activities | What actually happens, in sequence |
+| Decisions | Who chooses, under which rule |
+| Handoffs | Where ownership moves |
+| Controls | What prevents or detects error |
+| Exceptions | What happens when normal flow fails |
+| Manual work | Spreadsheets, email or adjustments keeping the process alive |
+| Calendar | Day-end, month-end and reporting-cutoff differences |
+| Policy versus practice | Authorised process and reason for live deviation |
+| Evidence base | Documents, walkthroughs, observation and records |
+
+Seniority does not settle factual contradictions. Reconcile owner and operator accounts into an approved process, accepted workaround or explicit change problem; this also protects hidden controls and peak-period dependencies from being designed away.
+
+### Where it sits
+
+```text
+Upstream:   Problem framing · Stakeholders · Existing process evidence
+This:       As-is process · Controls · Exceptions · Handoffs
+Downstream: Scope · Requirements · Impact analysis · Operational readiness
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Produces | BA reconstructs and validates the as-is view |
+| Approves | Process owner confirms the governed baseline and known deviations |
+| Consumes | Requirements, design, testing and operations teams use the baseline |
+| Independently challenges | Control functions challenge omitted controls or unrecognised workarounds where relevant |
+
+### Permanent rule
+
+A future-state design is unsafe until the current controls and exceptions are understood. Removing a manual step can remove a manual control at the same time.
+
+### Never confuse [Documented process] and [Operating process]
+
+**Documented process** - the approved or described way work is intended to happen.
+
+---
+
+**Operating process** - the way work is actually completed, including exceptions and workarounds.
+
+### Permanent trap
+
+Treating undocumented work as irrelevant because it "should not happen". If the bank depends on it today, migration must either preserve the outcome or deliberately eliminate the dependency.
+
+### Jurisdiction variants
+
+No delta.
+
+<Recall
+  q="Why investigate exceptions and workarounds?"
+  a="They expose hidden dependencies and controls that happy-path documentation misses."
+/>
+
+<Recall
+  q="What if policy and operator descriptions conflict?"
+  a="Preserve both as evidence, identify the authorised process and classify the deviation as accepted exception or control problem."
+/>
+
+<Recall
+  q="Why include the business calendar?"
+  a="Cutoffs and close periods change workload and tolerance, so normal-day success may not prove operational safety."
+/>

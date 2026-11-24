@@ -1,0 +1,148 @@
+---
+id: TLM-19
+title: The Liquidity Coverage Ratio
+type: mechanism
+domain: treasury-alm
+subdomain: liquidity-risk
+one_screen: >-
+  LCR asks whether recognised HQLA can cover **standardised net stressed cash
+  outflows over 30 calendar days**. It uses regulatory runoff, drawdown and
+  inflow assumptions; it is not a forecast of the next month and not a linear
+  survival clock.
+prerequisites:
+  - TLM-17
+  - TLM-18
+  - TLM-12
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Calculation of the LCR*, Basel
+      Framework LCR20, consolidated framework.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Basel III Framework on Liquidity Standards – LCR –
+      Review of haircuts on HQLA and review of composition and run-off rates on
+      certain categories of deposits*, RBI/2025-26/27,
+      DOR.LRG.REC.18/03.10.001/2025-26, 21 April 2025; effective 1 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *The PRA’s approach to supervising
+      liquidity and funding risks*, SS24/15, January 2026; effective 20 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      European Commission, *Commission Delegated Regulation (EU) 2015/61 with
+      regard to liquidity coverage requirement for Credit Institutions*, 10
+      October 2014.
+    url: null
+    accessed: null
+  - label: >-
+      Office of the Comptroller of the Currency, Board of Governors of the
+      Federal Reserve System and Federal Deposit Insurance Corporation,
+      *Applicability Thresholds for Regulatory Capital and Liquidity
+      Requirements: Final Rule*, OCC Bulletin 2019-52, 1 November 2019;
+      effective 31 December 2019.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, Office of the
+      Comptroller of the Currency and Federal Deposit Insurance Corporation,
+      *Liquidity Coverage Ratio FAQs — rescission notice*, 10 February 2026.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+LCR = stock of HQLA / total net cash outflows over 30 days
+
+Basel minimum in ordinary conditions = 100%. The stock is a buffer: Basel permits its use in stress, including a ratio below 100%, subject to supervisory assessment.
+
+Liabilities / commitments
+    ↓ runoff and drawdown factors
+Stressed outflows
+
+Receivables
+    ↓ inflow factors and caps
+Recognised inflows
+
+Stressed outflows − recognised inflows
+    ↓
+Net cash outflows
+
+HQLA after haircuts/caps
+    ↓
+LCR
+
+### Where it sits
+
+```text
+Upstream:   HQLA inventory · liquidity ladder · commitments
+This:       Standardised 30-day regulatory liquidity coverage
+Downstream: NSFR · internal stress · jurisdiction calibration
+```
+
+### Formula
+
+```text
+LCR = HQLA / 30-day net cash outflows
+
+HQLA ↑ → LCR ↑.
+
+Runoff/drawdown factors ↑ → net outflows ↑ → LCR ↓.
+```
+
+### Permanent rule
+
+LCR is a standardised 30-day stress ratio; internal liquidity risk remains broader in horizon, currency, entity and scenario.
+
+### Never confuse [LCR] and [Survival horizon]
+
+**LCR** — regulatory HQLA divided by standardised 30-day net outflows.
+
+---
+
+**Survival horizon** — first point an institution-specific stress exhausts usable resources.
+
+### Permanent trap
+
+Reading LCR 120% as “36 days of survival”. The numerator and denominator are regulatory constructs, not a linear clock.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Final amendments dated 21 April 2025 became effective **1 April 2026**: IMB-enabled stable retail deposits receive 7.5% runoff and IMB-enabled less-stable retail deposits 12.5%, with revised treatment for specified deposits and government-security HQLA valuation.
+
+#### UK (PRA)
+UK LCR sits within PRA liquidity and ILAAP/Pillar 2 supervision; current SS24/15 has applied since **20 January 2026**.
+
+#### EU
+EU LCR is binding under CRR and Commission Delegated Regulation (EU) 2015/61, as amended.
+
+#### US
+As at August 2026, 2019 tailoring remains the scope architecture: Categories I–II full LCR; Category III full or 85% depending on weighted short-term wholesale funding; some Category IV firms 70%, others no LCR. The agencies rescinded public FAQs on **10 February 2026** but said the rule itself was unchanged.
+
+<Recall
+  q="What does LCR test?"
+  a="Whether recognised HQLA covers standardised 30-day stressed net cash outflows."
+/>
+
+<Recall
+  q="Why can LCR fall below 100% in stress without automatically meaning failure?"
+  a="The buffer is intended to be used in stress, with supervisory assessment of the circumstances."
+/>

@@ -1,0 +1,118 @@
+---
+id: TLM-07
+title: 'One rate shock, two objects: NII and EVE'
+type: concept
+domain: treasury-alm
+subdomain: irrbb-and-mismatches
+one_screen: >-
+  FND-04 → NII is interest income minus interest expense; FND-08/09 → present
+  value changes when discount rates or expected cash flows change. IRRBB hits
+  **two different objects**: near-term earnings and the economic value of future
+  banking-book cash flows, and the two measures can move in opposite directions
+  because they use different horizons and cash-flow assumptions.
+prerequisites:
+  - TLM-06
+  - FND-04
+  - FND-08
+  - FND-09
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Interest rate risk in the banking
+      book*, Basel Framework SRP31, updated 16 July 2024, effective 1 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Application guidance on interest
+      rate risk in the banking book*, Basel Framework SRP98, updated 16 July
+      2024, effective 1 January 2026.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Lens | NII / ΔNII | EVE / ΔEVE |
+| :--- | :--- | :--- |
+| Object | earnings over projection horizon | present value of future rate-sensitive cash flows |
+| Main driver | what reprices during horizon, margins, replacement assumptions | full cash-flow timing, discounting, options |
+| Typical horizon | finite earnings horizon | remaining life of positions |
+| Can improve while other worsens? | Yes | Yes |
+
+Example mechanism without assuming a universal sign:
+
+Rate shock
+    ↓
+Asset and liability repricing speeds differ
+    ↓
+Near-term interest margin changes → ΔNII
+
+Rate shock
+    ↓
+Discount factors + expected behavioural cash flows change
+    ↓
+Present value of assets, liabilities and OBS positions changes → ΔEVE
+
+A bank can improve short-run NII because assets reprice upward faster than deposits while losing EVE because long-dated fixed cash flows fall in present value. The reverse pattern is also possible. Disagreement is information, not an error to be reconciled away.
+
+### Where it sits
+
+```text
+Upstream:   IRRBB sources · NII and PV foundations
+This:       Two perspectives on the same structural exposure
+Downstream: Gap analysis · duration · behavioural modelling · IRRBB stress
+```
+
+### Formula
+
+```text
+ΔNII = NII_shock − NII_base
+
+ΔEVE = EVE_shock − EVE_base
+
+NII_shock/base — projected net interest income under shock/base assumptions.
+
+EVE_shock/base — economic value under shock/base curves and cash flows.
+
+More positive ΔNII does **not** imply more positive ΔEVE.
+```
+
+### Permanent rule
+
+A sound IRRBB view needs both earnings and economic-value perspectives because each can hide risk visible in the other.
+
+### Never confuse [ΔNII] and [ΔEVE]
+
+**ΔNII** — change in projected interest earnings over a stated horizon.
+
+---
+
+**ΔEVE** — change in present economic value of rate-sensitive banking-book cash flows.
+
+### Permanent trap
+
+Choosing whichever metric shows less risk. A low ΔNII does not neutralise a large EVE loss, and a low ΔEVE does not guarantee acceptable earnings volatility.
+
+### Jurisdiction variants
+
+No delta in concept. Calibration, horizon and prescribed modelling assumptions differ by regulator.
+
+<Recall
+  q="Can NII improve while EVE falls after the same rate shock?"
+  a="Yes — short-run repricing can help earnings while higher discount rates reduce the value of longer-dated cash flows."
+/>
+
+<Recall
+  q="What does disagreement between ΔNII and ΔEVE reveal?"
+  a="Which horizons, repricing patterns and behavioural assumptions are carrying the risk."
+/>

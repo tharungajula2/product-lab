@@ -1,0 +1,101 @@
+---
+id: TEC-22
+title: Missing Data and Nullable Types in pandas
+type: mechanism
+domain: technical
+subdomain: python-vectorization-and-engineering
+one_screen: >-
+  Missing data in pandas can appear as `NaN`, `NaT`, `None`, or `pd.NA`
+  depending on dtype. The analyst's job is not to make missing values disappear;
+  it is to detect them consistently and decide whether to preserve, flag, fill,
+  or exclude them without changing the credit meaning.
+prerequisites:
+  - TEC-20
+  - TEC-21
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 1
+sources: []
+import_source: 10_TEC_sql_python.md
+---
+### Core mechanism
+
+Use `isna()` rather than equality comparisons to detect missing values:
+
+```python
+import pandas as pd
+
+missing_balance = loans.loc[
+    loans["outstanding_balance"].isna(),
+    ["account_id", "reporting_date", "outstanding_balance"]
+]
+```
+
+A missing DPD should not automatically become zero, because zero means the account is known to be current. Preserve the unknown state with a nullable integer dtype:
+
+```python
+loans["days_past_due"] = loans["days_past_due"].astype("Int64")
+loans["dpd_missing"] = loans["days_past_due"].isna()
+```
+
+Fill values only when the replacement has a defined business meaning. For example, if a particular extract defines missing undrawn amount as no undrawn commitment, the implementation might be:
+
+```python
+loans["undrawn_amount_output"] = loans["undrawn_amount"].fillna(0)
+```
+
+But the original column should often be retained so the analyst can distinguish sourced zero from substituted zero.
+
+Aggregations commonly skip missing numeric values. That can be useful, but it means a mean or sum may be calculated from fewer observations than the row count suggests. Pair measures with non-missing counts when completeness matters.
+
+`NaT` is the datetime missing marker; `pd.NA` is pandas' scalar for nullable extension dtypes; Python `None` often appears in object data; NumPy `NaN` is common in floating-point columns. `isna()` provides one consistent detection interface across them.
+
+### Where it sits
+
+```text
+Upstream:   Loaded dtypes · Source completeness · Filtering
+This:       isna · Nullable dtypes · fillna · Missingness flags
+Downstream: GroupBy measures · Merge diagnostics · DQ outputs
+```
+
+### Never confuse [NaN] and [None]
+
+**NaN** - a floating-point missing marker commonly used in NumPy-backed numeric data.
+
+---
+
+**None** - Python's null object, often found in object-typed data; pandas generally detects both with `isna()`.
+
+### Permanent rule
+
+Preserve the distinction between unknown and known zero unless the business definition explicitly equates them.
+
+### Permanent trap
+
+Using `series == np.nan` to find missing values. Missing markers are not reliably found by ordinary equality; use `isna()`.
+
+### Jurisdiction variants
+
+No delta. pandas missing-data mechanics do not vary by regulator.
+
+<Recall
+  q="Why is filling missing DPD with zero dangerous?"
+  a="Zero means known current status, while missing DPD means the delinquency state is unknown; filling changes the business meaning."
+/>
+
+<Recall
+  q="Which method should detect `NaN`, `None`, `NaT`, and `pd.NA` consistently?"
+  a="Use pandas `isna()` on the Series or DataFrame rather than ordinary equality tests."
+/>
+
+<Recall
+  q="Why retain an original column after creating a filled output field?"
+  a="The source missingness remains visible for investigation, while the derived field can serve a specific downstream output rule."
+/>

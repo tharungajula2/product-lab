@@ -1,0 +1,150 @@
+---
+id: IMP-15
+title: Forward-Looking Information and Scenarios
+type: mechanism
+domain: impairment
+subdomain: lifetime-modelling
+one_screen: >-
+  Expected loss must respond to relevant future conditions, not only historical
+  averages. Forward-looking information changes ECL through defensible links to
+  default, exposure, recovery or staging, and probability weighting must capture
+  material non-linearity rather than merely selecting one “most likely” macro
+  path.
+prerequisites:
+  - IMP-11
+  - FND-13
+  - CR-11
+  - CR-16
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, paragraph 5.5.17
+      and related application guidance, 24 July 2014.
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *Guidelines on credit institutions’ credit
+      risk management practices and accounting for expected credit losses*,
+      EBA/GL/2017/06, 12 May 2017.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Flow
+
+```text
+Historical experience
+    ↓
+Current conditions
+    ↓
+Reasonable and supportable forecasts
+    ↓
+Scenario-specific PD / EAD / LGD / staging
+    ↓
+Scenario-specific ECL
+    ↓
+Probability weighting
+    ↓
+Final forward-looking ECL
+```
+
+### Formula
+
+```text
+Probability-weighted ECL = sum over s [Probability_s × ECL_s]
+
+Probability_s = probability assigned to economic scenario s.
+
+ECL_s = ECL calculated under internally consistent assumptions for scenario s.
+
+Scenario probabilities across the modelled set = 100%.
+```
+
+### Core mechanism
+
+| Design question | Required discipline |
+| :--- | :--- |
+| Which macro variables? | Use variables with defensible connection to portfolio credit outcomes |
+| How many scenarios? | Enough to capture material alternative outcomes and non-linearity |
+| How assign probabilities? | Governed economic judgement, not reverse-engineering a desired allowance |
+| What beyond supportable forecast horizon? | Use a disciplined extrapolation or reversion method |
+| Where does FLI enter? | PD, LGD, EAD, staging or combinations, without double-counting |
+
+### Where it sits
+
+```text
+Upstream:   Historical data · Current conditions · Macroeconomic forecasts
+This:       FLI · Scenarios · Probability weights
+Downstream: Scenario ECL · Overlays · Allowance
+```
+
+### Permanent rule
+
+Forward-looking information belongs in ECL through a demonstrable connection to expected credit outcomes.
+
+### Never confuse [Forecast horizon] and [ECL horizon]
+
+**Forecast horizon** — period over which specific economic forecasts remain reasonable and supportable.
+
+---
+
+**ECL horizon** — period over which the framework requires expected losses to be measured.
+
+The ECL horizon can be longer.
+
+### Permanent trap
+
+Calculating ECL once using probability-weighted average macro inputs can miss non-linearity. Weighted inputs and weighted losses are not generally the same calculation.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current commercial-bank IRACP is not a scenario-weighted ECL regime. RBI’s framework from 1 April 2027 requires forward-looking macroeconomic information and multiple scenarios.
+
+#### UK (UKEB)
+No accounting delta from IFRS 9.
+
+#### EU (European Commission / EBA)
+No accounting delta; EBA guidance reinforces robust forward-looking estimation.
+
+#### US (FASB)
+CECL incorporates historical experience, current conditions and reasonable and supportable forecasts, with reversion to historical information beyond the supportable forecast period.
+
+<Recall
+  q="Is ECL the result under the most likely scenario?"
+  a="No — ECL reflects probability-weighted outcomes across relevant possible scenarios."
+/>
+
+<Recall
+  q="Why can average macro inputs be wrong?"
+  a="Credit loss can respond non-linearly."
+/>
+
+<Recall
+  q="Must detailed macro forecasts cover the full lifetime-ECL horizon?"
+  a="No — disciplined extrapolation or reversion can cover periods beyond the supportable forecast horizon."
+/>

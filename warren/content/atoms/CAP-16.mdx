@@ -1,0 +1,145 @@
+---
+id: CAP-16
+title: 'IRB: Permission, Scope and Architecture'
+type: mechanism
+domain: regulatory-capital
+subdomain: credit-approaches
+one_screen: >-
+  CR-04/05/06 → PD, LGD and EAD are governed risk parameters. IRB allows an
+  approved bank to estimate specified inputs for regulatory capital, but Basel
+  still controls the asset classes, minimum requirements, parameter definitions
+  and risk-weight functions. Internal modelling is permissioned prudential
+  machinery, not a bank-selected alternative formula.
+prerequisites:
+  - CR-04
+  - CR-05
+  - CR-06
+  - CAP-13
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-01-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE30 — IRB
+      approach: overview and asset class definitions*, CRE30, effective 1
+      January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE36 — IRB
+      approach: minimum requirements to use IRB approach*, CRE36, last update 8
+      December 2022, effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks — Capital
+      Charge for Credit Risk — Standardised Approach) Directions, 2026*,
+      RBI/DOR/2026-27/397, DOR.CRE.REC 5/21.06.201/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *PS1/26 — Implementation of Basel 3.1:
+      Final rules*, PS1/26, 20 January 2026.
+    url: null
+    accessed: null
+  - label: 'European Union, *Regulation (EU) 2024/1623*, CRR3, 31 May 2024.'
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      *Regulatory Capital Rule: Category I and II Banking Organizations, Banking
+      Organizations with Significant Trading Activity, and Optional Adoption for
+      Other Banking Organizations*, R-1887, notice of proposed rulemaking, 19
+      March 2026.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Eligible exposure class
+    ↓
+Supervisory IRB permission
+    ↓
+Internal rating system
+    ↓
+Permitted PD / LGD / EAD / M estimates
+    ↓
+Regulatory constraints and floors
+    ↓
+Basel risk-weight function
+    ↓
+IRB RWA
+```
+
+Foundation IRB lets the bank estimate fewer inputs; Advanced IRB permits more internal parameter estimation where the exposure class and local implementation allow it. Basel finalisation restricts advanced modelling for specified portfolios to reduce unwarranted RWA variability.
+
+### Where it sits
+
+```text
+Upstream:   Credit-risk parameters · standardised approach
+This:       IRB permission and model scope
+Downstream: IRB risk function · parameter floors · output floor
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Model development | Estimate permitted risk parameters |
+| Credit / rating owners | Operate ratings within governed processes |
+| Validation | Independently test model performance and limitations |
+| Capital function | Translate approved parameters into regulatory RWA |
+| Supervisor | Grant, condition, amend or withdraw permission |
+
+### Permanent rule
+
+IRB means permission to estimate specified inputs inside a prescribed capital framework; it does not mean permission to set capital internally.
+
+### Never confuse [Internal model] and [IRB permission]
+
+**Internal model** — bank-developed risk measurement tool.
+
+---
+
+**IRB permission** — supervisory authorisation to use specified internal estimates for regulatory capital.
+
+### Permanent trap
+
+Calling any PD scorecard an "IRB model" ignores the use test, governance, data, validation and supervisory approval required for regulatory use.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+**As at August 2026:** the final 2026 credit-risk Directions choose the Standardised Approach from 1 April 2027; IRB is not the new domestic commercial-bank credit-capital method.
+
+#### UK
+**As at August 2026:** Basel 3.1 IRB rules are final and commence 1 January 2027, with revised model-scope restrictions.
+
+#### EU
+CRR3 retains permission-based IRB subject to Basel-finalisation constraints and the output floor.
+
+#### US
+**As at August 2026:** the 19 March 2026 large-bank capital NPR is not finalised; its proposed expanded risk-based architecture is not a rule in force.
+
+<Recall
+  q="Does an IRB bank choose its own regulatory capital formula?"
+  a="No; it supplies permitted estimates to supervisory risk-weight functions."
+/>
+
+<Recall
+  q="Is RBI implementing IRB for commercial-bank credit risk from April 2027?"
+  a="No; RBI's final Directions select the Standardised Approach."
+/>

@@ -1,0 +1,108 @@
+---
+id: MRM-02
+title: Model Risk as a Distinct Risk Type
+type: concept
+domain: model-risk
+subdomain: model-risk-foundations
+one_screen: >-
+  Model risk is the potential for adverse consequences from relying on a model
+  whose design, data, implementation, limitations or use make its output
+  unreliable for the decision being taken. It is distinct from the underlying
+  risk being measured: the borrower can be unchanged while a credit model is
+  wrong, and the market can be unchanged while a valuation model is wrong.
+prerequisites:
+  - MRM-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      Supervisory Guidance on Model Risk Management, Federal Reserve SR 26-2 and
+      OCC Bulletin 2026-13, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+```text
+Underlying reality
+    ↓
+Model represents reality imperfectly
+    ↓
+Decision relies on model output
+    ↓
+Error, limitation or misuse affects decision
+    ↓
+Financial · reporting · operational · compliance consequences
+```
+
+| Object | What can go wrong |
+| :--- | :--- |
+| Underlying credit exposure | Borrower fails to pay |
+| Market position | Prices or rates move adversely |
+| Liquidity position | Cash cannot be raised when needed |
+| Model | The institution measures, predicts or acts on those risks incorrectly |
+
+A model can be technically sound yet still generate model risk if it is used outside its intended population, horizon or decision context.
+
+### Where it sits
+
+```text
+Upstream:   Model classification · Business decision
+This:       Model risk
+Downstream: Risk sources · Tiering · Governance · Validation
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Model owner | Identifies and manages model-specific risk |
+| Business user | Understands limitations before consuming output |
+| MRM / validation | Independently challenges reliability and use |
+| Senior management | Oversees material model risk within appetite |
+
+### Permanent rule
+
+Model risk belongs to the use of the representation, not to the underlying exposure itself.
+
+### Never confuse [Model risk] and [Underlying financial risk]
+
+**Model risk** - risk that reliance on a model contributes to an adverse decision or outcome.
+
+---
+
+**Underlying financial risk** - risk inherent in the exposure or activity being modelled, such as borrower default, market movement or funding stress.
+
+### Permanent trap
+
+Explaining an unexpected loss entirely as "credit risk" or "market risk" without asking whether the model mismeasured the risk, was used outside scope or produced misleading outputs.
+
+### Jurisdiction variants
+
+No delta. The cited frameworks differ in perimeter and prescription, but all treat model risk as a risk arising from model use rather than as another name for the risk the model measures.
+
+<Recall
+  q="Can model risk exist when the model's underlying portfolio has not changed?"
+  a="Yes. A coding defect, invalid assumption or misuse can change the reliability of model output even when the economic exposure itself is unchanged."
+/>
+
+<Recall
+  q="Can a sound model still create model risk?"
+  a="Yes. Sound construction does not protect against use outside the approved population, purpose or conditions, so misuse can create substantial model risk."
+/>

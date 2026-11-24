@@ -1,0 +1,109 @@
+---
+id: FND-02
+title: 'Deposits, Loans and Funding'
+type: concept
+domain: foundation
+subdomain: bank-mechanics
+one_screen: >-
+  Deposits and loans are easiest to understand as opposite claims viewed from
+  opposite sides of the same contracts. Deposits are normally bank liabilities,
+  loans made by the bank are normally bank assets, and **funding** describes the
+  liabilities and equity that support the asset side over time.
+prerequisites:
+  - FND-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *Conceptual Framework for Financial Reporting*, revised
+      March 2018, Chapter 4 (
+    url: null
+    accessed: null
+  - label: >-
+      Bank of England, McLeay, Radia and Thomas, *Money creation in the modern
+      economy*, Quarterly Bulletin 2014 Q1, published 14 March 2014 (
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+| Contract | Customer view | Bank view |
+| :--- | :--- | :--- |
+| Positive deposit balance | Asset: claim on bank | Liability: amount owed to customer |
+| Loan made by bank | Liability: amount owed to bank | Asset: claim on borrower |
+
+Funding answers a different question from classification: **what supports the bank's assets?** Customer deposits are one source; wholesale borrowing and equity are others. No rule says each unit of deposit funding must be traceable to a particular loan.
+
+A bank therefore has two simultaneous relationships with many customers: it can owe them deposits while other customers owe it loans. The balance sheet aggregates these positions rather than pairing each depositor with each borrower.
+
+### Flow
+
+```text
+Deposits / Borrowings / Equity
+    ↓
+Funding base
+    ↓
+Assets held by bank
+    ↓
+Loans · Securities · Cash · Other claims
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-01 Balance-sheet identity
+This:       Deposit liability · Loan asset · Funding
+Downstream: Deposit creation · Earnings · Liquidity · Balance-sheet reading
+```
+
+### Permanent rule
+
+Instrument classification follows the reporting entity's rights and obligations; funding describes how the asset side is supported, not where a specific currency unit “came from”.
+
+### Never confuse [Deposit] and [Bank asset]
+
+**Deposit** — normally a liability of the bank because the bank owes the depositor.
+
+---
+
+**Bank asset** — a resource or claim controlled by the bank, such as cash, securities, or a loan receivable.
+
+### Never confuse [Funding] and [Cash]
+
+**Funding** — liabilities and equity supporting assets.
+
+---
+
+**Cash** — one asset on the balance sheet; receiving funding can increase cash, but the concepts are not the same.
+
+### Permanent trap
+
+Saying “deposits are money in the bank, therefore deposits are bank assets”. That description uses the customer's intuition while reading the bank's balance sheet.
+
+### Jurisdiction variants
+
+**No delta.** The contractual perspective and the distinction between funding sources and assets are universal mechanics.
+
+<Recall
+  q="Where does a customer deposit sit on the bank's balance sheet?"
+  a="Normally in liabilities."
+/>
+
+<Recall
+  q="Where does a loan made by the bank sit?"
+  a="Normally in assets."
+/>
+
+<Recall
+  q="Are deposits the only source of bank funding?"
+  a="No. Borrowings and equity can also fund the balance sheet."
+/>

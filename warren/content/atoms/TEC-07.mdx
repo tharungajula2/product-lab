@@ -1,0 +1,118 @@
+---
+id: TEC-07
+title: 'Joining Customer, Account, Facility, and Repayment Tables Safely'
+type: procedure
+domain: technical
+subdomain: sql-querying-and-window-functions
+one_screen: >-
+  Safe lending joins begin from the table whose grain matches the required
+  output and add attributes only through relationships that preserve that grain.
+  When a child table contains multiple rows per account, aggregate or rank it to
+  the needed grain before attaching it.
+prerequisites:
+  - TEC-01
+  - TEC-06
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 1
+sources: []
+import_source: 10_TEC_sql_python.md
+---
+### Core mechanism
+
+For an August account-level portfolio, `loan_snapshots` is the base. `loan_accounts`, `facilities`, and `customers` are one-row lookups along the account-to-facility-to-customer path:
+
+```sql
+SELECT
+    s.account_id,
+    f.facility_id,
+    c.customer_id,
+    c.segment,
+    f.product_type,
+    s.outstanding_balance,
+    s.days_past_due
+FROM loan_snapshots s
+JOIN loan_accounts a
+  ON a.account_id = s.account_id
+JOIN facilities f
+  ON f.facility_id = a.facility_id
+JOIN customers c
+  ON c.customer_id = f.customer_id
+WHERE s.reporting_date = '2026-08-31';
+```
+
+Now suppose the output also needs scheduled cash due during September. The raw schedule is many rows per account, so first reduce it to account grain:
+
+```sql
+WITH september_due AS (
+    SELECT
+        account_id,
+        SUM(scheduled_amount) AS scheduled_amount_sep
+    FROM repayment_schedule
+    WHERE due_date &gt;= '2026-09-01'
+      AND due_date &lt; '2026-10-01'
+    GROUP BY account_id
+)
+SELECT
+    s.account_id,
+    s.outstanding_balance,
+    d.scheduled_amount_sep
+FROM loan_snapshots s
+LEFT JOIN september_due d
+  ON d.account_id = s.account_id
+WHERE s.reporting_date = '2026-08-31';
+```
+
+The `LEFT JOIN` keeps all August accounts even when no September schedule exists. The pre-aggregation ensures at most one schedule row can match each account.
+
+After the join, validate the intended account-month key and a control total. Those checks belong in the analyst query or test harness rather than in memory.
+
+### Where it sits
+
+```text
+Upstream:   Grain · Cardinality · Reporting population
+This:       Multi-table joins · Pre-aggregation · Key preservation
+Downstream: Snapshot enrichment · Reconciliation · Portfolio extracts
+```
+
+### Never confuse [INNER JOIN] and [LEFT JOIN]
+
+**INNER JOIN** - keeps only base rows with a matching row on the other side.
+
+---
+
+**LEFT JOIN** - keeps every base row and supplies NULLs when no right-side match exists.
+
+### Permanent rule
+
+Choose the base table from the desired output grain and force every many-side input to the required matching grain before joining.
+
+### Permanent trap
+
+Starting from whichever table is easiest to type. The starting grain determines what can be duplicated or lost later.
+
+### Jurisdiction variants
+
+No delta. Join construction does not vary by regulator.
+
+<Recall
+  q="Why aggregate `repayment_schedule` before attaching it to an account-month portfolio?"
+  a="The schedule has multiple rows per account; aggregation creates one matching row per account and prevents the snapshot balance from being repeated."
+/>
+
+<Recall
+  q="When is a `LEFT JOIN` preferable to an `INNER JOIN` in enrichment work?"
+  a="When the base loan population must be preserved even if an optional attribute or child summary is missing."
+/>
+
+<Recall
+  q="What proves a join preserved account-month grain?"
+  a="The post-join key remains unique at `(account_id, reporting_date)` and controlled totals such as outstanding balance still tie to the base population."
+/>

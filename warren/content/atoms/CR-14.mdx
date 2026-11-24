@@ -1,0 +1,117 @@
+---
+id: CR-14
+title: Probability of default
+type: concept
+domain: credit-risk
+subdomain: risk-parameters
+one_screen: >-
+  Probability of default is the probability that a defined obligor, facility or
+  pool enters a defined default state over a specified future horizon,
+  conditional on information available at an observation date. A number labelled
+  “PD” is incomplete until its **unit, event, horizon and conditioning
+  information** are known.
+prerequisites:
+  - CR-07
+see_also: []
+contrast_with:
+  - IMP-12
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE32, *IRB
+      approach: risk components*.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE36, *IRB
+      approach: minimum requirements to use IRB approach*.
+    url: null
+    accessed: null
+  - label: 'Electronic Code of Federal Regulations, 12 CFR 217.101, *Definitions*.'
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Component | Required statement | Why it matters |
+| :--- | :--- | :--- |
+| Unit | Obligor, facility or homogeneous pool | Changes what can default |
+| Event | Regulatory default, internal default or other defined target | Changes the outcome being predicted |
+| Horizon | One year, 12 months, lifetime or another period | Changes probability mechanically |
+| Observation date | Information available at prediction time | Prevents hindsight and leakage |
+| Calibration basis | Mapping from score/grade to probability | Turns ranking into a probability estimate |
+
+PD is not a declaration that a named borrower “will default”. It is a probability assigned before the outcome is known. Across repeated comparable populations, realised default frequencies should be consistent with well-calibrated probabilities within sampling and cyclical variation.
+
+### Flow
+
+```text
+Defined unit + default event + horizon + observation date
+    ↓
+Score / rating / model estimate
+    ↓
+Calibration
+    ↓
+PD
+```
+
+### Where it sits
+
+```text
+Upstream:   Default definition · Observation date · Borrower/pool information · Score/rating
+This:       Estimate and calibrate probability over stated horizon
+Downstream: Pricing · Expected loss · Rating grades · Capital · Monitoring
+```
+
+### Formula
+
+```text
+For a population observed at time `t`:
+
+`PD_h = P(default during horizon h | information available at t)`
+
+Horizon ↑ → cumulative probability of at least one default event generally ↑, all else equal. A one-year PD cannot be substituted mechanically for a lifetime probability.
+```
+
+### Permanent rule
+
+No PD is interpretable without its unit, default definition, horizon and observation date.
+
+### Never confuse [PD] and [Credit score]
+
+**PD** — a calibrated probability of a specified future default event.
+
+---
+
+**Credit score** — a ranking or predictive output that need not itself be a probability.
+
+### Permanent trap
+
+Multiplying a raw score by LGD and EAD because the score “looks like a probability” creates a loss number with no valid probabilistic interpretation.
+
+### Jurisdiction variants
+
+**No delta in probability mathematics.** Regulatory frameworks can prescribe different default definitions, parameter floors, horizons and calibration standards; those rules change the parameter specification, not what probability means.
+
+<Recall
+  q="What four items make a PD complete?"
+  a="Unit, default event, horizon and observation/conditioning information."
+/>
+
+<Recall
+  q="Can two 2% PDs describe different risks?"
+  a="Yes, if they use different horizons, populations or default definitions."
+/>
+
+<Recall
+  q="What turns a ranking score into a PD?"
+  a="Calibration to observed or otherwise governed default probability."
+/>

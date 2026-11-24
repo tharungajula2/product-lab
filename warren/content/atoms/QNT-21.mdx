@@ -1,0 +1,100 @@
+---
+id: QNT-21
+title: 'Leakage, Overfitting and Generalisation Error'
+type: concept
+domain: quantitative
+subdomain: time-series-and-forecasting
+one_screen: >-
+  A credit model can fail on new borrowers for three different reasons that must
+  not be collapsed into one label: leakage lets the model see information it
+  could not have at decision time, overfitting learns sample-specific noise, and
+  regime change alters the relationship after development. All can create
+  impressive historical results and disappointing deployment, but their remedies
+  differ.
+prerequisites:
+  - QNT-20
+  - QNT-05
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 09_QNT_statistics_ml.md
+---
+### Core mechanism
+
+| Failure | What happened | Credit example |
+| :--- | :--- | :--- |
+| Target leakage | Predictor contains information created by or after the outcome | Post-default collection status used to predict default |
+| Time leakage | Future information enters an earlier prediction | Month-end bureau field used for a decision made mid-month |
+| Train-test contamination | Evaluation information influences fitting or selection | Same borrower appears across train and test with overlapping history |
+| Overfitting | Model learns unstable idiosyncrasies | Deep tree isolates tiny borrower pockets |
+| Underfitting | Model cannot represent real structure | Single linear effect where risk is strongly nonlinear |
+| Regime shift | Future data-generating process changes | New underwriting policy or recession changes borrower mix and outcomes |
+
+```text
+Excellent development performance
+    ↓
+Check feature availability dates
+    ↓
+Check sample separation and repeated entities
+    ↓
+Check train-versus-OOT gap
+    ↓
+Separate leakage, variance and regime change
+```
+
+### Where it sits
+
+```text
+Upstream:   Sample splitting · Feature timing · Model complexity
+This:       Leakage · Overfitting · Generalisation error
+Downstream: Survival design · OOT metrics · Challenger comparison
+```
+
+### Formula
+
+```text
+Expected generalisation error = average loss on new observations from the deployment process
+```
+
+### Permanent rule
+
+Every feature must exist at the prediction timestamp, and every performance claim must be measured on data genuinely outside the decisions used to build the model.
+
+### Never confuse [Data leakage] and [Overfitting]
+
+**Data leakage** - unavailable or evaluation information enters model development, creating artificial signal.
+
+---
+
+**Overfitting** - the model uses legitimate training information but learns noise that does not generalise.
+
+### Permanent trap
+
+Diagnosing every OOT deterioration as overfitting. A clean model can deteriorate because portfolio mix or macro conditions changed, while a leaked model can look stable until the leaked signal disappears operationally.
+
+### Jurisdiction variants
+
+No delta. Leakage and generalisation are statistical concepts.
+
+<Recall
+  q="What question detects many forms of target leakage in lending?"
+  a="Ask whether the exact feature value would have been known, in that form, at the actual scoring timestamp before the performance outcome unfolded."
+/>
+
+<Recall
+  q="Why is a train-test performance gap not proof of overfitting?"
+  a="The gap can also reflect leakage in development, a later regime shift, different borrower mix or inconsistent measurement between periods."
+/>
+
+<Recall
+  q="What distinguishes underfitting from overfitting on evaluation data?"
+  a="Underfitting tends to perform poorly even on training because the model is too rigid; overfitting typically fits training much better than genuinely new data."
+/>

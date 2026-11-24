@@ -1,0 +1,101 @@
+---
+id: TLM-16
+title: Funding liquidity versus market liquidity
+type: concept
+domain: treasury-alm
+subdomain: liquidity-risk
+one_screen: >-
+  Funding liquidity risk is the risk that the bank cannot obtain the cash it
+  owes on time without unacceptable loss; market liquidity risk is the risk that
+  an asset cannot be sold or financed quickly near its expected value. Funding
+  stress can force asset sales, and poor market liquidity can turn those sales
+  into losses that worsen the funding run.
+prerequisites:
+  - TLM-04
+  - TLM-15
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Principles for Sound Liquidity
+      Risk Management and Supervision*, BCBS 144, 25 September 2008.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Guidelines on Liquidity Risk Management, Liquidity
+      Risk Monitoring Tools and LCR Disclosure Standards*,
+      DBOD.BP.BC.No.56/21.04.098/2012-13, 7 November 2012.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Risk | Question | Typical stress |
+| :--- | :--- | :--- |
+| Funding liquidity | Can we raise the cash/currency when due? | deposit runoff, failed rollover, draws, collateral calls |
+| Market liquidity | Can we sell/repo the asset at tolerable value and size? | wide spreads, low depth, higher haircuts |
+
+### Flow
+
+```text
+Funding outflow ↑
+    ↓
+Need to borrow or monetise assets ↑
+    ↓
+Market depth ↓ / haircut ↑
+    ↓
+Cash raised per asset ↓ + realised loss ↑
+    ↓
+Capital/confidence ↓
+    ↓
+Further funding outflow ↑
+
+This loop is why “the asset has a quoted price” is not enough. What matters is executable monetisation size, timing, haircut and settlement under stress.
+```
+
+### Where it sits
+
+```text
+Upstream:   Solvent-bank cash failure · structural FX
+This:       Two interacting liquidity mechanisms
+Downstream: Liquidity inventory · cash-flow ladders · stress · collateral
+```
+
+### Permanent rule
+
+Funding liquidity is about obtaining cash on time; market liquidity is about converting positions into cash at tolerable value.
+
+### Never confuse [Funding liquidity risk] and [Market liquidity risk]
+
+**Funding liquidity risk** — inability to meet expected or unexpected cash and collateral needs efficiently.
+
+---
+
+**Market liquidity risk** — inability to offset or monetise a position near prevailing value because market depth or functioning is inadequate.
+
+### Permanent trap
+
+Calling a security liquid because it traded yesterday. A stress buffer must work at the size, speed and market conditions in which the bank expects to use it.
+
+### Jurisdiction variants
+
+No delta. Regulatory definitions and monitoring templates differ, but the economic distinction is universal.
+
+<Recall
+  q="How does market liquidity turn a funding problem into a capital problem?"
+  a="Forced sales or larger haircuts can crystallise losses, reducing capital and confidence."
+/>
+
+<Recall
+  q="Can a high-quality asset still be a poor immediate funding source?"
+  a="Yes — it may be encumbered, operationally inaccessible or illiquid at the required size and time."
+/>

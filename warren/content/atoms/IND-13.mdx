@@ -1,0 +1,94 @@
+---
+id: IND-13
+title: Default Loss Guarantee
+type: mechanism
+domain: india-lending
+subdomain: digital-lending
+one_screen: >-
+  RBI's current term is Default Loss Guarantee, or DLG. A DLG is credit support
+  provided to a regulated lender against losses on a fixed, identifiable loan
+  portfolio; it does not turn the guarantor into the lender and it does not
+  delay NPA recognition.
+prerequisites:
+  - IND-11
+  - CR-08
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, Reserve Bank of India (Digital Lending) Directions,
+      2025, RBI/2025-26/36, DOR.STR.REC.19/21.07.001/2025-26, 8 May 2025.
+    url: null
+    accessed: null
+import_source: 08_IND_india_lending.md
+---
+### Core mechanism
+
+DLG cap = 5% of amount disbursed out of the fixed DLG set
+
+DLG set = the identifiable portfolio specified upfront for the guarantee arrangement.
+
+Amount disbursed = the amount actually disbursed from that fixed portfolio at the relevant point under the Direction.
+
+```text
+Fixed DLG set specified upfront
+    ↓
+Loans are disbursed from that set
+    ↓
+Maximum DLG amount is determined from the prescribed 5% basis
+    ↓
+Loss event may trigger invocation under the contract
+    ↓
+RE still applies normal asset classification and provisioning rules
+```
+
+| DLG does | DLG does not |
+| :--- | :--- |
+| Provides contractual first-loss-style credit support | Replace underwriting |
+| Reduces the lender's realised loss when validly invoked | Change the borrower into a non-defaulting borrower |
+| Operates against a fixed identifiable portfolio | Apply a separate Rs 5 crore ceiling |
+| Is subject to eligibility, form and disclosure conditions | Make NPA recognition disappear |
+
+The legacy expression "FLDG / First Loss Default Guarantee" is not used here because RBI's current Directions use DLG.
+
+### Where it sits
+
+```text
+Upstream:   Digital lending partnership · Underwriting
+This:       DLG credit support
+Downstream: Loss allocation · Provisioning · Partner risk
+```
+
+### Permanent rule
+
+DLG support and borrower asset classification are separate. A guaranteed default can still be an NPA.
+
+### Never confuse [DLG] and [Securitisation]
+
+**DLG** — contractual loss support on a fixed loan portfolio.
+
+---
+
+**Securitisation** — transfer of credit exposures into a structured asset-transfer framework governed by separate RBI rules.
+
+### Jurisdiction variants
+
+No within-India delta in the core DLG cap basis under the Digital Lending Directions; eligibility and prudential effects still depend on the participating regulated entity.
+
+<Recall
+  q="What is RBI's current term for the arrangement formerly described loosely as FLDG?"
+  a="Default Loss Guarantee, or DLG."
+/>
+
+<Recall
+  q="What is the 5% cap measured against?"
+  a="The amount disbursed out of the fixed, identifiable DLG set specified upfront, not an individual loan principal and not a separate Rs 5 crore ceiling."
+/>

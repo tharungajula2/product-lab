@@ -1,0 +1,103 @@
+---
+id: TLM-11
+title: 'Prepayment, early redemption and behavioural optionality'
+type: mechanism
+domain: treasury-alm
+subdomain: irrbb-and-mismatches
+one_screen: >-
+  Customer options make banking-book cash flows conditional on incentives rather
+  than fixed by contract. Borrowers can shorten assets through prepayment,
+  depositors can shorten liabilities through early redemption, and the option is
+  most valuable to the customer when exercising it is least convenient for the
+  bank.
+prerequisites:
+  - TLM-03
+  - TLM-06
+  - TLM-10
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Interest rate risk in the banking
+      book*, Basel Framework SRP31, updated 16 July 2024, effective 1 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Application guidance on interest
+      rate risk in the banking book*, Basel Framework SRP98, updated 16 July
+      2024, effective 1 January 2026.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Behavioural option | Customer incentive | Bank effect |
+| :--- | :--- | :--- |
+| Fixed-rate loan prepayment | market rates fall / refinancing becomes cheaper | high-yield asset returns early; reinvestment yield falls |
+| Term-deposit break | market rates rise above deposit rate | funding leaves early; replacement funding may cost more |
+| NMD withdrawal | confidence or competing rates deteriorate | assumed stable funding shortens |
+| Contractual cap/floor | rate crosses option boundary | coupon sensitivity becomes non-linear |
+
+The model therefore cannot use one prepayment or redemption rate across all interest-rate scenarios. Exercise probability should respond to economic incentive, customer friction, seasoning, product terms and stress conditions.
+
+### Flow
+
+```text
+Rate / market condition changes
+    ↓
+Customer incentive changes
+    ↓
+Option exercise probability changes
+    ↓
+Effective cash-flow timing changes
+    ↓
+ΔNII + ΔEVE + funding/liquidity profile change
+```
+
+### Where it sits
+
+```text
+Upstream:   Behavioural balance sheet · IRRBB sources · NMD behaviour
+This:       Scenario-dependent customer optionality
+Downstream: Pipeline/commitments · IRRBB stress · hedging · FTP
+```
+
+### Permanent rule
+
+When customer exercise depends on the scenario, the projected cash flow must also depend on the scenario.
+
+### Never confuse [Contractual option] and [Behavioural option]
+
+**Contractual option** — the legal right or payoff exists in the instrument terms.
+
+---
+
+**Behavioural option** — the timing and probability of exercise must be estimated from customer behaviour.
+
+### Permanent trap
+
+Using a long-run average prepayment rate in every rate scenario. A historical mean destroys the very non-linearity the option creates.
+
+### Jurisdiction variants
+
+No delta in mechanism. Supervisors differ in prescribed standardised assumptions, floors, caps and validation expectations.
+
+<Recall
+  q="Why do falling rates often increase prepayment risk on fixed-rate assets?"
+  a="Refinancing becomes attractive, so borrowers return high-yielding principal when the bank must reinvest at lower rates."
+/>
+
+<Recall
+  q="Why is a term deposit’s legal maturity not always its ALM maturity?"
+  a="An economically valuable early-redemption right can cause the customer to withdraw before contractual maturity."
+/>

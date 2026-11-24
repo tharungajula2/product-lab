@@ -1,0 +1,89 @@
+---
+id: CR-02
+title: 'Product, facility and account'
+type: concept
+domain: credit-risk
+subdomain: exposure-and-default
+one_screen: >-
+  A product is a reusable lending design, a facility is a specific contractual
+  grant of credit, and an account is an operational record used to book and
+  service activity. Credit risk measures become ambiguous unless they declare
+  which level they attach to.
+prerequisites:
+  - CR-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, BCBS d75, *Principles for the
+      Management of Credit Risk*, September 2000.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE36, *IRB
+      approach: minimum requirements to use IRB approach*.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Level | Owns | Typical examples of fields |
+| :--- | :--- | :--- |
+| Product | Reusable commercial design | Product type, standard terms, target segment |
+| Facility | Actual contractual credit availability | Limit, currency, maturity, repayment schedule, covenants, security |
+| Account | Operational booking and servicing | Balance, postings, due dates, arrears, interest, fees |
+| Obligor | Person responsible for obligations | Rating, default state, aggregate limits |
+
+A simple term loan may be one facility with one account. A revolving facility can have several operational accounts. One obligor can hold facilities with different collateral, seniority and drawdown behaviour even when a common obligor PD is used.
+
+### Where it sits
+
+```text
+Upstream:   Obligor · Product design · Credit decision
+This:       Product → Facility → Account
+Downstream: Exposure · Delinquency · LGD · EAD · Collections · Reporting
+```
+
+### Permanent rule
+
+Every risk measure must state its level: product, facility, account, obligor or a defined aggregate.
+
+### Never confuse [Facility] and [Account]
+
+**Facility** — the contractual grant or commitment of credit, including its limit and terms.
+
+---
+
+**Account** — the operational record through which balances, payments and arrears are booked; one facility need not equal one account.
+
+### Permanent trap
+
+Treating an account-level delinquency flag as automatically equivalent to an obligor-level credit state can misclassify other facilities when the governing default framework applies a different propagation rule.
+
+### Jurisdiction variants
+
+**No delta.** Regulatory rules differ on when account or facility events propagate to an obligor, but the object hierarchy itself is universal.
+
+<Recall
+  q="Which object owns the sanctioned limit and contractual maturity?"
+  a="The facility."
+/>
+
+<Recall
+  q="Which object normally records a missed instalment first?"
+  a="The servicing account."
+/>
+
+<Recall
+  q="Why can one obligor have several LGDs?"
+  a="Facility-specific collateral, seniority and recovery structures can differ."
+/>

@@ -1,0 +1,103 @@
+---
+id: TLM-01
+title: Treasury as the balance-sheet control centre
+type: concept
+domain: treasury-alm
+subdomain: irrbb-and-mismatches
+one_screen: >-
+  Bank treasury is the control centre for the consequences created by the whole
+  balance sheet: funding, liquidity, structural interest-rate risk, structural
+  foreign exchange, collateral and the internal price of balance-sheet
+  resources. Customer businesses originate assets and liabilities; treasury
+  makes the combined result fundable, liquid and inside risk appetite.
+prerequisites:
+  - FND-01
+  - FND-02
+  - FND-04
+  - FND-05
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Principles for Sound Liquidity
+      Risk Management and Supervision*, BCBS 144, 25 September 2008.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      *Interagency Guidance on Funds Transfer Pricing Related to Funding and
+      Contingent Liquidity Risks*, SR 16-3, 1 March 2016.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+FND-01 → balance sheet = assets funded by liabilities and equity.
+
+| Customer activity creates | Treasury sees | Treasury response |
+| :--- | :--- | :--- |
+| Fixed-rate loan | funding need + repricing mismatch | fund, hedge, price through FTP |
+| Non-maturity deposit | uncertain tenor + administered-rate behaviour | model stability, beta and lag |
+| Undrawn facility | contingent cash need | hold/price standby liquidity |
+| Foreign-currency asset | currency funding + FX mismatch | fund/hedge by currency |
+| Securities portfolio | liquidity buffer + collateral + rate sensitivity | optimise usability and risk |
+
+Treasury does not try to remove every mismatch. Banking earns partly by transforming maturity and liquidity; the control problem is deciding which mismatches are intended, priced and supportable, and which must be transferred or hedged.
+
+### Where it sits
+
+```text
+Upstream:   FND-01 balance sheet · FND-04 earnings engine · FND-05 capital/liquidity/solvency
+This:       Central balance-sheet risk and resource management
+Downstream: Behavioural ALM map · IRRBB · liquidity · funding · FTP · ALCO
+```
+
+### Ownership
+
+| Role | Owns |
+| :--- | :--- |
+| Business lines | customer pricing and origination within limits |
+| Treasury / ALM | aggregate funding, liquidity and structural positions |
+| ALCO | balance-sheet risk decisions and limits within delegated authority |
+| Independent risk | challenge, limit framework and independent monitoring |
+| Board / board risk committee | risk appetite and ultimate oversight |
+
+### Permanent rule
+
+Treasury manages the consequences of the whole balance sheet, not merely a securities portfolio or a dealing desk.
+
+### Never confuse [Bank treasury] and [Corporate treasury]
+
+**Bank treasury** — manages structural risks created by financial intermediation itself.
+
+---
+
+**Corporate treasury** — finances and manages financial risks of a primarily non-financial operating business.
+
+### Permanent trap
+
+Judging treasury only by its own profit. A central treasury can maximise its desk result while mispricing funding or allowing business lines to create risks that damage the bank.
+
+### Jurisdiction variants
+
+No delta. Organisational charts differ, but the economic control problem comes from banking intermediation.
+
+<Recall
+  q="What does treasury see when a business originates a loan?"
+  a="A customer asset plus funding, liquidity, repricing and possibly currency consequences that must be centrally managed."
+/>
+
+<Recall
+  q="Why does treasury not eliminate every maturity mismatch?"
+  a="Some maturity transformation is intrinsic to banking; treasury decides which transformation is intentional, priced and supportable."
+/>

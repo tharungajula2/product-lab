@@ -1,0 +1,117 @@
+---
+id: MRM-05
+title: Model Inventory and Dependency Map
+type: procedure
+domain: model-risk
+subdomain: model-risk-foundations
+one_screen: >-
+  The model inventory is the authoritative record of what models exist, where
+  they are in the lifecycle, who owns and uses them, and which other systems or
+  models they depend on. A mere list of names is insufficient: the control value
+  comes from linking identity, status, use, lineage, dependencies and governance
+  state.
+prerequisites:
+  - MRM-01
+  - MRM-04
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Federal Reserve Board, FDIC and OCC, Supervisory Guidance on Model Risk
+      Management, Federal Reserve SR 26-2 and OCC Bulletin 2026-13, 17 April
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Draft Guidance on Regulatory Principles for Model
+      Risk Management, Press Release 2026-2027/528, 24 June 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+| Inventory field | Control question |
+| :--- | :--- |
+| Model ID/version | Exact governed object? |
+| Purpose/use | Which decision depends on it? |
+| Owner/user | Who is accountable/consumes output? |
+| Risk tier | Required control intensity? |
+| Status | Development, validation, active, restricted, inactive or retired? |
+| Validation/approval | Authorised, with what conditions? |
+| Upstream dependencies | What can contaminate it? |
+| Downstream consumers | What fails if it fails? |
+| Third-party status | External dependency? |
+| Limitations/issues | Known open weaknesses? |
+
+Model A data → Model B estimate → Model C decision output
+
+Dependency mapping links inventory rows into chains, exposing propagation when upstream failure contaminates downstream models.
+
+### Where it sits
+
+```text
+Upstream:   Model perimeter · Ownership · Lifecycle states
+This:       Inventory and dependency map
+Downstream: Tiering · Aggregate risk · Validation scheduling · Change impact
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Model owner | Keeps model record accurate |
+| Business / technology | Confirms actual use and dependencies |
+| MRM function | Sets inventory standards and challenges completeness |
+| Internal audit | Tests completeness and reconciliation |
+
+### Permanent rule
+
+One model has one governed identity, but it may have many uses, versions and dependencies. Inventory controls must preserve that distinction.
+
+### Never confuse [Model inventory] and [Model repository]
+
+**Model inventory** - authoritative governance record showing models, status, ownership and control attributes.
+
+---
+
+**Model repository** - storage location for code, documentation, artefacts or files; it may support the inventory but does not replace it.
+
+### Permanent trap
+
+Keeping retired or restricted models invisible. Historical lineage matters for reproducing past decisions, understanding inherited outputs and managing transitions.
+
+### Jurisdiction variants
+
+| Jurisdiction | Inventory expectation | Scope / status |
+| :--- | :--- | :--- |
+| US | Risk-based identification sufficient for individual and aggregate model-risk oversight; no fixed template. | 2026 guidance less prescriptive than predecessor. |
+| UK | SS1/23 Principle 1: identify models, maintain inventory, classify risk for proportionate controls. | Formal inventory expectation. |
+| EU | CRR/ECB governs prudential model scope, rating systems, changes and permissions. | No enterprise inventory mandate for every quantitative tool. |
+| IN | Proposed current inventory covering active, inactive, decommissioned, third-party and AI/ML models. | Draft as at August 2026; not final. |
+
+<Recall
+  q="Why is a dependency map more useful than a flat list?"
+  a="It reveals propagation risk: a common upstream dataset, model or service can impair several downstream models and decisions simultaneously."
+/>
+
+<Recall
+  q="What makes an inventory authoritative?"
+  a="It has governed identifiers, owners, lifecycle and control status, is reconciled to actual use, and is updated when models or dependencies change."
+/>

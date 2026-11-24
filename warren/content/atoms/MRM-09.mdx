@@ -1,0 +1,105 @@
+---
+id: MRM-09
+title: 'Who Produces, Uses, Approves, Challenges and Audits'
+type: mechanism
+domain: model-risk
+subdomain: governance-and-lifecycle
+one_screen: >-
+  Ownership is the load-bearing control in MRM because the same person should
+  not create evidence, decide whether that evidence is convincing, accept the
+  residual risk and audit the process. Effective governance separates
+  production, consumption, approval, independent challenge and assurance while
+  ensuring the challenger has expertise, standing and access to decision-makers.
+prerequisites:
+  - MRM-08
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      Supervisory Guidance on Model Risk Management, Federal Reserve SR 26-2 and
+      OCC Bulletin 2026-13, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Draft Guidance on Regulatory Principles for Model
+      Risk Management, Press Release 2026-2027/528, 24 June 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+| Role | Produces | Approves | Consumes | Challenges |
+| :--- | :--- | :--- | :--- | :--- |
+| Developer | Design, code, tests | No | Sometimes | No |
+| Owner / first line | Ownership, monitoring, remediation | Delegated non-validation decisions only | Yes | No |
+| Business user | Use evidence, feedback, overrides | Only if separately delegated | Yes | No |
+| Approval authority | Decision, conditions | Yes | May | Uses validation input |
+| MRM / validation | Validation evidence | No business approval | No routine first-line use | Yes |
+| Internal audit | Audit evidence | No | No | Framework effectiveness, not routine validation |
+
+```text
+Developer → owner/user → independent validation → approval authority → controlled use
+Internal audit ↓ framework assurance
+```
+
+Independence is functional: incentives, authority and escalation must permit genuine challenge.
+
+### Where it sits
+
+```text
+Upstream:   Lifecycle gates · Organisational design
+This:       Role separation and accountability
+Downstream: Development evidence · Validation · Approval · Audit
+```
+
+### Permanent rule
+
+No role title creates independence by itself. Independence requires objective incentives, sufficient expertise, organisational standing and authority to escalate or effect change.
+
+### Never confuse [Independent validation] and [Internal audit]
+
+**Independent validation** - challenges specific model reliability, limitations and use as part of normal MRM.
+
+---
+
+**Internal audit** - independently assesses whether the MRM framework, policies and controls are designed and operating effectively; it does not ordinarily duplicate development or validation.
+
+### Permanent trap
+
+Calling the second line "the model owner". The owner remains accountable for the model; independent challenge must not absorb first-line responsibility merely because it can block or condition use.
+
+### Jurisdiction variants
+
+| Jurisdiction | Accountability | Independence / status |
+| :--- | :--- | :--- |
+| US | Clear accountability; no prescribed organisation. | Objective effective challenge with independence, standing and influence; conflicts managed. |
+| UK | Board/senior-management accountability; appropriate SMF holder(s) own overall MRM. | Independent validation alongside accountable management. |
+| IN | Proposed three lines: owners; independent MRM/validation; internal audit, plus Board/RMCB duties. | Draft as at August 2026; not final. |
+
+<Recall
+  q="Why is successful validation not the same as model approval?"
+  a="Validation supplies an independent opinion on reliability and limitations; approval is the separate governance act that accepts residual risk and authorises use."
+/>
+
+<Recall
+  q="What makes challenge independent if organisational separation is not enough?"
+  a="The challenger needs objective incentives, technical competence, access to information, organisational standing and the ability to escalate or drive change without first-line pressure."
+/>

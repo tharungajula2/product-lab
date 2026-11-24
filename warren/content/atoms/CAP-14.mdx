@@ -1,0 +1,112 @@
+---
+id: CAP-14
+title: 'Credit Risk Mitigation: Recognition Before Relief'
+type: mechanism
+domain: regulatory-capital
+subdomain: credit-approaches
+one_screen: >-
+  CR-07 → collateral mitigates loss severity; it does not replace repayment
+  capacity. Regulatory capital goes one step further: economic protection
+  reduces RWA only when the protection is eligible, legally effective and
+  recognised by the applicable prudential method.
+prerequisites:
+  - CR-07
+  - CAP-13
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE22 —
+      Standardised approach: credit risk mitigation*, CRE22, effective 1 January
+      2023.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks — Capital
+      Charge for Credit Risk — Standardised Approach) Directions, 2026*,
+      RBI/DOR/2026-27/397, DOR.CRE.REC 5/21.06.201/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Exposure
+    ↓
+Protection exists?
+    ↓
+Eligible type?
+    ↓
+Legally enforceable?
+    ↓
+Operational conditions met?
+    ↓
+Valuation / maturity / currency rules met?
+    ↓
+Regulatory CRM relief
+```
+
+| CRM form | Prudential effect |
+| :--- | :--- |
+| Financial collateral | Can reduce recognised exposure after prescribed adjustments |
+| Guarantee / eligible credit derivative | Can substitute protection-provider treatment for protected amount |
+| Enforceable netting | Can recognise qualifying offsets instead of gross exposure |
+| Ineligible security | May reduce economic risk but gives no regulatory relief |
+
+The legal-enforceability test matters because capital relief assumes the bank can actually realise or call the protection when the obligor fails.
+
+### Where it sits
+
+```text
+Upstream:   Standardised exposure · collateral as mitigant
+This:       CRM eligibility gate
+Downstream: Substitution · netting · haircuts · post-CRM RWA
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Front line / credit | Capture collateral and guarantee terms accurately |
+| Legal | Confirm enforceability and documentation |
+| Risk / capital | Apply eligibility and prudential treatment |
+| Independent assurance | Challenge data, legal opinions and calculation controls |
+
+### Permanent rule
+
+Protection reduces regulatory capital only to the extent the capital framework recognises it.
+
+### Never confuse [Economic mitigation] and [Regulatory CRM]
+
+**Economic mitigation** — protection that can reduce actual loss.
+
+---
+
+**Regulatory CRM** — protection that also satisfies the prudential recognition conditions for capital relief.
+
+### Permanent trap
+
+Subtracting every pledged asset's market value from exposure ignores eligibility, legal enforceability, haircuts and mismatch rules.
+
+### Jurisdiction variants
+
+No delta in the principle. Eligible collateral, guarantors and detailed operational tests vary by jurisdiction.
+
+<Recall
+  q="Can valuable collateral receive zero regulatory recognition?"
+  a="Yes; economic protection can fail prudential eligibility or enforceability conditions."
+/>
+
+<Recall
+  q="Why does legal enforceability matter for capital relief?"
+  a="The framework assumes the protection can actually be realised when needed."
+/>

@@ -1,0 +1,98 @@
+---
+id: QNT-17
+title: 'Decision Trees, Bagging and Random Forests'
+type: mechanism
+domain: quantitative
+subdomain: machine-learning-and-explainability
+one_screen: >-
+  A decision tree learns nonlinear credit rules by recursively splitting
+  borrowers into increasingly homogeneous groups. A single deep tree is
+  high-variance; bagging and random forests answer that weakness by averaging
+  many decorrelated trees trained on resampled observations and subsets of
+  predictors.
+prerequisites:
+  - QNT-05
+  - QNT-14
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 09_QNT_statistics_ml.md
+---
+### Core mechanism
+
+```text
+Training borrowers
+    ↓
+Choose split that improves node purity
+    ↓
+Repeat within child nodes
+    ↓
+Terminal leaves produce predictions
+    ↓
+Deep single tree: low training error, high variance
+    ↓
+Bootstrap many trees + random feature subsets
+    ↓
+Average predictions to reduce variance
+```
+
+| Mechanism | What it contributes |
+| :--- | :--- |
+| Recursive split | Captures thresholds and interactions without a linear form |
+| Depth control | Limits how finely noise can be partitioned |
+| Bootstrap sample | Gives each tree a different training view |
+| Feature subsampling | Reduces correlation among trees |
+| Averaging | Cancels part of the trees' idiosyncratic variance |
+| Out-of-bag cases | Provide internal predictions from trees that did not train on that case |
+
+### Where it sits
+
+```text
+Upstream:   Segmented risk structure · Nonlinearity · Class labels
+This:       Trees · Bagging · Random forest
+Downstream: Boosting · Feature importance · Out-of-sample testing
+```
+
+### Formula
+
+```text
+Forest probability = (sum of tree probabilities) / number of trees
+```
+
+### Permanent rule
+
+The forest gains stability by averaging imperfect, deliberately different trees; it does not become reliable merely because it contains many trees.
+
+### Never confuse [Bagging] and [Boosting]
+
+**Bagging** - trains models largely in parallel on resampled data and averages them to reduce variance.
+
+---
+
+**Boosting** - trains models sequentially so later learners focus on errors left by the current ensemble.
+
+### Permanent trap
+
+Calling a random forest immune to overfitting. Deep trees, leakage, unstable data and poor time splits can still produce an ensemble that generalises badly.
+
+### Jurisdiction variants
+
+No delta. Tree and forest mathematics do not vary by regulator.
+
+<Recall
+  q="Why does random feature selection help a forest?"
+  a="It prevents the same dominant variables from driving every split in every tree, reducing correlation among trees so averaging removes more variance."
+/>
+
+<Recall
+  q="What does out-of-bag prediction mean?"
+  a="For a given training case, use only trees whose bootstrap samples omitted that case, producing an internal out-of-sample-style prediction for that observation."
+/>

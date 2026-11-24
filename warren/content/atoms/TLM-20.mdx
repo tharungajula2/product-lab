@@ -1,0 +1,143 @@
+---
+id: TLM-20
+title: The Net Stable Funding Ratio
+type: mechanism
+domain: treasury-alm
+subdomain: funds-transfer-pricing
+one_screen: >-
+  NSFR asks whether the bank’s asset and off-balance-sheet profile is supported
+  by sufficiently stable funding over a one-year structural horizon. LCR
+  protects against a short stress using a liquid-asset stock; NSFR constrains
+  the funding structure that can create excessive dependence on short-term
+  refinancing.
+prerequisites:
+  - TLM-19
+  - TLM-18
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: '2027-01-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Net Stable Funding Ratio —
+      Available and required stable funding*, Basel Framework NSF30,
+      consolidated framework.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Basel III Framework on Liquidity Standards – Net
+      Stable Funding Ratio*, RBI/2020-21/95, DOR.No.LRG.BC.40/21.04.098/2020-21,
+      5 February 2021; effective 1 October 2021.
+    url: null
+    accessed: null
+  - label: >-
+      European Parliament and Council, *Regulation (EU) No 575/2013 on
+      prudential requirements for credit institutions and investment firms*,
+      Part Six, consolidated version current as at 1 January 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency, *Net
+      Stable Funding Ratio: Liquidity Risk Measurement Standards and Disclosure
+      Requirements — Final Rule*, 20 October 2020; effective 1 July 2021.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *Modernising the liquidity policy
+      framework*, CP5/26, March 2026.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Side | Meaning | More weight generally goes to |
+| :--- | :--- | :--- |
+| ASF | stability value of capital and liabilities | capital, longer-term liabilities, more stable deposits |
+| RSF | stable funding required by assets/OBS | longer-dated, less-liquid or encumbered assets |
+
+ASF and RSF are prudential weights, not a one-year cash-flow ladder: legal maturity alone does not determine either side.
+
+### Flow
+
+```text
+Liabilities + capital
+    ↓ ASF factors
+Available Stable Funding
+
+Assets + specified OBS exposures
+    ↓ RSF factors
+Required Stable Funding
+
+ASF / RSF
+    ↓
+Structural funding resilience
+```
+
+### Where it sits
+
+```text
+Upstream:   LCR · liquidity ladder
+This:       One-year stable-funding structure
+Downstream: Internal stress · funding strategy · FTP
+```
+
+### Formula
+
+```text
+NSFR = ASF / RSF
+
+ASF ↑ → NSFR ↑.
+
+RSF ↑ → NSFR ↓, all else equal.
+```
+
+### Permanent rule
+
+LCR and NSFR solve different horizons: immediate stress coverage versus structural funding stability.
+
+### Never confuse [NSFR] and [One-year liquidity gap]
+
+**NSFR** — weighted stable funding available relative to weighted stable funding required.
+
+---
+
+**One-year liquidity gap** — projected cash inflows minus outflows over time; it is a cash-flow construct.
+
+### Permanent trap
+
+Calling NSFR a “one-year LCR”. It does not compare a liquid buffer with one-year net cash outflows.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI NSFR requirements for covered commercial banks have been in force since **1 October 2021**.
+
+#### UK (PRA)
+UK firms are subject to the applicable PRA stable-funding requirements within the UK prudential framework. Current liquidity rules are in force as at August 2026; separate 2026 PRA proposals concerning parts of the liquidity framework have a proposed 1 January 2027 implementation date and are not treated here as current rules.
+
+#### EU
+CRR Part Six contains the binding NSFR architecture; current consolidated CRR remains the applicable EU legal framework as at August 2026.
+
+#### US
+The interagency NSFR final rule became effective **1 July 2021** and is tailored by firm category, with full and reduced calibrations aligned broadly to the LCR tailoring architecture.
+
+<Recall
+  q="Can a bank have strong LCR and weak NSFR?"
+  a="Yes — it can hold enough 30-day HQLA while relying excessively on short-term funding for longer-dated assets."
+/>
+
+<Recall
+  q="Why is NSFR not a contractual one-year matching test?"
+  a="ASF and RSF are weighted prudential measures rather than cash flows scheduled strictly by maturity."
+/>

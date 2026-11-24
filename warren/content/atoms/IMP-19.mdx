@@ -1,0 +1,128 @@
+---
+id: IMP-19
+title: US CECL under ASC 326
+type: delta
+domain: impairment
+subdomain: governance-and-jurisdictions
+one_screen: >-
+  CECL is a forward-looking expected-loss model, but its architecture is not
+  IFRS 9 staging. For in-scope financial assets measured at amortised cost,
+  lifetime expected credit losses are generally recognised from initial
+  recognition and re-estimated each reporting date.
+prerequisites:
+  - IMP-02
+  - IMP-03
+  - IMP-11
+  - IMP-13
+  - IMP-15
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, FDIC, NCUA and OCC,
+      *Interagency Policy Statement on Allowances for Credit Losses*, SR 20-12,
+      8 May 2020, revised 21 April 2023.
+    url: null
+    accessed: null
+  - label: 'IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, 24 July 2014.'
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Core mechanism
+
+| Dimension | IFRS 9 general model | US CECL |
+| :--- | :--- | :--- |
+| Initial allowance horizon | 12-month ECL | Lifetime expected loss |
+| SICR gateway | Yes | No |
+| Stage 1 / 2 / 3 | Yes | No equivalent allowance architecture |
+| Measurement methods | Method-neutral | Method-neutral |
+| Forward-looking information | Required | Historical experience + current conditions + reasonable and supportable forecasts |
+| Beyond supportable forecast | Framework remains probability-weighted and reasonable/supportable | Reversion to historical loss information |
+| Purchased impaired assets | POCI | PCD gross-up approach |
+
+### Flow
+
+```text
+Origination / acquisition
+    ↓
+Lifetime expected credit loss recognised
+    ↓
+Each reporting date
+    ↓
+Update historical experience
++ current conditions
++ reasonable and supportable forecasts
+    ↓
+Re-estimate lifetime ACL
+```
+
+### Where it sits
+
+```text
+Upstream:   US GAAP scope · Contractual term · Credit data
+This:       ASC 326 CECL
+Downstream: ACL · Earnings · US disclosures
+```
+
+### Permanent rule
+
+CECL’s absence of IFRS 9 staging does not mean credit deterioration is ignored. Deterioration changes a lifetime estimate that already exists.
+
+### Never confuse [CECL lifetime allowance] and [IFRS 9 lifetime ECL]
+
+**CECL lifetime allowance** — generally recognised from initial recognition for in-scope amortised-cost assets.
+
+---
+
+**IFRS 9 lifetime ECL** — generally begins after SICR, for credit-impaired assets, or where another IFRS 9 requirement specifies lifetime measurement.
+
+### Permanent trap
+
+Creating IFRS 9-style stages inside CECL and using them to decide whether lifetime ECL applies imports a recognition threshold ASC 326 does not contain.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+CECL does not govern Indian statutory bank provisioning. Commercial banks currently use IRACP and move to RBI’s own staged ECL framework from 1 April 2027.
+
+#### UK (UKEB)
+UK-adopted IFRS 9 retains the 12-month / lifetime staging architecture.
+
+#### EU (European Commission)
+EU-adopted IFRS 9 retains staging.
+
+#### US (FASB)
+ASC 326 is the governing US GAAP credit-loss framework. It permits multiple estimation methods and separately addresses available-for-sale debt securities and off-balance-sheet exposures; unconditionally cancellable commitments do not receive an off-balance-sheet CECL allowance.
+
+<Recall
+  q="What is the biggest structural CECL / IFRS 9 difference?"
+  a="CECL generally recognises lifetime expected loss from initial recognition."
+/>
+
+<Recall
+  q="Does CECL require PD/LGD?"
+  a="No — Topic 326 permits multiple reasonable estimation methods."
+/>
+
+<Recall
+  q="Does CECL have a 30-DPD Stage 2 backstop?"
+  a="No — CECL has no Stage 1-to-Stage 2 SICR architecture."
+/>

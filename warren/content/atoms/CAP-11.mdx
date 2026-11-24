@@ -1,0 +1,108 @@
+---
+id: CAP-11
+title: Risk Weights and Risk-Weighted Assets
+type: concept
+domain: regulatory-capital
+subdomain: rwa-and-pillars
+one_screen: >-
+  FND-11 → exposure is the amount at risk under a defined measurement basis. A
+  risk weight scales that exposure into regulatory RWA; it is not a forecast of
+  the percentage that will default or be lost.
+prerequisites:
+  - FND-11
+  - CAP-10
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE20 —
+      Standardised approach: individual exposures*, CRE20, last update 10 June
+      2025, effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, RBC20 —
+      Calculation of minimum risk-based capital requirements*, RBC20, last
+      update 26 November 2020, effective 1 January 2023.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Exposure amount
+    ↓
+Applicable regulatory treatment
+    ↓
+Risk weight
+    ↓
+RWA
+    ↓
+Capital ratio denominator
+```
+
+| Quantity | Meaning |
+| :--- | :--- |
+| Exposure amount | Regulatory amount to which the capital treatment applies |
+| Risk weight | Prudential scaling factor |
+| RWA | Exposure translated into the risk-based denominator |
+| RWA density | RWA divided by a chosen exposure measure |
+
+A 100% risk weight means one unit of exposure creates one unit of RWA before other adjustments. It does not mean 100% PD, 100% LGD or 100% expected loss. Likewise, a low risk weight can reduce risk-based capital without reducing the leverage exposure.
+
+### Where it sits
+
+```text
+Upstream:   Exposure measurement · capital-ratio anatomy
+This:       Exposure-to-RWA translation
+Downstream: RWA engines · standardised approach · IRB · output floor
+```
+
+### Formula
+
+```text
+RWA = exposure amount × applicable risk weight
+
+RWA density = RWA / exposure measure
+
+Higher risk weight → higher RWA → lower capital ratio, all else equal.
+```
+
+### Permanent rule
+
+Risk weights calibrate prudential capital intensity; they do not estimate expected credit loss.
+
+### Never confuse [Risk weight] and [Probability of default]
+
+**Risk weight** — regulatory scaling factor used in calculating RWA.
+
+---
+
+**Probability of default** — likelihood of default over a governed horizon.
+
+### Permanent trap
+
+Reading a 150% risk weight as "the regulator expects a 150% loss" confuses a capital calibration with a loss forecast.
+
+### Jurisdiction variants
+
+No delta in the arithmetic. Exposure classes, prescribed weights and permitted methodologies differ by rulebook.
+
+<Recall
+  q="What does a 50% risk weight do to an exposure of 100?"
+  a="It produces 50 of RWA before other applicable adjustments."
+/>
+
+<Recall
+  q="Why can a low-risk-weight asset still matter to leverage?"
+  a="The leverage ratio uses a broad non-risk-weighted exposure measure."
+/>

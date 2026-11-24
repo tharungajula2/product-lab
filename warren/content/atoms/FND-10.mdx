@@ -1,0 +1,114 @@
+---
+id: FND-10
+title: How to Read a Bank Balance Sheet
+type: procedure
+domain: foundation
+subdomain: financial-statements
+one_screen: >-
+  A bank balance sheet should be read as a funded risk position, not as a list
+  of totals. The efficient sequence is **assets → funding → loss absorption →
+  quality → maturity → concentration**, because each step asks what the
+  preceding number actually means.
+prerequisites:
+  - FND-01
+  - FND-02
+  - FND-05
+  - FND-06
+  - FND-08
+  - FND-09
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: false
+as_of: null
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *Conceptual Framework for Financial Reporting*, revised
+      March 2018.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework — CAP: Definition
+      of capital*, current framework (
+    url: null
+    accessed: null
+import_source: 01_FND_foundations.md
+---
+### Core mechanism
+
+| Pass | Question | What to inspect |
+| :--- | :--- | :--- |
+| 1. Assets | What does the bank own or have claims on? | Cash, securities, loans, other assets |
+| 2. Funding | Who finances those assets and on what terms? | Deposits, wholesale funding, other liabilities |
+| 3. Loss absorption | What residual / eligible capital sits beneath liabilities? | Equity and prudential-capital disclosures |
+| 4. Quality | How reliable are the carrying values and cash flows? | Credit quality, impairment, valuation |
+| 5. Maturity | When do assets turn into cash versus liabilities fall due? | Contractual and behavioural maturity |
+| 6. Concentration | What could fail together? | Counterparty, sector, geography, product, funding source |
+
+Equal totals can conceal radically different risk. Two banks with the same loan balance can have different borrower quality; two banks with the same deposits can have different deposit stability; two banks with the same equity can have different risk intensity.
+
+### Flow
+
+```text
+Assets
+    ↓
+Funding
+    ↓
+Equity / capital
+    ↓
+Quality
+    ↓
+Maturity
+    ↓
+Concentration
+    ↓
+Economic interpretation
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-01 to FND-09 accounting and banking mechanics
+This:       Integrated balance-sheet reading procedure
+Downstream: Credit risk · ALM · Liquidity · Capital · Stress testing
+```
+
+### Permanent rule
+
+Never infer resilience from a balance-sheet total without reading composition, quality, timing, and concentration.
+
+### Never confuse [Book equity] and [Regulatory capital]
+
+**Book equity** — accounting residual.
+
+---
+
+**Regulatory capital** — prudentially eligible capital after regulatory definitions and adjustments.
+
+### Permanent trap
+
+Reading “large deposits” as “large liquidity”. Deposits are liabilities; the liquidity question concerns assets and funding behaviour under payment pressure.
+
+### Jurisdiction variants
+
+**No delta.** Line-item names and disclosure templates differ, but this analytical sequence is jurisdiction-neutral.
+
+<Recall
+  q="What should follow the first look at asset composition?"
+  a="How those assets are funded."
+/>
+
+<Recall
+  q="Why can two banks with identical total assets have different risk?"
+  a="Composition, quality, maturity, and concentration can differ."
+/>
+
+<Recall
+  q="Does book equity automatically equal regulatory capital?"
+  a="No. Prudential eligibility rules, deductions, and adjustments can make regulatory capital differ."
+/>

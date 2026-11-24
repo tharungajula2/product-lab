@@ -1,0 +1,128 @@
+---
+id: CR-25
+title: Unexpected loss and capital
+type: mechanism
+domain: credit-risk
+subdomain: portfolio-risk
+one_screen: >-
+  Expected loss is the average credit cost under a defined measurement;
+  unexpected loss is adverse variation around that average. Capital protects
+  solvency against sufficiently severe outcomes above ordinary expected-loss
+  capacity, so portfolio dispersion and dependence matter even when
+  exposure-level EL is unchanged.
+prerequisites:
+  - CR-18
+  - CR-23
+  - CR-24
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE30, *IRB
+      approach: overview and asset class definitions*.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE31, *IRB
+      approach: risk weight functions*.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE35, *IRB
+      approach: treatment of expected losses and provisions*.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, SRP32, *Credit
+      risk*.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Layer | Question | Main drivers |
+| :--- | :--- | :--- |
+| Expected loss | What loss is anticipated on average? | PD, LGD, EAD and their aligned conditioning |
+| Loss volatility | How much can realised loss vary? | Granularity, parameter variation, migration |
+| Tail / unexpected loss | How severe can adverse loss become above the mean? | Concentration, correlation, systematic stress |
+| Capital | What loss-absorbing resources protect solvency? | Prudential/economic confidence standard and capital rules |
+
+Two portfolios can have identical EL but very different tail risk. One may contain thousands of diversified exposures; another may depend on a few correlated names. Their average loss can match while their severe-loss quantiles do not.
+
+### Flow
+
+```text
+Exposure losses
+    ↓
+Expected loss = mean
+    ↓
+Concentration + correlation + systematic stress
+    ↓
+Loss distribution widens
+    ↓
+Tail above EL = unexpected loss
+    ↓
+Capital
+```
+
+### Where it sits
+
+```text
+Upstream:   Exposure-level EL · Concentration · Correlation · Stress
+This:       Build portfolio loss distribution → identify adverse tail above EL
+Downstream: Regulatory/economic capital · Risk appetite · Pricing return-on-capital · Limits
+```
+
+### Formula
+
+```text
+Conceptual decomposition:
+
+`Unexpected loss ≈ high loss quantile − expected loss`
+
+This is a mental model, not a universal regulatory capital formula. Basel IRB risk-weight functions incorporate prescribed dependence, confidence and other parameters rather than applying this subtraction mechanically.
+```
+
+### Permanent rule
+
+Expected loss and capital answer different questions: average credit cost versus protection against adverse loss beyond that average.
+
+### Never confuse [Expected loss] and [Capital]
+
+**Expected loss** — probability-weighted average credit loss for the defined measurement.
+
+---
+
+**Capital** — loss-absorbing resources held under a regulatory or internal solvency framework; it is not simply `PD × LGD × EAD`.
+
+### Permanent trap
+
+Calling exposure-level EL “capital” ignores diversification, correlation, concentration and the shape of the portfolio loss distribution.
+
+### Jurisdiction variants
+
+**No delta in the conceptual split.** Regulatory capital formulas, buffers, Pillar 2 practices and accounting/provision regimes vary materially across jurisdictions.
+
+<Recall
+  q="Can two portfolios with the same EL need different capital?"
+  a="Yes. Their concentration, correlation and loss volatility can create very different tails."
+/>
+
+<Recall
+  q="What does Basel IRB RWA principally target?"
+  a="Unexpected losses, with expected losses treated separately in the framework."
+/>
+
+<Recall
+  q="Why does concentration raise tail risk?"
+  a="A small number of common failures can produce a much larger share of total portfolio loss."
+/>

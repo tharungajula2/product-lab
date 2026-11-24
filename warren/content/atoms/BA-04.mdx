@@ -1,0 +1,98 @@
+---
+id: BA-04
+title: 'Governance Forums, Escalation and Decision Authority'
+type: mechanism
+domain: business-analysis
+subdomain: ba-foundations-and-elicitation
+one_screen: >-
+  Bank change creates decisions that no single workstream can settle: business
+  value may conflict with control expectations, technology feasibility with
+  deadlines, or two functions may interpret the same obligation differently.
+  Governance works when each question reaches the smallest forum that actually
+  has authority to decide it.
+prerequisites:
+  - BA-03
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 11_BA_business_analysis.md
+---
+### Core mechanism
+
+Escalation is not failure. It is the mechanism for moving a decision to the correct level of authority.
+
+| Decision | Keep local when | Escalate when |
+| :--- | :--- | :--- |
+| Requirement wording | Owner and SMEs agree within approved scope | Meaning changes obligation or creates cross-function conflict |
+| Design choice | Solution owner can satisfy agreed constraints | Choice changes business outcome, control or accepted risk |
+| Scope trade-off | Within delegated tolerance | Mandatory outcome, deadline or major dependency is affected |
+| Defect disposition | Existing tolerance clearly covers it | Release consequence or residual risk requires new acceptance |
+| Go-live readiness | Criteria are met | Criteria are waived, evidence is incomplete or material risk remains |
+
+```text
+Question -&gt; Named owner -&gt; Decision within mandate
+                    |
+                    -&gt; Outside mandate -&gt; Escalation -&gt; Authorised forum -&gt; Recorded decision
+```
+
+The BA prepares escalation so governance receives a decision, not a data dump: issue, options, consequences, recommendation if appropriate, decision required, owner and latest decision date. The decision date matters because an answer delivered after build or test has already depended on it is not governance; it is retrospective documentation.
+
+### Where it sits
+
+```text
+Upstream:   Stakeholder mandates · Open issues · Delivery constraints
+This:       Governance routing · Escalation · Decision authority
+Downstream: Decision log · Requirements baseline · Scope control · Release decisions
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Produces | BA frames decision papers and records outcomes |
+| Approves | Forum chair or authorised decision-maker approves within delegated mandate |
+| Consumes | Workstreams consume the decision and resulting constraints |
+| Independently challenges | Relevant control functions challenge decisions affecting their risk or control mandate |
+
+### Permanent rule
+
+Every escalation must ask for a specific decision from a forum authorised to make it. Escalating information without a decision request creates visibility, not resolution.
+
+### Never confuse [Escalation] and [Delegation]
+
+**Escalation** - moves a decision upward or across because the current owner lacks mandate, agreement or tolerance.
+
+---
+
+**Delegation** - grants decision authority downward within defined boundaries.
+
+### Permanent trap
+
+Using senior governance to settle every detailed question. That slows delivery and weakens accountability because people stop making decisions within their own mandate.
+
+### Jurisdiction variants
+
+No delta.
+
+<Recall
+  q="What makes an escalation decision-ready?"
+  a="State the issue, options, consequences, decision required, authority and decision deadline."
+/>
+
+<Recall
+  q="When does a design issue become governance?"
+  a="When it changes an approved outcome, control, deadline, material dependency or risk beyond the solution owner's mandate."
+/>
+
+<Recall
+  q="Why record decision timing?"
+  a="It shows whether governance controlled delivery before build, test or cutover rather than documenting events afterward."
+/>

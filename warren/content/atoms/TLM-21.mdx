@@ -1,0 +1,141 @@
+---
+id: TLM-21
+title: Liquidity stress testing and survival horizon
+type: procedure
+domain: treasury-alm
+subdomain: funds-transfer-pricing
+one_screen: >-
+  Internal liquidity stress testing replaces normal behavioural and market
+  assumptions with severe but plausible ones, then follows the bank’s cash
+  position through time. Survival horizon is the first point at which credible
+  usable resources no longer cover required cash; it is scenario-specific and is
+  not implied by LCR or NSFR.
+prerequisites:
+  - TLM-18
+  - TLM-19
+  - TLM-20
+  - TLM-03
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Principles for Sound Liquidity
+      Risk Management and Supervision*, BCBS 144, 25 September 2008.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Guidelines on Liquidity Risk Management, Liquidity
+      Risk Monitoring Tools and LCR Disclosure Standards*,
+      DBOD.BP.BC.No.56/21.04.098/2012-13, 7 November 2012.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *The PRA’s approach to supervising
+      liquidity and funding risks*, SS24/15, January 2026; effective 20 January
+      2026.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, *Regulation YY —
+      Enhanced Prudential Standards for Bank Holding Companies and Foreign
+      Banking Organizations*, 12 CFR 252.34–252.35, as amended 1 November 2019.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *Guidelines on ICAAP and ILAAP information
+      collected for SREP purposes*, EBA/GL/2016/10, 3 November 2016; applicable
+      from 1 January 2017.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Stress channel | Recalculate under the scenario |
+| :--- | :--- |
+| Funding behaviour | deposit runoff · wholesale rollover |
+| Contingent outflows | commitment draws · derivative/collateral calls |
+| Asset monetisation | sale/repo capacity after stressed haircuts and market depth |
+| Transferability | currency · legal entity · encumbrance · settlement timing |
+| Management actions | only actions executable inside the horizon |
+
+Run idiosyncratic, market-wide and combined scenarios; combined = institution pressure + market dysfunction.
+
+### Flow
+
+```text
+Stress narrative
+    ↓
+Behavioural + market assumptions worsen
+    ↓
+Stressed cash inflows/outflows
+    ↓
+Usable counterbalancing capacity
+    ↓
+Cumulative liquidity position
+    ↓
+First uncovered obligation = survival-horizon breach
+```
+
+### Where it sits
+
+```text
+Upstream:   Liquidity ladder · LCR · NSFR · behavioural model
+This:       Institution-specific stressed cash path
+Downstream: Intraday stress · collateral · CFP · funding strategy
+```
+
+### Formula
+
+```text
+Stressed liquidity position_t = opening liquidity + stressed inflows_t − stressed outflows_t + executable counterbalancing actions_t
+
+Survival horizon = first t where stressed liquidity position_t &lt; 0
+
+Outflows ↑ or haircuts ↑ → survival horizon shortens.
+
+Credible available liquidity ↑ → survival horizon extends.
+```
+
+### Permanent rule
+
+There is no meaningful survival-horizon number without the scenario, currencies, assumptions and permitted management actions that generate it.
+
+### Permanent trap
+
+Counting the same collateral in a repo, asset sale and central-bank facility at once, or assuming a management action can be executed instantly because it appears in the contingency plan.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI liquidity guidance requires regular stress testing across bank-specific and market-wide stresses, use of results in liquidity strategy and contingency planning, and allows risk tolerance to be expressed through minimum survival horizons.
+
+#### UK (PRA)
+PRA supervision combines firm ILAAP assessment with Pillar 2 liquidity. The PRA explicitly assesses liquidity risks beyond LCR, including cash-flow mismatch and intraday risk.
+
+#### EU
+No mechanism delta. CRD/CRR and supervisory review require internal liquidity adequacy and stress assessment beyond minimum ratios.
+
+#### US
+Regulation YY requires covered firms to conduct liquidity stress tests and maintain a liquidity buffer based on those tests; assumptions and methodologies are subject to governance and independent review.
+
+<Recall
+  q="What creates a survival-horizon breach?"
+  a="The first point at which stressed obligations exceed credible usable resources under the specified scenario."
+/>
+
+<Recall
+  q="Why should behavioural assumptions worsen in liquidity stress?"
+  a="Depositor, borrower and market behaviour changes under stress; holding base-case behaviour constant understates the cash problem."
+/>

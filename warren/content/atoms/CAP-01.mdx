@@ -1,0 +1,105 @@
+---
+id: CAP-01
+title: Why Regulatory Capital Exists
+type: concept
+domain: regulatory-capital
+subdomain: capital-stack
+one_screen: >-
+  Expected loss is the centre of a loss distribution; unexpected loss is the
+  adverse loss beyond that centre. IMP-01 → a loss allowance reduces an asset's
+  carrying amount, while capital is loss-absorbing resource against unexpected
+  loss. Regulatory capital exists to preserve solvency when realised losses
+  outrun earnings and recognised loss allowances.
+prerequisites:
+  - FND-12
+  - CR-09
+  - IMP-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Modifications to the capital
+      treatment for expected and unexpected credit losses*, BCBS 104, 30 January
+      2004.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE35 — IRB
+      approach: treatment of expected losses and provisions*, CRE35, published
+      27 March 2020, effective 1 January 2023.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Credit exposures
+    ↓
+Distribution of possible losses
+    ↓
+Expected loss
+    ↓
+Pricing · earnings · allowances
+    ↓
+Losses beyond expectation
+    ↓
+Capital absorbs loss
+    ↓
+Depositors and senior creditors remain protected
+```
+
+| Object | Prudential job |
+| :--- | :--- |
+| Expected loss | Anticipated cost of taking risk |
+| Allowance | Recognised reduction in an asset's carrying amount |
+| Earnings | First recurring source for absorbing costs and rebuilding capital |
+| Regulatory capital | Loss-bearing resource protecting solvency against adverse outcomes |
+
+Basel's IRB architecture makes the split visible: its risk-weight functions are calibrated to unexpected loss, while regulatory expected loss is compared separately with eligible provisions. The split is conceptual, not a claim that accounting allowance must equal regulatory expected loss.
+
+### Where it sits
+
+```text
+Upstream:   FND-12 expected versus unexpected loss · IMP-01 allowance versus capital
+This:       Purpose of regulatory capital
+Downstream: Capital quality · RWA · Pillar 1 · Pillar 2 · buffers
+```
+
+### Permanent rule
+
+Capital is a solvency resource against loss. It is not a substitute for recognising expected credit losses promptly.
+
+### Never confuse [Allowance] and [Capital]
+
+**Allowance** — a measured reduction in the carrying amount of an asset for recognised credit loss.
+
+---
+
+**Capital** — qualifying loss-absorbing resource available to bear losses and preserve solvency.
+
+### Permanent trap
+
+Calling an allowance "capital set aside for bad loans" collapses two different objects. The allowance changes the asset and earnings; capital is the residual loss-bearing claim after those accounting effects.
+
+### Jurisdiction variants
+
+No delta. The loss-distribution logic is common; accounting and prudential implementation determine how the two objects interact.
+
+<Recall
+  q="What loss does regulatory capital principally protect against?"
+  a="Adverse loss beyond the amount already expected, priced or recognised, so the bank can remain solvent."
+/>
+
+<Recall
+  q="Why is an allowance not regulatory capital?"
+  a="It reduces the asset's carrying amount; capital is a separate loss-absorbing claim on the bank."
+/>

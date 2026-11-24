@@ -1,0 +1,157 @@
+---
+id: IMP-11
+title: 'The ECL Engine: Period-by-Period Expected Loss'
+type: mechanism
+domain: impairment
+subdomain: three-stage-architecture
+one_screen: >-
+  A common ECL engine decomposes expected loss into default timing, exposure at
+  that time, loss severity and discounting. The decomposition is useful only if
+  its aggregate output remains consistent with the governing
+  expected-cash-shortfall objective.
+prerequisites:
+  - IMP-04
+  - IMP-06
+  - FND-13
+  - CR-10
+  - CR-12
+  - CR-13
+  - CR-17
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, Section 5.5, 24
+      July 2014.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, *Guidelines on credit institutions’ credit
+      risk management practices and accounting for expected credit losses*,
+      EBA/GL/2017/06, 12 May 2017.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Formula
+
+```text
+ECL = sum over t [Marginal PD_t × EAD_t × LGD_t × DF_t]
+
+Marginal PD_t = probability that default occurs in period t and has not occurred earlier.
+
+EAD_t = exposure expected at default in period t.
+
+LGD_t = expected loss severity conditional on default in period t.
+
+DF_t = discount factor bringing the period-t loss to the reporting date.
+
+t = each future period inside the applicable ECL horizon.
+```
+
+### Core mechanism
+
+| Stage / framework | Default periods entering the engine |
+| :--- | :--- |
+| IFRS 9 Stage 1 | Defaults possible within next 12 months |
+| IFRS 9 Stage 2 | Defaults possible over remaining relevant life |
+| IFRS 9 Stage 3 | Lifetime expected cash shortfalls on credit-impaired asset |
+| CECL | Expected losses over applicable contractual term |
+| RBI bank ECL from 1 Apr 2027 | Stage-dependent 12-month / lifetime structure |
+
+### Flow
+
+```text
+Stage / framework
+    ↓
+Default horizon
+    ↓
+Marginal PD by period
+    ↓
+EAD and LGD at each possible default date
+    ↓
+Discount each loss
+    ↓
+Sum expected losses
+    ↓
+Scenario weighting / adjustments
+    ↓
+Final ECL
+```
+
+### Where it sits
+
+```text
+Upstream:   Stage · PD · LGD · EAD · Discount factors
+This:       Period-by-period ECL aggregation
+Downstream: Scenario ECL · Allowance · Validation
+```
+
+### Permanent rule
+
+All model components must describe the same exposure, default definition, timing basis and economic scenario.
+
+### Never confuse [ECL formula] and [Accounting definition]
+
+```text
+**ECL formula** — a modelling architecture.
+
+---
+**Accounting definition** — the loss quantity the framework requires the model to estimate.
+```
+
+### Permanent trap
+
+Mixing a lifetime PD with current EAD and one-year LGD, or mixing conditional and unconditional default probabilities, can create a number that looks precise but has no coherent probabilistic meaning.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current commercial-bank IRACP does not require this engine. RBI’s framework from 1 April 2027 uses a general PD/LGD/EAD-style approach within its ECL requirements.
+
+#### UK (UKEB)
+IFRS 9 does not prescribe PD/LGD/EAD as the only permissible technique.
+
+#### EU (European Commission / EBA)
+Same accounting position as IFRS 9; EBA guidance focuses on sound implementation rather than one mandatory model form.
+
+#### US (FASB)
+CECL is method-neutral: PD/LGD is permitted but not mandatory.
+
+<Recall
+  q="What does marginal PD_t represent?"
+  a="Default in period t without prior default."
+/>
+
+<Recall
+  q="Why is period alignment essential?"
+  a="PD, EAD, LGD and discounting must describe the same possible default event."
+/>
+
+<Recall
+  q="Does IFRS 9 mandate this exact formula?"
+  a="No — IFRS 9 specifies the measurement objective, not one compulsory modelling architecture."
+/>

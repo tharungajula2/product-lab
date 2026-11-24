@@ -1,0 +1,153 @@
+---
+id: CR-07
+title: 'Default: defining the event'
+type: concept
+domain: credit-risk
+subdomain: exposure-and-default
+one_screen: >-
+  Default is a governed credit state, not a synonym for arrears, loss,
+  bankruptcy or write-off. Every PD, default rate, cure rate and LGD inherits
+  the unit and events used in the default definition, so the event must be fixed
+  before the metric.
+prerequisites:
+  - CR-01
+  - CR-02
+  - CR-05
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-01-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE36, *IRB
+      approach: minimum requirements to use IRB approach*.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Income
+      Recognition, Asset Classification and Provisioning) Directions, 2025*, 28
+      November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, DOR.STR.REC.No.6/21.06.011/2026-27, *Reserve Bank
+      of India (Commercial Banks – Asset Classification, Provisioning and Income
+      Recognition) Directions, 2026*, 27 April 2026, effective 1 April 2027.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, PS7/19, *Credit risk: The definition of
+      default*, 6 March 2019.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, SS3/24, *Credit risk: definition of
+      default*, first published 12 September 2024; future version published 20
+      January 2026 and effective 1 January 2027.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, EBA/GL/2026/05, *Guidelines amending
+      Guidelines EBA/GL/2016/07 on the application of the definition of default
+      under Article 178 of Regulation (EU) No 575/2013*, 7 May 2026, application
+      date 19 October 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Electronic Code of Federal Regulations, 12 CFR Part 217 Subpart E,
+      *Risk-Weighted Assets—Internal Ratings-Based and Advanced Measurement
+      Approaches*.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Component | Question that must be answered |
+| :--- | :--- |
+| Unit | Does default apply to an obligor, facility, account or retail pool? |
+| Event | Which qualitative and quantitative conditions trigger default? |
+| Materiality | Which past-due amounts are material enough to count? |
+| Propagation | Does one facility’s default affect other facilities? |
+| Exit | What permits return to non-default? |
+| History | Which date and state are preserved for modelling and recovery? |
+
+Basel’s IRB reference definition uses two routes for an obligor: **unlikeliness to pay in full without recourse to actions such as realising security**, or **more than 90 days past due on a material credit obligation**. The routes are alternatives; later atoms own their mechanics.
+
+### Flow
+
+```text
+Performing
+    ↓
+Qualifying credit deterioration
+    ↓
+UTP trigger OR material past-due trigger
+    ↓
+Default state
+    ↓
+Cure test / recovery lifecycle
+```
+
+### Where it sits
+
+```text
+Upstream:   Legal obligor · Contract · Payment history · Credit information
+This:       Apply governed default definition → default / non-default state
+Downstream: PD labels · LGD sample · Cure · Recovery · Capital · Reporting
+```
+
+### Permanent rule
+
+Define default before measuring default risk, then preserve that definition across development, calibration, validation and reporting.
+
+### Never confuse [Default] and [Loss]
+
+**Default** — entry into a defined credit-risk state.
+
+---
+
+**Loss** — the economic or accounting shortfall arising from outcomes around or after default; default can still produce substantial recovery.
+
+### Permanent trap
+
+Combining historical “bad” flags that mean 90 DPD, charge-off, bankruptcy or NPA creates a target variable with no stable economic meaning.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI commercial-bank asset classification is built around prudential **NPA** rules, not a word-for-word Basel IRB default definition. The IRACP Directions also cross-reference “default” in RBI’s stressed-asset resolution framework; mappings must state which definition is used.
+
+From **1 April 2027**, RBI’s 2026 Asset Classification, Provisioning and Income Recognition Directions mandate an expected-credit-loss provisioning framework for commercial banks; that future provisioning regime does not make the Basel IRB default definition and RBI prudential classifications interchangeable.
+
+#### UK (PRA)
+The current UK framework remains CRR-derived. The January 2026 PRA SS3/24 version is **future policy effective 1 January 2027**, not the framework in force on 29 August 2026.
+
+#### EU
+CRR Article 178 uses UTP and past-due criteria. EBA’s May 2026 amended Guidelines have an **application date of 19 October 2026** and are future-effective on 29 August 2026.
+
+#### US
+Advanced Approaches rules distinguish wholesale and retail default definitions; specified retail categories use different mechanical thresholds.
+
+<Recall
+  q="Why must default be defined before PD?"
+  a="PD is the probability of that specific event; change the event and the parameter changes."
+/>
+
+<Recall
+  q="Is 90 DPD the whole Basel default definition?"
+  a="No. Unlikeliness to pay is an independent route."
+/>
+
+<Recall
+  q="Why preserve the original default date?"
+  a="It anchors PD labels, cure timing, workout cash flows and LGD consistently."
+/>

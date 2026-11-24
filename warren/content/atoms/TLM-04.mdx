@@ -1,0 +1,113 @@
+---
+id: TLM-04
+title: How a solvent bank runs out of cash
+type: mechanism
+domain: treasury-alm
+subdomain: irrbb-and-mismatches
+one_screen: >-
+  FND-05 → solvency asks whether value and loss-absorbing resources cover
+  obligations; liquidity asks whether cash is available when payment is due. A
+  bank can be economically solvent and still fail because valuable assets cannot
+  be converted into the required cash, currency or settlement balance fast
+  enough without unacceptable loss.
+prerequisites:
+  - FND-05
+  - TLM-02
+  - TLM-03
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Principles for Sound Liquidity
+      Risk Management and Supervision*, BCBS 144, 25 September 2008.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+Suppose orderly asset value = 110 and liabilities = 100. Economic net worth is positive 10.
+
+But if 30 must settle today and immediately available cash is 10:
+
+Cash shortfall = cash due now − immediately available cash
+
+Cash shortfall = 30 − 10 = 20
+
+The bank must bridge 20 through borrowing, collateralised funding, asset sale, incoming cash or another executable source.
+
+### Flow
+
+```text
+Payment obligation due
+    ↓
+Usable cash insufficient
+    ↓
+Borrow / repo / sell / transfer liquidity
+    ↓
+Market or operational access available?
+    ├─ Yes → payment settles
+    └─ No  → missed payment / resolution risk
+                 ↓
+          forced-sale losses + confidence loss
+                 ↓
+          liquidity stress can become solvency stress
+```
+
+### Where it sits
+
+```text
+Upstream:   FND-05 solvency/liquidity distinction · ALM map
+This:       Cash-timing failure mechanism
+Downstream: Funding liquidity · HQLA · stress testing · CFP
+```
+
+### Formula
+
+```text
+Cash shortfall_t = required cash outflows_t − usable cash inflows/resources_t
+
+Cash shortfall_t — amount that must be funded by time t.
+
+Required cash outflows_t ↑ → liquidity need ↑.
+
+Usable resources_t ↓ → liquidity need ↑.
+```
+
+### Permanent rule
+
+Positive net worth cannot substitute for cash at the moment an obligation must settle.
+
+### Never confuse [Capital] and [Liquidity]
+
+**Capital** — loss-absorbing resources protecting against value losses; see FND-05 and CAP.
+
+---
+
+**Liquidity** — the capacity to produce the right cash at the right time without unacceptable loss.
+
+### Permanent trap
+
+Answering “we are well capitalised” to a liquidity question. The next payment is settled with cash or central-bank money, not with a capital ratio.
+
+### Jurisdiction variants
+
+No delta. The failure mechanism is economic; access to facilities, resolution tools and supervisory triggers differ by jurisdiction.
+
+<Recall
+  q="Why can a solvent bank fail today?"
+  a="Its assets may be worth more than its liabilities but not be monetisable quickly enough to meet cash due today."
+/>
+
+<Recall
+  q="How does liquidity stress become solvency stress?"
+  a="Fire-sale discounts, emergency funding costs and confidence effects can crystallise losses that consume capital."
+/>

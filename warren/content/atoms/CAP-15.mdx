@@ -1,0 +1,109 @@
+---
+id: CAP-15
+title: 'CRM Mechanics: Substitution, Netting and Haircuts'
+type: mechanism
+domain: regulatory-capital
+subdomain: credit-approaches
+one_screen: >-
+  Once protection passes the eligibility gate, the capital calculation must use
+  the right mechanism. Guarantees typically change whose credit quality drives
+  the protected portion; collateral changes recognised exposure value; netting
+  recognises enforceable offsets. Haircuts protect the calculation against value
+  movement before close-out or realisation.
+prerequisites:
+  - CAP-14
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CRE22 —
+      Standardised approach: credit risk mitigation*, CRE22, effective 1 January
+      2023.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks — Capital
+      Charge for Credit Risk — Standardised Approach) Directions, 2026*,
+      RBI/DOR/2026-27/397, DOR.CRE.REC 5/21.06.201/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+| Protection | First calculation effect |
+| :--- | :--- |
+| Eligible guarantee | Substitute eligible protection-provider treatment on protected portion |
+| Eligible financial collateral | Adjust exposure and collateral values, then recognise residual exposure |
+| Eligible netting | Replace qualifying gross claims with prescribed net exposure |
+| Currency / maturity mismatch | Reduce recognition through prescribed adjustment |
+
+```text
+Collateral market value
+    ↓
+Apply collateral haircut
+    ↓
+Recognised collateral value
+    ↓
+Offset against adjusted exposure
+    ↓
+Residual exposure
+    ↓
+Risk weight
+```
+
+A haircut is not a predicted collateral loss. It is a prudential valuation adjustment for volatility, holding period, currency mismatch or related risk. A guarantee is therefore not "collateral with a zero haircut"; it follows a different risk-transfer mechanism.
+
+### Where it sits
+
+```text
+Upstream:   CRM eligibility
+This:       CRM calculation mechanics
+Downstream: Post-CRM exposure · credit RWA · capital ratio
+```
+
+### Formula
+
+```text
+Recognised collateral value = market value × (1 − applicable haircut), before any additional prescribed mismatch adjustment
+
+Residual exposure = adjusted exposure − recognised collateral value, floored as required by the applicable method
+```
+
+### Permanent rule
+
+Use the prudential mechanism that matches the legal protection; do not mix substitution and collateral-value adjustment.
+
+### Never confuse [Haircut] and [Risk weight]
+
+**Haircut** — adjustment to recognised exposure or collateral value.
+
+---
+
+**Risk weight** — factor applied after exposure measurement to determine RWA.
+
+### Permanent trap
+
+Using the guarantor's risk weight for pledged securities simply because both are "security" applies the wrong CRM method.
+
+### Jurisdiction variants
+
+No delta in the conceptual mechanics. Supervisory haircut tables, eligible instruments and national options differ.
+
+<Recall
+  q="What changes first under guarantee substitution?"
+  a="The credit-risk treatment of the protected amount shifts to the eligible protection provider."
+/>
+
+<Recall
+  q="Why haircut collateral before netting it against exposure?"
+  a="Its value can move before the bank can close out or realise the protection."
+/>

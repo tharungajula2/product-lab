@@ -1,0 +1,123 @@
+---
+id: TLM-23
+title: 'Collateral, encumbrance and secured funding capacity'
+type: mechanism
+domain: treasury-alm
+subdomain: funds-transfer-pricing
+one_screen: >-
+  Collateral converts asset value into borrowing capacity, but only after
+  eligibility, haircut, legal availability and operational timing are
+  recognised. Encumbrance is the record of liquidity already spoken for: the
+  more assets pledged to existing transactions or margin needs, the less
+  optionality treasury has when stress arrives.
+prerequisites:
+  - TLM-17
+  - TLM-22
+  - TLM-15
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Principles for Sound Liquidity
+      Risk Management and Supervision*, BCBS 144, 25 September 2008.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Monitoring tools for intraday
+      liquidity management*, BCBS 248, 11 April 2013.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+Secured funding capacity for an asset is approximately:
+
+Funding capacity = eligible collateral value × (1 − haircut)
+
+Then reduce for assets already encumbered or operationally unavailable.
+
+| Driver | Effect on capacity |
+| :--- | :--- |
+| Market value ↓ | capacity ↓ |
+| Haircut ↑ | capacity ↓ |
+| Asset becomes ineligible | capacity → zero for that channel |
+| Encumbrance ↑ | unpledged capacity ↓ |
+| Pre-positioning completed | executable capacity ↑ |
+| Currency mismatch | may require FX conversion/swap before use |
+
+Collateral calls create a second-order stress: market moves reduce asset values or derivative positions, more collateral must be posted, encumbrance rises, and the remaining pool available for emergency borrowing shrinks.
+
+### Flow
+
+```text
+Asset inventory
+    ↓
+Eligibility by funding channel
+    ↓
+Market value × haircut
+    ↓
+Subtract encumbered / unavailable assets
+    ↓
+Operationally executable borrowing capacity
+    ↓
+Stress haircuts + margin calls
+    ↓
+Revised capacity
+```
+
+### Where it sits
+
+```text
+Upstream:   Liquidity inventory · intraday · structural FX
+This:       Translation from assets to secured cash capacity
+Downstream: CFP · funding strategy · stress management
+```
+
+### Formula
+
+```text
+Secured funding capacity = eligible collateral value × (1 − haircut)
+
+Haircut ↑ → cash advanced per unit of collateral ↓.
+
+Encumbrance ↑ → collateral optionality ↓.
+```
+
+### Permanent rule
+
+Collateral value is not liquidity until a specific funding channel can turn it into cash within the required time.
+
+### Never confuse [Encumbered asset] and [Unencumbered HQLA]
+
+**Encumbered asset** — already pledged, secured or otherwise constrained so it cannot freely support another liquidity action.
+
+---
+
+**Unencumbered HQLA** — qualifying liquid asset available to the bank subject to the applicable operational requirements.
+
+### Permanent trap
+
+Reporting a large “collateral pool” without showing which legal entity owns it, which currency it supports, how long mobilisation takes and which assets are already pledged.
+
+### Jurisdiction variants
+
+No delta in mechanism. Eligibility schedules, central-bank collateral frameworks and supervisory reporting differ.
+
+<Recall
+  q="Why does a higher repo haircut reduce liquidity?"
+  a="The lender advances less cash against the same collateral market value."
+/>
+
+<Recall
+  q="Why can a margin call amplify funding stress?"
+  a="It consumes cash or unencumbered collateral and leaves fewer assets available for other funding channels."
+/>

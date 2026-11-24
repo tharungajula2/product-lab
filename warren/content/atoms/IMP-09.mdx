@@ -1,0 +1,138 @@
+---
+id: IMP-09
+title: 'Credit-Impaired Assets, Stage 3 and Interest'
+type: mechanism
+domain: impairment
+subdomain: three-stage-architecture
+one_screen: >-
+  Stage 3 means events have occurred that detrimentally affect expected future
+  cash flows. It is more than elevated risk: lifetime ECL continues, and for
+  assets that became credit-impaired after origination IFRS 9 also changes the
+  base on which interest revenue is calculated.
+prerequisites:
+  - IMP-05
+  - IMP-08
+  - CR-03
+  - CR-04
+  - CR-05
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, Appendix A and
+      paragraph 5.4.1, 24 July 2014.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Income
+      Recognition, Asset Classification and Provisioning) Directions, 2025*,
+      DOR.STR.REC.83./21.04.048/2025-26, 28 November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Core mechanism
+
+| Evidence of credit impairment can include | Why it matters |
+| :--- | :--- |
+| Significant borrower financial difficulty | Capacity to pay has weakened materially |
+| Breach such as default or serious delinquency | Contractual performance has failed |
+| Concession granted because of financial difficulty | Original cash flows are no longer expected |
+| Probable bankruptcy or financial reorganisation | Future collection is impaired |
+| Other detrimental event affecting expected cash flows | Substance governs, not one indicator |
+
+CR-03 → default is a governed credit event; it is not identical to Stage 3.
+
+### Flow
+
+```text
+Stage 2 or Stage 1
+    ↓
+Credit-impairment event
+    ↓
+Stage 3
+    ↓
+Lifetime ECL
+    ↓
+Interest on amortised cost for qualifying non-POCI assets
+
+Improvement
+    ↓
+No longer credit-impaired?
+    ↓
+Then reassess whether SICR still remains
+    ↓
+Stage 2 or Stage 1
+```
+
+### Where it sits
+
+```text
+Upstream:   Default · Delinquency · Restructuring · Financial difficulty
+This:       Credit impairment · Stage 3 · Cure
+Downstream: Lifetime ECL · Interest recognition · Recovery
+```
+
+### Permanent rule
+
+Leaving Stage 3 does not automatically mean Stage 1. Credit impairment may have cured while SICR relative to origination still remains.
+
+### Never confuse [Stage 3] and [NPA]
+
+**Stage 3** — an IFRS 9 or similar ECL credit-impaired state.
+
+---
+
+**NPA** — a prudential asset-classification status defined by the applicable regulator.
+
+They can be operationally related without being the same legal object.
+
+### Permanent trap
+
+Treating 90 DPD as the universal definition of Stage 3 misses credit impairment that becomes evident earlier and confuses an operational default backstop with the accounting concept.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current commercial-bank IRACP uses NPA, substandard, doubtful and loss classifications rather than IFRS Stage 3. RBI’s ECL framework from 1 April 2027 introduces Stage 3 while explicitly retaining NPA classification.
+
+#### UK (UKEB)
+No accounting delta from IFRS 9.
+
+#### EU (European Commission)
+No accounting delta from IFRS 9; prudential default remains a separate regulatory concept.
+
+#### US (FASB)
+CECL has no Stage 3 allowance category. US nonaccrual and regulatory classifications remain separate from Topic 326 measurement.
+
+<Recall
+  q="Does a high PD by itself make an asset Stage 3?"
+  a="No — Stage 3 requires credit-impairment evidence, not merely elevated default probability."
+/>
+
+<Recall
+  q="Can a cured Stage 3 asset move to Stage 2 rather than Stage 1?"
+  a="Yes — credit impairment can cease while SICR relative to origination still remains."
+/>
+
+<Recall
+  q="Are Stage 3 and NPA the same object?"
+  a="No — Stage 3 is an ECL credit-impaired state, while NPA is a prudential classification."
+/>

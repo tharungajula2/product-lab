@@ -1,0 +1,113 @@
+---
+id: MRM-06
+title: Materiality and Risk Tiering
+type: mechanism
+domain: model-risk
+subdomain: governance-and-lifecycle
+one_screen: >-
+  Tiering converts model characteristics and business impact into proportional
+  control intensity. The purpose is not to declare low-tier models harmless; it
+  is to spend validation, approval, monitoring and governance effort where model
+  failure can matter most while preserving a minimum control floor for every
+  governed model.
+prerequisites:
+  - MRM-03
+  - MRM-05
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      Supervisory Guidance on Model Risk Management, Federal Reserve SR 26-2 and
+      OCC Bulletin 2026-13, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, Draft Guidance on Regulatory Principles for Model
+      Risk Management, Press Release 2026-2027/528, 24 June 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+| Driver | What it captures |
+| :--- | :--- |
+| Inherent risk | Complexity, assumptions, input quality, data constraints |
+| Purpose | Importance of the decision or regulatory use |
+| Exposure | Scale of balances, customers, transactions or business affected |
+| Materiality | Significance of purpose plus exposure |
+| Consumer / operational impact | Harm beyond direct financial exposure |
+| Changeability | Dynamic behaviour or frequent updating |
+| Dependency | Whether other important models rely on it |
+
+```text
+Assessment
+    ↓
+Risk tier
+    ↓
+Scaled validation · Approval authority · Monitoring · Documentation · Change control
+```
+
+A simple model can be high risk because its output affects a huge portfolio. A complex model can be lower materiality if it has narrow, non-critical use. Complexity and materiality therefore answer different questions.
+
+### Where it sits
+
+```text
+Upstream:   Inventory · Model risk sources · Business exposure
+This:       Materiality and risk tier
+Downstream: Validation scope · Approval level · Monitoring intensity
+```
+
+### Permanent rule
+
+Tiering scales controls; it never removes accountability. A lower tier means proportionate MRM, not exemption from all governance.
+
+### Never confuse [Complexity] and [Materiality]
+
+**Complexity** - difficulty of understanding, estimating, implementing or challenging the model.
+
+---
+
+**Materiality** - significance of the model's output to decisions and exposures. A model can be simple but highly material.
+
+### Permanent trap
+
+Building a score that lets one benign factor cancel a critical one. A highly material model should not become "low risk" merely because its technique is simple.
+
+### Jurisdiction variants
+
+#### US (Federal Reserve / OCC)
+SR 26-2 distinguishes inherent risk, model exposure and model purpose. Purpose together with exposure determines materiality; overall model risk reflects inherent risk in the context of materiality. Higher materiality warrants more rigorous oversight, while immaterial models may receive more limited controls.
+
+#### UK (PRA)
+SS1/23 expects firms to classify model risk and use proportionality so the level of MRM activity reflects the model's risk. The PRA does not require every firm to use the same numerical tiering scale.
+
+#### IN (RBI)
+As at August 2026, the RBI draft proposes risk-based tiering for all models, with materiality, complexity and other relevant factors considered collectively. The proposed tier drives validation, approval, monitoring, reporting and business-continuity intensity; high-risk models receive stronger governance. It remains draft.
+
+<Recall
+  q="Why can a simple model be placed in a high-risk tier?"
+  a="Technical simplicity does not eliminate materiality. A simple decision rule affecting a large portfolio or critical customer decision can create large consequences if wrong."
+/>
+
+<Recall
+  q="What should a model tier change in practice?"
+  a="It should change the rigor and priority of validation, approval, monitoring, documentation and change governance while leaving a minimum control baseline intact."
+/>

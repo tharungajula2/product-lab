@@ -1,0 +1,112 @@
+---
+id: TEC-14
+title: Building Lending Queries with CTEs
+type: procedure
+domain: technical
+subdomain: data-engineering-and-reconciliation
+one_screen: >-
+  A common table expression turns a long credit query into named stages whose
+  populations and grains can be inspected. The goal is not to make SQL look
+  elegant; it is to make each transformation explicit enough that duplication,
+  filtering, and aggregate changes can be tested independently.
+prerequisites:
+  - TEC-01
+  - TEC-07
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 2
+sources: []
+import_source: 10_TEC_sql_python.md
+---
+### Core mechanism
+
+A month-end portfolio with September scheduled cash flow can be written as staged logic:
+
+```sql
+WITH month_end AS (
+    SELECT
+        account_id,
+        reporting_date,
+        outstanding_balance,
+        days_past_due
+    FROM loan_snapshots
+    WHERE reporting_date = '2026-08-31'
+),
+september_due AS (
+    SELECT
+        account_id,
+        SUM(scheduled_amount) AS scheduled_amount_sep
+    FROM repayment_schedule
+    WHERE due_date &gt;= '2026-09-01'
+      AND due_date &lt; '2026-10-01'
+    GROUP BY account_id
+),
+portfolio AS (
+    SELECT
+        m.account_id,
+        m.outstanding_balance,
+        m.days_past_due,
+        d.scheduled_amount_sep
+    FROM month_end m
+    LEFT JOIN september_due d
+      ON d.account_id = m.account_id
+)
+SELECT *
+FROM portfolio;
+```
+
+Each CTE has a declared shape: `month_end` is one row per account for the selected date; `september_due` is one row per account; therefore the final join should preserve account grain.
+
+CTEs do not automatically materialize data or make a query faster. Many optimizers inline them, and repeated references may still be expensive. Use them first for correctness and readability, then inspect the execution plan if performance matters.
+
+Avoid creating dozens of one-line CTEs that merely rename columns. A useful stage should correspond to a real population, grain change, aggregation, ranking, or business transformation that deserves inspection.
+
+### Where it sits
+
+```text
+Upstream:   Multi-step loan logic · Known intermediate grains
+This:       WITH clauses · Named stages · Inspectable transformations
+Downstream: Reconciliation queries · DQ checks · Maintainable extracts
+```
+
+### Never confuse [CTE] and [Temporary table]
+
+**CTE** - a named result scoped to the statement and often optimized as part of that statement.
+
+---
+
+**Temporary table** - a separately created stored intermediate object with its own lifecycle and physical behaviour.
+
+### Permanent rule
+
+Name CTEs for the business stage they represent, and know the grain of each stage before joining it onward.
+
+### Permanent trap
+
+Assuming a CTE fixes performance by itself. It improves structure, but execution cost still depends on the optimizer, data volume, filters, joins, and repeated work.
+
+### Jurisdiction variants
+
+No delta. CTE usage does not vary by regulator.
+
+<Recall
+  q="What is the main analytical benefit of CTEs?"
+  a="They expose intermediate populations and grains as named stages, making complex lending logic easier to validate and maintain."
+/>
+
+<Recall
+  q="Does a CTE guarantee materialization or faster execution?"
+  a="No. Many engines inline CTEs, so performance must be assessed from the actual execution plan rather than the syntax alone."
+/>
+
+<Recall
+  q="When does a CTE earn its place?"
+  a="When it represents a meaningful filter, grain change, aggregation, ranking, or transformation that would otherwise be hidden inside a larger statement."
+/>

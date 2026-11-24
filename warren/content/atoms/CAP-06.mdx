@@ -1,0 +1,104 @@
+---
+id: CAP-06
+title: From Accounting Equity to Regulatory Capital
+type: mechanism
+domain: regulatory-capital
+subdomain: capital-stack
+one_screen: >-
+  Accounting equity answers a reporting question; regulatory CET1 answers
+  whether an amount is sufficiently reliable and available to absorb prudential
+  loss. Regulatory adjustments therefore remove, filter or limit items that
+  could disappear in stress, create double counting or produce capital that is
+  not economically available to the banking group.
+prerequisites:
+  - FND-06
+  - FND-07
+  - CAP-04
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CAP30 —
+      Regulatory adjustments*, CAP30, published 15 December 2019.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, CAP10 —
+      Definition of eligible capital*, CAP10, last update 5 June 2020.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Accounting common equity
+    ↓
+Eligibility tests
+    ↓
+Prudential filters
+    ↓
+Deductions and threshold treatments
+    ↓
+Recognised CET1
+    ↓
+CET1 / RWA
+```
+
+Common Basel adjustments include goodwill and specified intangible assets, certain deferred tax assets, own-credit effects, defined-benefit pension items and investments in the capital of financial institutions. Threshold treatments apply to specified items rather than making every such balance an automatic full deduction.
+
+The common principle is availability. If an asset's value depends on the bank remaining profitable, or if the same capital is counted by two regulated entities, gross accounting equity can overstate the resources genuinely available in stress.
+
+### Where it sits
+
+```text
+Upstream:   Accounting equity · CET1 eligibility
+This:       Prudential filters and deductions
+Downstream: Regulatory CET1 · capital ratios · provision shortfall
+```
+
+### Formula
+
+```text
+Regulatory CET1 = eligible CET1 elements − required deductions ± prudential filters
+
+The exact adjustment set depends on the applicable rulebook.
+```
+
+### Permanent rule
+
+A capital ratio uses qualifying regulatory capital after adjustments, not gross book equity.
+
+### Never confuse [Book equity] and [Regulatory CET1]
+
+**Book equity** — equity measured under the applicable accounting framework.
+
+---
+
+**Regulatory CET1** — highest-quality eligible capital after prudential filters, deductions and threshold treatments.
+
+### Permanent trap
+
+Treating goodwill as loss-absorbing capital because it increases accounting assets ignores that its stressed realisable value may vanish exactly when capital is needed.
+
+### Jurisdiction variants
+
+No delta in the principle. Detailed deductions, thresholds and transitional treatments are jurisdiction-specific implementation choices.
+
+<Recall
+  q="Why can accounting equity exceed CET1?"
+  a="Prudential rules remove or limit amounts that are not reliably available for loss absorption."
+/>
+
+<Recall
+  q="What prudential problem do deductions for certain financial-sector holdings address?"
+  a="They prevent the same underlying capital from being counted repeatedly across regulated entities."
+/>

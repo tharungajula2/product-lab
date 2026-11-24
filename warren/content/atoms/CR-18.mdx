@@ -1,0 +1,130 @@
+---
+id: CR-18
+title: 'Expected loss: PD × LGD × EAD'
+type: mechanism
+domain: credit-risk
+subdomain: risk-parameters
+one_screen: >-
+  `EL = PD × LGD × EAD` is a compact one-period loss decomposition only when the
+  three inputs describe compatible default events, horizons, populations and
+  economic conditions. The arithmetic is trivial; parameter alignment is the
+  real mechanism.
+prerequisites:
+  - CR-14
+  - CR-16
+  - CR-17
+see_also:
+  - IMP-11
+  - CAP-08
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 2
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE30, *IRB
+      approach: overview and asset class definitions*.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE32, *IRB
+      approach: risk components*.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, Basel Framework, CRE35, *IRB
+      approach: treatment of expected losses and provisions*.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, DOR.STR.REC.No.6/21.06.011/2026-27, *Reserve Bank
+      of India (Commercial Banks – Asset Classification, Provisioning and Income
+      Recognition) Directions, 2026*, 27 April 2026, effective 1 April 2027.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+| Parameter | Role in loss | Alignment test |
+| :--- | :--- | :--- |
+| PD | Chance default occurs | Same default event and horizon as the loss measurement |
+| LGD | Severity if default occurs | Conditional on that same default definition and exposure basis |
+| EAD | Amount exposed at default | Measured for the same default event and population |
+
+For a low-PD loan, the most likely realised loss may be zero while expected loss is positive. EL is an average across possible outcomes, not a prediction that every individual exposure will lose a fractional amount.
+
+Dependence can hide inside the inputs. Revolving utilisation and recovery severity can both worsen around default or in recessions. Multiplying three independently estimated averages without considering their conditional meaning can therefore misstate the true expectation.
+
+### Flow
+
+```text
+Align PD event / horizon + LGD conditional basis + EAD default basis
+    ↓
+PD × LGD × EAD
+    ↓
+Expected loss
+    ↓
+Aggregate across exposures → Portfolio EL
+```
+
+### Where it sits
+
+```text
+Upstream:   PD · LGD · EAD with aligned definitions
+This:       Probability × Severity × Exposure
+Downstream: Pricing · Portfolio EL · Provision/capital comparison · Profitability
+```
+
+### Formula
+
+```text
+`EL = PD × LGD × EAD`
+
+Example: `2% × 40% × 100 = 0.8` monetary units.
+
+PD ↑, LGD ↑ or EAD ↑ → EL ↑, holding the other inputs constant.
+```
+
+### Permanent rule
+
+Reconcile event, horizon, population, observation point and valuation basis before multiplying PD, LGD and EAD.
+
+### Never confuse [Expected loss] and [Most likely loss]
+
+**Expected loss** — probability-weighted average loss over the defined horizon.
+
+---
+
+**Most likely loss** — the modal outcome; for many low-PD exposures it is zero.
+
+### Permanent trap
+
+Combining a regulatory one-year PD, a lifetime accounting LGD and today’s balance creates a numeric answer whose components do not describe one coherent loss experiment.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+For covered commercial banks, RBI’s 2026 Asset Classification, Provisioning and Income Recognition Directions mandate an expected-credit-loss provisioning framework from **1 April 2027**.
+
+**No delta in the probability decomposition.** Regulatory capital, accounting ECL and internal economics prescribe different parameter horizons, conditions and treatments; the same formula label does not make those calculations interchangeable.
+
+<Recall
+  q="What must be aligned before calculating EL?"
+  a="Default event, horizon, population, observation point and valuation/exposure basis."
+/>
+
+<Recall
+  q="With PD 1%, LGD 50% and EAD 200, what is EL?"
+  a="1 monetary unit."
+/>
+
+<Recall
+  q="Why can EL be positive when the most likely loss is zero?"
+  a="Rare default outcomes carry positive probability and positive severity."
+/>

@@ -1,0 +1,102 @@
+---
+id: MRM-03
+title: Where Model Risk Comes From
+type: concept
+domain: model-risk
+subdomain: model-risk-foundations
+one_screen: >-
+  Model risk is rarely one defect called "bad modelling". It can enter through
+  data, assumptions, methodology, implementation, use or environmental change,
+  and the same bad output can require a completely different remedy depending on
+  which source failed.
+prerequisites:
+  - MRM-02
+see_also: []
+contrast_with: []
+jurisdictions:
+  - universal
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: null
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      Supervisory Guidance on Model Risk Management, Federal Reserve SR 26-2 and
+      OCC Bulletin 2026-13, 17 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, Supervisory Statement SS1/23, Model risk
+      management principles for banks, April 2026.
+    url: null
+    accessed: null
+import_source: 06_MRM_model_risk.md
+---
+### Core mechanism
+
+| Source | Failure mode | Typical control response |
+| :--- | :--- | :--- |
+| Data | Wrong, incomplete, biased, stale or unrepresentative inputs | Repair lineage, quality or sampling |
+| Assumptions | Simplifications cease to hold | Challenge, constrain or revise assumptions |
+| Methodology | Model form does not represent the problem adequately | Redesign or redevelop |
+| Implementation | Code, configuration or interface differs from approved design | Correct implementation and retest |
+| Use | Output is misinterpreted or applied outside intended scope | Restrict use, train users, reapprove |
+| Environment | Population, behaviour or relationships change | Monitor, recalibrate or redevelop |
+| Governance | Weak challenge allows known limitations to persist | Escalate, remediate, strengthen control |
+
+The categories can interact:
+
+Data shift → assumption no longer holds → calibration deteriorates → users apply stale output → losses increase
+
+Root-cause analysis therefore matters more than attaching a generic "model underperformance" label.
+
+### Where it sits
+
+```text
+Upstream:   Model risk
+This:       Sources of model risk
+Downstream: Development standards · Validation · Monitoring · Change
+```
+
+### Ownership
+
+| Role | Responsibility |
+| :--- | :--- |
+| Developer / owner | Controls design, data and implementation risks |
+| Model user | Controls scope, interpretation and use risk |
+| MRM / validation | Challenges all sources and their interactions |
+| Internal audit | Assesses whether the control framework catches them |
+
+### Permanent rule
+
+A performance symptom is not a root cause. Diagnose where the failure entered before choosing the remedy.
+
+### Never confuse [Implementation error] and [Model limitation]
+
+**Implementation error** - the production system does not execute the approved model correctly.
+
+---
+
+**Model limitation** - the approved model itself has a known boundary, approximation or uncertainty even when implemented exactly as designed.
+
+### Permanent trap
+
+Responding to every poor result with recalibration. Recalibration may repair stale parameter levels; it does not fix corrupted data, bad code, conceptual misspecification or misuse.
+
+### Jurisdiction variants
+
+No delta. Data, design, implementation, use and environmental change are universal sources even though regulators express them with different terminology.
+
+<Recall
+  q="Why must a monitoring breach be root-caused before changing the model?"
+  a="The same breach can come from data, implementation, methodology or genuine population change, and each source requires a different corrective action."
+/>
+
+<Recall
+  q="What source of model risk exists even when methodology and code are correct?"
+  a="Use risk remains: a model can be reliable for its approved purpose yet dangerous when applied outside its intended population, horizon or decision context."
+/>

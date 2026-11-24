@@ -1,0 +1,124 @@
+---
+id: TLM-13
+title: 'IRRBB scenarios, limits and supervisory outliers'
+type: procedure
+domain: treasury-alm
+subdomain: liquidity-risk
+one_screen: >-
+  IRRBB stress asks how one balance sheet behaves under severe rate paths **and
+  changed behaviour**, then compares ΔNII and ΔEVE with appetite and supervisory
+  screens. A supervisory outlier threshold is a trigger for attention, not a
+  target and not proof that exposure just below it is safe.
+prerequisites:
+  - TLM-07
+  - TLM-10
+  - TLM-11
+  - TLM-12
+  - CAP-01
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-01-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Recalibration of shocks in the
+      interest rate risk in the banking book standard*, BCBS d578, 16 July 2024;
+      effective 1 January 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks –
+      Forthcoming Instructions) Directions, 2025*, RBI/DoR/2025-26/173,
+      DoR.MRG.REC.92/00-00-003/2025-26, 28 November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      European Commission, *Commission Delegated Regulation (EU) 2024/856*, 1
+      December 2023; applicable from 14 May 2024.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *The PRA’s methodologies for setting
+      Pillar 2 capital*, SoP5/15, May 2026 update; effective 1 January 2027.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System and other federal banking
+      regulators, *Interagency Advisory on Interest Rate Risk*, SR 10-1, 11
+      January 2010.
+    url: null
+    accessed: null
+import_source: 05_TLM_treasury_alm_liquidity.md
+---
+### Core mechanism
+
+| Element | What the test does |
+| :--- | :--- |
+| Six Basel EVE shocks | parallel up/down · steepener · flattener · short-rate up/down |
+| Calibration | recalibrated shock sizes effective **1 January 2026** |
+| Currency | apply currency-specific shocks to material currencies |
+| Behaviour | stress NMD beta/decay, prepayment, redemption, pipeline and drawdown where scenario-sensitive |
+| Internal scenarios | add bank-specific stresses beyond prescribed screens where exposures require |
+
+### Flow
+
+```text
+Base positions + assumptions
+    ↓
+Rate-shape and behavioural stresses
+    ↓
+ΔNII + ΔEVE
+    ↓
+Internal limits + supervisory outlier tests
+    ↓
+Hedge / reprice / fund / reduce exposure / capital response
+```
+
+### Where it sits
+
+```text
+Upstream:   NII/EVE · NMDs · options · commitments
+This:       Scenario measurement and limit comparison
+Downstream: Hedging · ALCO · jurisdictional reporting
+```
+
+### Permanent rule
+
+A supervisory outlier threshold is a supervisory screen; internal risk appetite must be set from the bank’s own vulnerability and capacity.
+
+### Permanent trap
+
+Managing to sit just inside a regulatory threshold while ignoring earnings risk, basis risk, behavioural stress or concentrations not captured by the prescribed screen.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+RBI’s 2025 forthcoming Directions specify ΔEVE and ΔNII measurement and a supervisory outlier architecture including a maximum ΔEVE decline threshold of 15% of Tier 1 capital. **As at August 2026 these requirements are not yet in force**; RBI/DoR/2025-26/173 says the effective date will be communicated separately.
+
+#### UK (PRA)
+IRRBB is supervised through the PRA’s Pillar 2 framework and firm-specific assessment. The PRA’s May 2026 revised Pillar 2 methodology is published but becomes effective **1 January 2027**; as at August 2026 that future version is not yet effective.
+
+#### EU
+Commission Delegated Regulation (EU) 2024/856 has applied since **14 May 2024** and specifies supervisory shock scenarios and common assumptions for EVE/NII outlier testing; the EVE architecture includes the 15% of Tier 1 threshold.
+
+#### US
+US interagency guidance requires robust IRR measurement, stress and governance but does not impose the EU/Basel supervisory-outlier package as a single universal domestic template for all banks.
+
+<Recall
+  q="Why are non-parallel shocks necessary?"
+  a="A hedge that works for a parallel move can fail when short and long rates move differently."
+/>
+
+<Recall
+  q="What does breaching an EVE outlier threshold mean?"
+  a="Supervisory attention is triggered; it is not a mechanical declaration of insolvency or the bank’s proper risk appetite."
+/>

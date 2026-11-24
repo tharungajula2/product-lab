@@ -1,0 +1,144 @@
+---
+id: CAP-19
+title: The Output Floor
+type: mechanism
+domain: regulatory-capital
+subdomain: mitigation
+one_screen: >-
+  The output floor limits how far approved internal models can reduce aggregate
+  RWA below a standardised benchmark. The fully phased Basel calibration is
+  72.5% of standardised RWA; it is not a 72.5% exposure risk weight. **As at
+  August 2026**, phase-in status is jurisdiction-specific and future steps must
+  be read by date.
+prerequisites:
+  - CAP-13
+  - CAP-16
+  - CAP-18
+see_also: []
+contrast_with: []
+jurisdictions:
+  - UK
+  - EU
+  - US
+  - IN
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: '2027-01-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, RBC20 —
+      Calculation of minimum risk-based capital requirements*, RBC20, last
+      update 26 November 2020, effective 1 January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Basel Committee on Banking Supervision, *Basel Framework, RBC90 —
+      Transitional arrangements*, RBC90, published 27 March 2020, effective 1
+      January 2023.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, *PS1/26 — Implementation of Basel 3.1:
+      Final rules*, PS1/26, 20 January 2026.
+    url: null
+    accessed: null
+  - label: >-
+      European Union, *Regulation (EU) 2024/1623*, CRR3, Article 465, 31 May
+      2024.
+    url: null
+    accessed: null
+  - label: >-
+      Board of Governors of the Federal Reserve System, Federal Deposit
+      Insurance Corporation and Office of the Comptroller of the Currency,
+      *Regulatory Capital Rule: Category I and II Banking Organizations, Banking
+      Organizations with Significant Trading Activity, and Optional Adoption for
+      Other Banking Organizations*, R-1887, notice of proposed rulemaking, 19
+      March 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks — Capital
+      Charge for Credit Risk — Standardised Approach) Directions, 2026*,
+      RBI/DOR/2026-27/397, DOR.CRE.REC 5/21.06.201/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+import_source: 04_CAP_regulatory_capital.md
+---
+### Core mechanism
+
+```text
+Model-based / nominated-approach RWA
+                  versus
+Standardised-approach RWA × applicable floor percentage
+                  ↓
+Higher amount
+                  ↓
+RWA used for capital requirements and buffers
+```
+
+Example:
+
+Model-based RWA = 60
+Standardised RWA = 100
+Floor percentage = 72.5%
+Floor amount = 72.5
+Binding RWA = 72.5
+
+If model-based RWA were 80, the floor would not bind.
+
+### Where it sits
+
+```text
+Upstream:   Standardised RWA · modelled RWA · input constraints
+This:       Aggregate model backstop
+Downstream: Pillar 1 ratios · buffers · jurisdiction implementation
+```
+
+### Formula
+
+```text
+Floored RWA = max(model-based RWA, floor percentage × standardised RWA)
+```
+
+### Permanent rule
+
+The floor percentage multiplies the prescribed standardised RWA benchmark, not each IRB exposure.
+
+### Never confuse [Output floor] and [Risk weight]
+
+**Output floor** — aggregate lower bound on model-based RWA.
+
+---
+
+**Risk weight** — exposure-level or formula-derived scaling factor used within an RWA methodology.
+
+### Permanent trap
+
+Applying 72.5% to every modelled exposure discards the aggregate comparison the floor is designed to perform.
+
+### Jurisdiction variants
+
+#### UK (PRA)
+**As at August 2026:** final rules commence **1 January 2027**. The transitional multiplier is scheduled at **60% in 2027**, **65% in 2028**, **70% in 2029**, reaching **72.5% from 1 January 2030**. These are future phase-in steps under final rules, not proposals.
+
+#### EU
+**As at August 2026:** CRR3 is in force. The floor is **55% during 2026**, then **60% in 2027**, **65% in 2028**, **70% in 2029**, and **72.5% from 1 January 2030**.
+
+#### US
+**As at August 2026:** the 19 March 2026 large-bank proposal is not finalised. Do not teach a Basel output floor as an implemented US rule.
+
+#### IN
+**As at August 2026:** RBI has selected the Standardised Approach for the covered commercial-bank credit-risk framework effective 1 April 2027; an IRB-versus-SA credit output-floor mechanism is therefore not the domestic credit-risk architecture.
+
+<Recall
+  q="What does 72.5% multiply at full phase-in?"
+  a="The prescribed standardised RWA benchmark."
+/>
+
+<Recall
+  q="What is the EU output-floor percentage in 2026?"
+  a="55%, with future annual phase-in steps to 72.5% from 1 January 2030."
+/>

@@ -1,0 +1,144 @@
+---
+id: IMP-12
+title: PD Term Structures
+type: mechanism
+domain: impairment
+subdomain: three-stage-architecture
+one_screen: >-
+  Lifetime ECL needs default risk distributed through time, not one undated
+  lifetime percentage. Cumulative PD tells whether default has occurred by a
+  horizon; marginal PD allocates that risk to one future interval; conditional
+  PD measures default during that interval given survival to its start.
+prerequisites:
+  - IMP-11
+  - CR-10
+  - CR-11
+  - FND-13
+see_also: []
+contrast_with:
+  - CR-14
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-28'
+next_effective_date: '2027-04-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      IFRS Foundation, *IFRS 9 Financial Instruments*, IFRS 9, Section 5.5 and
+      related application guidance, 24 July 2014.
+    url: null
+    accessed: null
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Asset
+      Classification, Provisioning and Income Recognition) Directions, 2026*,
+      RBI/DOR/2026-27/398, DOR.STR.REC.No.6/21.06.011/2026-27, 27 April 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Financial Accounting Standards Board, *Accounting Standards Update
+      2016-13, Financial Instruments—Credit Losses (Topic 326): Measurement of
+      Credit Losses on Financial Instruments*, ASU 2016-13, 16 June 2016.
+    url: null
+    accessed: null
+import_source: 03_IMP_impairment_ecl.md
+---
+### Formula
+
+```text
+Marginal PD_t = Cumulative PD_t - Cumulative PD_(t-1)
+
+Survival to start of t = 1 - Cumulative PD_(t-1)
+
+Conditional PD_t = Marginal PD_t / Survival to start of t
+
+Cumulative PD_t = probability of default from the observation date through period t.
+
+Marginal PD_t = unconditional probability allocated specifically to period t.
+
+Conditional PD_t = probability of default during period t conditional on having survived to its start.
+```
+
+### Core mechanism
+
+| Horizon | Cumulative PD | Marginal PD |
+| :--- | ---: | ---: |
+| Year 1 | 2% | 2% |
+| Year 2 | 5% | 3% |
+| Year 3 | 9% | 4% |
+
+The year-3 cumulative 9% already contains the earlier 2% and 3%. Adding 2% + 5% + 9% would repeatedly count the same defaults.
+
+### Flow
+
+```text
+Origination / reporting-date risk
+    ↓
+Lifetime default curve
+    ↓
+Convert to mutually exclusive default periods
+    ↓
+Apply period EAD and LGD
+    ↓
+Discount
+    ↓
+Lifetime ECL
+```
+
+### Where it sits
+
+```text
+Upstream:   PD calibration · Expected life · Forward-looking information
+This:       Cumulative · Marginal · Conditional PD
+Downstream: Period ECL · Lifetime allowance
+```
+
+### Permanent rule
+
+A borrower can newly default only once. Period default probabilities must therefore be mutually consistent.
+
+### Never confuse [Cumulative PD] and [Marginal PD]
+
+**Cumulative PD** — probability of default by a horizon.
+
+---
+
+**Marginal PD** — probability of default specifically within one future interval.
+
+### Permanent trap
+
+Adding cumulative PDs across years double-counts defaults already included in earlier horizons.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Current IRACP does not require PD term structures. RBI’s bank ECL framework from 1 April 2027 requires 12-month and lifetime default-risk measurement appropriate to stage.
+
+#### UK (UKEB)
+No prescribed IFRS 9 term-structure methodology; the measurement objective governs.
+
+#### EU (European Commission / EBA)
+No accounting delta from IFRS 9.
+
+#### US (FASB)
+CECL permits PD-based methods but does not require them.
+
+<Recall
+  q="Why can cumulative PDs not be added?"
+  a="Later cumulative values already contain earlier defaults."
+/>
+
+<Recall
+  q="Which PD belongs naturally in a period-by-period ECL sum?"
+  a="Marginal default probability."
+/>
+
+<Recall
+  q="What is conditional PD conditioned on?"
+  a="Survival to the start of the period."
+/>

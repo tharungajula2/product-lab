@@ -1,0 +1,151 @@
+---
+id: CR-12
+title: 'Cure, probation and re-default'
+type: mechanism
+domain: credit-risk
+subdomain: risk-parameters
+one_screen: >-
+  Cure is the governed transition from default back to non-default after the
+  default conditions have ceased and renewed performance is credible. Re-default
+  is a later return to default; a temporary payment or zero-DPD snapshot is not
+  enough to prove a durable cure.
+prerequisites:
+  - CR-07
+  - CR-09
+  - CR-11
+see_also: []
+contrast_with: []
+jurisdictions:
+  - IN
+  - UK
+  - EU
+  - US
+perishable: true
+as_of: '2026-08-30'
+next_effective_date: '2027-01-01'
+status: draft
+verified: false
+reading_minutes: 3
+sources:
+  - label: >-
+      Reserve Bank of India, *Reserve Bank of India (Commercial Banks – Income
+      Recognition, Asset Classification and Provisioning) Directions, 2025*, 28
+      November 2025.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, EBA/GL/2016/07, *Guidelines on the application
+      of the definition of default under Article 178 of Regulation (EU) No
+      575/2013*, 28 September 2016.
+    url: null
+    accessed: null
+  - label: >-
+      European Banking Authority, EBA/GL/2026/05, *Guidelines amending
+      Guidelines EBA/GL/2016/07 on the application of the definition of default
+      under Article 178 of Regulation (EU) No 575/2013*, 7 May 2026, application
+      date 19 October 2026.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, PS7/19, *Credit risk: The definition of
+      default*, 6 March 2019.
+    url: null
+    accessed: null
+  - label: >-
+      Prudential Regulation Authority, SS3/24, *Credit risk: definition of
+      default*, first published 12 September 2024; future version published 20
+      January 2026 and effective 1 January 2027.
+    url: null
+    accessed: null
+  - label: >-
+      Electronic Code of Federal Regulations, 12 CFR Part 217 Subpart E,
+      *Risk-Weighted Assets—Internal Ratings-Based and Advanced Measurement
+      Approaches*.
+    url: null
+    accessed: null
+import_source: 02_CR_credit_risk_core.md
+---
+### Core mechanism
+
+Default
+    ↓
+Original trigger ceases
+    ↓
+Required arrears / viability conditions met
+    ↓
+Probation or observation requirement, where applicable
+    ↓
+Cured / non-default
+    ↓
+New qualifying trigger?
+    ↓
+Re-default
+
+A sound data model keeps the entire state history: first default date, cause, restructuring events, cure date, probation, re-default and recovery. Deleting default history after cure produces survivorship bias and makes weak restructurings look successful.
+
+### Flow
+
+```text
+Default
+    ↓
+Original trigger ceases → Arrears / viability conditions met
+    ↓
+Probation / observation where required
+    ↓
+Cured / non-default
+    ↓
+New qualifying trigger → Re-default
+```
+
+### Where it sits
+
+```text
+Upstream:   Default state · Payments · Financial recovery · Restructuring performance
+This:       Test exit conditions → probation where required → cure
+Downstream: Migration · Re-default · PD calibration · Recovery analysis · Monitoring
+```
+
+### Permanent rule
+
+Cure removes the current default state; it does not remove the historical fact that default occurred.
+
+### Never confuse [Cure] and [Arrears clearance]
+
+**Cure** — return to non-default under the complete exit criteria.
+
+---
+
+**Arrears clearance** — payment of overdue amounts; UTP or other default conditions may still remain.
+
+### Permanent trap
+
+Resetting a cured customer to “never defaulted” inflates apparent portfolio quality and corrupts PD, transition and restructuring-performance analysis.
+
+### Jurisdiction variants
+
+#### IN (RBI)
+Under the current commercial-bank IRACP Directions, an NPA may be upgraded to standard only when the **entire arrears of interest and principal are paid**; where the borrower has more than one facility with the bank, arrears across all those credit facilities must be repaid, subject to additional restructuring rules where relevant.
+
+#### UK (PRA)
+Return-to-non-default is governed under the current definition-of-default framework. The updated PRA SS3/24 sets the future Basel 3.1 expectations from 1 January 2027.
+
+#### EU
+EBA Guidelines govern return-to-non-default and probation concepts. The May 2026 amended version has an application date of 19 October 2026, so the applicable version must be identified by observation date.
+
+#### US
+Advanced Approaches rules provide return-from-default standards for wholesale obligors and retail exposures under the US framework; the relevant unit must be preserved.
+
+<Recall
+  q="Is zero DPD sufficient for cure?"
+  a="Not necessarily. Other default conditions and any required exit/probation criteria must also be satisfied."
+/>
+
+<Recall
+  q="Why track re-default separately?"
+  a="It reveals whether cures are durable and materially affects calibration and workout assessment."
+/>
+
+<Recall
+  q="What happens to the original default date after cure?"
+  a="It remains in history."
+/>
