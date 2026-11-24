@@ -1,0 +1,38 @@
+@config "../tailwind.config.ts";
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-therapy-bg text-therapy-text;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer utilities {
+  .animate-breathe {
+    animation: breathe 700ms ease-in-out forwards;
+  }
+
+  @keyframes breathe {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Force Light Mode */
+:root {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light;
+  }
+}
