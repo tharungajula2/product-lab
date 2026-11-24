@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F5ECD7; /* Vanilla Cream — from Café Latte bottle */
+  --foreground: #2B1A15; /* Espresso Ink — Grounded and authoritative */
+  
+  /* PAUSE Pistachio Accent System — Functional & Performance-focused */
+  --pistachio: #4B633C; /* Darkened for better readability and authority */
+  --pistachio-strong: #3A4D2E; /* Heavy Performance Green */
+  --pistachio-soft: rgba(75, 99, 60, 0.4);
+  --pistachio-subtle: rgba(75, 99, 60, 0.14);
+  
+  /* Neutral Grounding */
+  --border-warm: #CFC3B0; 
+  --graphite: #E8DCC8; /* Warm Sand — card surfaces */
+  
+  /* Product Accents — Kept for artwork relevance */
+  --accent-choco: #8B4513;
+  --accent-pista: #93C572;
+  --accent-vanilla: #F3E5AB;
+  --accent-coffee: #6F4E37;
+  --accent-bar: #4A2B29;
+  --accent-cocoa: #8A5A3B;
+
+  /* Semantic Aliases */
+  --accent: var(--pistachio);
+  --accent-soft: var(--pistachio-soft);
+  --accent-subtle: var(--pistachio-subtle);
+  --muted-gold: var(--foreground); /* Mapped to ink for grounding */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--pistachio);
+  --color-accent-strong: var(--pistachio-strong);
+  --color-accent-soft: var(--pistachio-soft);
+  --color-accent-subtle: var(--pistachio-subtle);
+  --color-graphite: var(--graphite);
+  --color-border-warm: var(--border-warm);
+  --color-cocoa: var(--accent-cocoa);
+  
+  --font-serif: var(--font-cormorant);
+  --font-sans: var(--font-geist-sans);
+  
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-cormorant), serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+/* ═══════════════════════════════════════════
+   Performance Editorial Utilities
+   ═══════════════════════════════════════════ */
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(43, 26, 21, 0.08);
+  box-shadow: 0 4px 24px rgba(43, 26, 21, 0.04);
+}
+
+.glass-card:hover {
+  border: 1px solid var(--pistachio);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.film-surface {
+  background: linear-gradient(180deg, rgba(245, 236, 215, 0) 0%, rgba(245, 236, 215, 0.9) 100%);
+}
+
+.accent-dim-glow {
+  box-shadow: 0 0 32px rgba(111, 134, 97, 0.1);
+}
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--border-warm) 50%, transparent 100%);
+}
+
+.text-gradient-pistachio {
+  background: linear-gradient(135deg, var(--pistachio) 0%, var(--pistachio-strong) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Advanced Cinematic Utilities — Grounded */
+
+.vignette-atmosphere {
+  mask-image: radial-gradient(circle at center, black 0%, transparent 85%);
+  pointer-events: none;
+}
+
+.haze-overlay {
+  background: radial-gradient(circle at 50% 50%, rgba(111, 134, 97, 0.04) 0%, transparent 70%);
+  filter: blur(80px);
+}
+
+.product-glow {
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+}
+
+.video-container {
+  mask-image: linear-gradient(to bottom, 
+    black 0%, 
+    black 70%, 
+    transparent 100%
+  );
+}
+
+.video-vignette {
+  background: radial-gradient(circle at center, transparent 30%, var(--background) 100%);
+  z-index: 5;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-30px) rotate(2deg); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float 9s ease-in-out infinite;
+  animation-delay: 1s;
+}
+
+.sheen-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.sheen-effect::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 0%,
+    rgba(111, 134, 97, 0.03) 45%,
+    rgba(111, 134, 97, 0.08) 50%,
+    rgba(111, 134, 97, 0.03) 55%,
+    transparent 100%
+  );
+  transform: rotate(45deg);
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+}
+
+.sheen-effect:hover::after {
+  transform: translate(25%, 25%) rotate(45deg);
+  opacity: 1;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* ═══════════════════════════════════════════
+   Custom Scrollbar
+   ═══════════════════════════════════════════ */
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-warm);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--pistachio-soft);
+}
