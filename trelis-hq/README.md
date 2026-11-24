@@ -1,6 +1,6 @@
 # Trelis HQ
 
-A notes website with 3D 'city' scenes that work as maps of the notes.
+An old personal site and notes library, with 3D 'city' scenes that link to the notes.
 
 ## What's inside
 

@@ -16,4 +16,4 @@ Product prototypes and concept studies. Each folder was its own repository and k
 | [Therapy Matching OS](therapy-matching-os/) | A front-end prototype that turns a short intake questionnaire into a ranked, explained shortlist of therapists. | Prototype |
 | [WARREN](warren/) | A learning and authoring prototype for banking risk and regulation, built from linked MDX notes. | Prototype |
 | [Runway 250](runway250_beta/) | A local-first life-planning game where small daily actions move an avatar along a 250-day journey. | Prototype |
-| [Trelis HQ](trelis-hq/) | A notes website with 3D 'city' scenes that work as maps of the notes. | Prototype |
+| [Trelis HQ](trelis-hq/) | An old personal site and notes library, with 3D 'city' scenes that link to the notes. | Prototype |
