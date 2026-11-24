@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  
+  --color-canvas: #F7F6F2;
+  --color-surface: #FFFFFF;
+  
+  --color-ink-primary: #1C1C1E;
+  --color-ink-secondary: #5C5C5E;
+  --color-ink-tertiary: #9C9C9E;
+  --color-ink-inverse: #FFFFFF;
+  
+  --color-accent-teal: #2A7F7F;
+  --color-accent-amber: #C4841D;
+  
+  --color-success: #2A7F7F;
+  --color-error: #D14343;
+  --color-muted: #EEEDE8;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink-primary);
+}
+
+.dark {
+  --color-canvas: #1E1B17;
+  --color-surface: #25221F;
+  --color-ink-primary: #F7F6F2;
+  --color-ink-secondary: #C8C5C0;
+  --color-ink-tertiary: #A09E9B;
+  --color-muted: #383430;
+}
+
